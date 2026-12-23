@@ -1,0 +1,23 @@
+# pnpm settings for the TS reference (coding preferences › Supply chain; checked by
+# tools/check-settings.ts against docs/settings-checklist.md). pnpm refuses a key it does not
+# recognise, so a misspelt setting fails the install instead of being ignored.
+
+# Release-age cooldown: a version younger than 7 days (in minutes) is neither resolved nor
+# installed. A frozen install verifies every lockfile entry against it.
+minimumReleaseAge: 10080
+
+# Dependency build and install scripts are off: a dependency with one fails the install
+# unless it is allowlisted here. None is.
+strictDepBuilds: true
+allowBuilds: {}
+
+# Refuse a version published with weaker trust evidence (provenance, trusted publishing)
+# than an earlier version of the same package.
+trustPolicy: no-downgrade
+
+# Only a direct dependency may come from a git repository or a tarball URL.
+blockExoticSubdeps: true
+
+# `pnpm run` refuses an install that no longer matches package.json and the lockfile (or
+# that another package manager made), so a check never runs against stale dependencies.
+verifyDepsBeforeRun: error

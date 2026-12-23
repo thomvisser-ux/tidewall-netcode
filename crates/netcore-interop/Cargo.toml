@@ -1,0 +1,13 @@
+[package]
+name = "netcore-interop"
+description = "Interop driver on a std UDP socket, and the impairment relay (CONTRACTS.md C10). Test only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-proto.workspace = true
+
+[lints]
+workspace = true

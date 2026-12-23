@@ -1,0 +1,162 @@
+{
+  "description": "CONTRACTS C8 coverage scope: the conformance-relevant code of core bytes, fixed, rng, hash and runs; security crypto and token; net packet; the net reliable receive path; and the net server and client receive paths. A whole module lists the functions it excludes, each with its reason; a receive path lists the functions that hold it. Anchors are the source text at a function's start.",
+  "modules": [
+    {
+      "file": "src/core/bytes.ts",
+      "whole": true,
+      "exclude": [
+        {
+          "function": "bool(v: boolean): this",
+          "reason": "A ByteWriter member the generator and the receive paths never call; it changes no decoded value. The rest of ByteWriter stays in scope: the client's ConnectRequest is built with it (review R1)."
+        },
+        {
+          "function": "truncate(length: number): void",
+          "reason": "A ByteWriter member no receive path calls; the generator reaches it only through the lockstep server's Confirm budget (lockstep_commit), always with a valid length, so its refusal branch is a writing-side programming error that changes no decoded value. The rest of ByteWriter stays in scope: the client's ConnectRequest is built with it (review R1)."
+        }
+      ]
+    },
+    {
+      "file": "src/core/fault.ts",
+      "whole": true,
+      "exclude": []
+    },
+    {
+      "file": "src/core/fixed.ts",
+      "whole": true,
+      "exclude": [
+        {
+          "function": "function fxToFloat(",
+          "reason": "Presentation only (its doc comment): not a PROTOCOL §Determinism operation, and its result never enters simulation state."
+        }
+      ]
+    },
+    {
+      "file": "src/core/rng.ts",
+      "whole": true,
+      "exclude": []
+    },
+    {
+      "file": "src/core/hash.ts",
+      "whole": true,
+      "exclude": []
+    },
+    {
+      "file": "src/core/runs.ts",
+      "whole": true,
+      "exclude": []
+    },
+    {
+      "file": "src/security/crypto.ts",
+      "whole": true,
+      "exclude": [
+        {
+          "function": "function randomKey(",
+          "reason": "Issuer-side OS randomness for issueConnectToken; no vector draws OS entropy, and C4 says issue() is not vectored."
+        },
+        {
+          "function": "function randomNonce(",
+          "reason": "Issuer-side OS randomness for issueConnectToken; no vector draws OS entropy, and C4 says issue() is not vectored."
+        }
+      ]
+    },
+    {
+      "file": "src/security/token.ts",
+      "whole": true,
+      "exclude": [
+        {
+          "function": "function issueConnectToken(",
+          "reason": "C4: issue() is not vectored; token vectors drive seal_token with explicit values. The issuer limits are covered by the WP-T 6 regression tests (test/tokens.test.ts)."
+        }
+      ]
+    },
+    {
+      "file": "src/security/token-issue.ts",
+      "whole": true,
+      "exclude": [
+        {
+          "function": "function issueWith(",
+          "reason": "issueConnectToken's body (review A): C4: issue() is not vectored; token vectors drive seal_token with explicit values. The issuer limits are covered by the WP-T 6 regression tests (test/tokens.test.ts)."
+        }
+      ]
+    },
+    {
+      "file": "src/net/packet.ts",
+      "whole": true,
+      "exclude": []
+    },
+    {
+      "file": "src/net/reliable.ts",
+      "functions": [
+        "function readReliableHeader(",
+        "function parseReliableBody(",
+        "function decodeReliablePacket(",
+        "function seqDiff(",
+        "function sameBytes(",
+        "function concat(",
+        "function checkInitialState(",
+        "fromInitialState(",
+        "ackState(): {",
+        "receive(plaintext: Uint8Array): ReceiveResult",
+        "processAcks("
+      ]
+    },
+    {
+      "file": "src/net/server.ts",
+      "functions": [
+        "handleDatagram(",
+        "process(",
+        "receiveConnectRequest(",
+        "draw(",
+        "sendChallenge(",
+        "receiveChallengeResponse(",
+        "receiveConnected(",
+        "drop("
+      ],
+      "exclude": [
+        {
+          "text": "this.onConnect?.(conn.id, conn.clientId, conn.token.userData)",
+          "reason": "Application notification, not conformance code: the call hands a result to the application and never changes a disposition or the canonical state, and C9's output carries no callback. The trace engine sets none."
+        },
+        {
+          "text": "if (this.byId.get(conn.id) !== conn) break;",
+          "reason": "Application notification: the delivery loop stops only when an application onMessage callback has closed the connection; no disposition depends on it, and the trace engine sets none."
+        },
+        {
+          "text": "this.onMessage?.(conn.id, d.bytes, d.reliable)",
+          "reason": "Application notification, not conformance code: the call hands a result to the application and never changes a disposition or the canonical state, and C9's output carries no callback. The trace engine sets none."
+        },
+        {
+          "text": "this.onClose?.(conn.id, reason, detail, cause)",
+          "reason": "Application notification, not conformance code: the call hands a result to the application and never changes a disposition or the canonical state, and C9's output carries no callback. The trace engine sets none."
+        }
+      ]
+    },
+    {
+      "file": "src/net/client.ts",
+      "functions": [
+        "handleDatagram(",
+        "receive(data",
+        "receiveChallenge(",
+        "receiveDataOrDisconnect(",
+        "unreachableCommitRefusal(",
+        "close(reason",
+        "sendSealed(",
+        "finish("
+      ],
+      "exclude": [
+        {
+          "text": "this.onConnect?.()",
+          "reason": "Application notification, not conformance code: the call hands a result to the application and never changes a disposition or the canonical state, and C9's output carries no callback. The trace engine sets none."
+        },
+        {
+          "text": "this.onMessage?.(d.bytes, d.reliable)",
+          "reason": "Application notification, not conformance code: the call hands a result to the application and never changes a disposition or the canonical state, and C9's output carries no callback. The trace engine sets none."
+        },
+        {
+          "text": "this.onClose?.(reason, detail, cause)",
+          "reason": "Application notification, not conformance code: the call hands a result to the application and never changes a disposition or the canonical state, and C9's output carries no callback. The trace engine sets none."
+        }
+      ]
+    }
+  ]
+}

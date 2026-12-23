@@ -1,0 +1,17 @@
+{"case":"li2-a-1","in":{"bytes":"1104050003050600"},"out":{"startLow":5,"inputs":[5,6],"epoch":0},"note":"nothing confirmed, no hash"}
+{"case":"li2-a-2","in":{"bytes":"110705000400050611050300efbeadde"},"out":{"startLow":5,"confirmedLow":4,"inputs":[6,6,17],"epoch":2,"hashLow":3,"hash":3735928559},"note":"confirmed and a hash report, epoch 2"}
+{"case":"li2-b-1","in":{"bytes":"114100000000dbedb6db0d1105110511051105110511051105110511051105110500"},"out":{"startLow":0,"confirmedLow":0,"inputs":[17,5,5,17,5,5,17,5,5,17,5,5,17,5,5,17,5,5,17,5,5,17,5,5,17,5,5,17,5,5,17,5],"epoch":0},"note":"32 inputs, the maximum"}
+{"case":"li2-c-1","in":{"bytes":"1103a006a006010501a00601000000","head":100000},"out":{"startLow":1696,"confirmedLow":1696,"inputs":[5],"epoch":0,"hashLow":1696,"hash":1,"start":67232,"confirmed":67232,"hashTick":67232},"note":"every tick at T minus 2^15"}
+{"case":"li2-c-2","in":{"bytes":"11029f06010500","head":100000},"out":{"startLow":1695,"inputs":[5],"epoch":0,"start":132767},"note":"startLow at T plus 2^15 minus 1"}
+{"case":"li2-d-1","in":{"bytes":"11029f06010500","head":100000},"out":{"startLow":1695,"inputs":[5],"epoch":0,"start":132767},"note":"one below T minus 2^15 reconstructs to T plus 2^15 minus 1"}
+{"case":"li2-d-2","in":{"bytes":"1102a006010500","head":100000},"out":{"startLow":1696,"inputs":[5],"epoch":0,"start":67232},"note":"T plus 2^15 reconstructs to T minus 2^15"}
+{"case":"li2-e-1","in":{"bytes":"11030300feff010500","head":196607},"out":{"startLow":3,"confirmedLow":65534,"inputs":[5],"epoch":0,"start":196611,"confirmed":196606},"note":"across a 2^16 wrap of the head"}
+{"case":"li2-e-2","in":{"bytes":"1103f0ff0200010500","head":196609},"out":{"startLow":65520,"confirmedLow":2,"inputs":[5],"epoch":0,"start":196592,"confirmed":196610},"note":"back across the wrap"}
+{"case":"li2-f-1","in":{"bytes":"1102ffff010500","head":10},"out":"reject","note":"a reconstruction below 0 (tick_range)"}
+{"case":"li2-f-2","in":{"bytes":"11020500010501009001000000","head":100},"out":"reject","note":"a hash tick below 0"}
+{"case":"li2-g","in":{"bytes":"11020700010500","head":7},"out":{"startLow":7,"inputs":[5],"epoch":0,"start":7},"note":"hasConfirmed 0: no confirmed tick"}
+{"case":"li2-h-1","in":{"bytes":"11050500040001060000"},"out":"reject","note":"a trailing byte"}
+{"case":"li2-h-2","in":{"bytes":"1105050004000106"},"out":"reject","note":"truncated"}
+{"case":"li2-h-3","in":{"bytes":"114200000000000000000000000000000000000000000000000000000000000000000000000000000000"},"out":"reject","note":"33 inputs"}
+{"case":"li2-h-4","in":{"bytes":"11820005000400010600"},"out":"reject","note":"a non-canonical head"}
+{"case":"li2-h-5","in":{"bytes":"100505000400010600"},"out":"reject","note":"a State type byte"}

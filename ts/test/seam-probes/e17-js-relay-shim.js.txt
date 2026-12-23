@@ -1,0 +1,3 @@
+// Review S-seam-2's relay, which the program never loads. Planted as src/net/zz-e17-js-relay-shim.js.
+export { referencePolicyV2 as relay } from './reference-policy-v2.ts';
+export { attachTestHooks as hooks } from './test-hooks-v2.ts';

@@ -1,0 +1,45 @@
+{"case":"dc-a-1","in":{"receiver":"server","bytes":"00"},"out":{"class":"reason","code":0},"note":"reason 0"}
+{"case":"dc-a-2","in":{"receiver":"server","bytes":"01"},"out":{"class":"reason","code":1},"note":"reason 1"}
+{"case":"dc-a-3","in":{"receiver":"server","bytes":"020c"},"out":{"class":"reason","code":2,"field":12},"note":"reason 2"}
+{"case":"dc-a-4","in":{"receiver":"client","bytes":"03"},"out":{"class":"reason","code":3},"note":"reason 3"}
+{"case":"dc-a-5","in":{"receiver":"server","bytes":"04"},"out":{"class":"reason","code":4},"note":"reason 4"}
+{"case":"dc-a-6","in":{"receiver":"server","bytes":"05"},"out":{"class":"reason","code":5},"note":"reason 5"}
+{"case":"dc-a-7","in":{"receiver":"server","bytes":"0604"},"out":{"class":"reason","code":6,"field":4},"note":"reason 6"}
+{"case":"dc-a-8","in":{"receiver":"server","bytes":"07"},"out":{"class":"reason","code":7},"note":"reason 7"}
+{"case":"dc-a-9","in":{"receiver":"client","bytes":"08ac02"},"out":{"class":"reason","code":8,"field":300},"note":"reason 8"}
+{"case":"dc-a-10","in":{"receiver":"client","bytes":"09"},"out":{"class":"reason","code":9},"note":"reason 9"}
+{"case":"dc-a-11","in":{"receiver":"client","bytes":"0a"},"out":{"class":"reason","code":10},"note":"reason 10"}
+{"case":"dc-a-12","in":{"receiver":"server","bytes":"0b"},"out":{"class":"reason","code":11},"note":"reason 11"}
+{"case":"dc-a-13","in":{"receiver":"client","bytes":"0c"},"out":{"class":"reason","code":12},"note":"reason 12"}
+{"case":"dc-a-14","in":{"receiver":"client","bytes":"0d"},"out":{"class":"reason","code":13},"note":"reason 13"}
+{"case":"dc-a-15","in":{"receiver":"server","bytes":"0e07"},"out":{"class":"reason","code":14,"field":7},"note":"reason 14"}
+{"case":"dc-a-16","in":{"receiver":"client","bytes":"0f"},"out":{"class":"reason","code":15},"note":"reason 15"}
+{"case":"dc-a-17","in":{"receiver":"client","bytes":"10"},"out":{"class":"reason","code":16},"note":"reason 16"}
+{"case":"dc-a-18","in":{"receiver":"server","bytes":"11"},"out":{"class":"reason","code":17},"note":"reason 17"}
+{"case":"dc-a-19","in":{"receiver":"client","bytes":"12"},"out":{"class":"reason","code":18},"note":"reason 18"}
+{"case":"dc-a-20","in":{"receiver":"client","bytes":"13"},"out":{"class":"reason","code":19},"note":"reason 19"}
+{"case":"dc-b-1","in":{"receiver":"server","bytes":"14ffff"},"out":{"class":"unknown","code":20},"note":"an unknown reason with a tail"}
+{"case":"dc-b-2","in":{"receiver":"client","bytes":"ffffffff0f80"},"out":{"class":"unknown","code":4294967295},"note":"an unknown reason at the u32 maximum, a malformed tail ignored"}
+{"case":"dc-c-1","in":{"receiver":"server","bytes":"02"},"out":{"class":"malformed","code":2},"note":"protocol_violation with its cause missing"}
+{"case":"dc-c-2","in":{"receiver":"server","bytes":"0000"},"out":{"class":"malformed","code":0},"note":"closed with a trailing byte"}
+{"case":"dc-c-3","in":{"receiver":"server","bytes":"028000"},"out":{"class":"malformed","code":2},"note":"a non-canonical cause"}
+{"case":"dc-c-4","in":{"receiver":"client","bytes":"08ac0200"},"out":{"class":"malformed","code":8},"note":"too_slow with a trailing byte"}
+{"case":"dc-c-5","in":{"receiver":"server","bytes":"0e"},"out":{"class":"malformed","code":14},"note":"application with its code missing"}
+{"case":"dc-d-1","in":{"receiver":"server","bytes":""},"out":{"class":"malformed"},"note":"an empty plaintext"}
+{"case":"dc-d-2","in":{"receiver":"client","bytes":"80"},"out":{"class":"malformed"},"note":"an unreadable reason"}
+{"case":"dc-e-1","in":{"receiver":"server","bytes":"03"},"out":{"class":"malformed","code":3},"note":"reason 3 is the server's: a client never sends it"}
+{"case":"dc-e-2","in":{"receiver":"server","bytes":"08ac02"},"out":{"class":"malformed","code":8},"note":"reason 8 is the server's: a client never sends it"}
+{"case":"dc-e-3","in":{"receiver":"server","bytes":"09"},"out":{"class":"malformed","code":9},"note":"reason 9 is the server's: a client never sends it"}
+{"case":"dc-e-4","in":{"receiver":"server","bytes":"0a"},"out":{"class":"malformed","code":10},"note":"reason 10 is the server's: a client never sends it"}
+{"case":"dc-e-5","in":{"receiver":"server","bytes":"0c"},"out":{"class":"malformed","code":12},"note":"reason 12 is the server's: a client never sends it"}
+{"case":"dc-e-6","in":{"receiver":"server","bytes":"0d"},"out":{"class":"malformed","code":13},"note":"reason 13 is the server's: a client never sends it"}
+{"case":"dc-e-7","in":{"receiver":"server","bytes":"0f"},"out":{"class":"malformed","code":15},"note":"reason 15 is the server's: a client never sends it"}
+{"case":"dc-e-8","in":{"receiver":"server","bytes":"10"},"out":{"class":"malformed","code":16},"note":"reason 16 is the server's: a client never sends it"}
+{"case":"dc-e-9","in":{"receiver":"server","bytes":"12"},"out":{"class":"malformed","code":18},"note":"reason 18 is the server's: a client never sends it"}
+{"case":"dc-e-10","in":{"receiver":"server","bytes":"13"},"out":{"class":"malformed","code":19},"note":"reason 19 is the server's: a client never sends it"}
+{"case":"dc-e-11","in":{"receiver":"client","bytes":"0b"},"out":{"class":"malformed","code":11},"note":"reason 11 is the client's: a server never sends it"}
+{"case":"dc-e-12","in":{"receiver":"client","bytes":"11"},"out":{"class":"malformed","code":17},"note":"reason 17 is the client's: a server never sends it"}
+{"case":"dc-f-1","in":{"receiver":"server","bytes":"020d"},"out":{"class":"generic_subcode","code":2},"note":"an unknown cause: a generic protocol_violation"}
+{"case":"dc-f-2","in":{"receiver":"server","bytes":"0605"},"out":{"class":"generic_subcode","code":6},"note":"an unknown which: a generic exhausted"}
+{"case":"dc-g-1","in":{"receiver":"client","bytes":"12"},"out":{"class":"reason","code":18},"note":"session_cost"}
+{"case":"dc-g-2","in":{"receiver":"client","bytes":"13"},"out":{"class":"reason","code":19},"note":"client_cost"}

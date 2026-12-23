@@ -1,0 +1,2 @@
+const r = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+console.log('LOADED', typeof r('../security/test-seam.ts').testKey);

@@ -1,0 +1,66 @@
+{"case":"var_u-ok-0","in":{"op":"var_u","bytes":"00"},"out":{"value":0,"consumed":1}}
+{"case":"var_u-ok-1","in":{"op":"var_u","bytes":"01"},"out":{"value":1,"consumed":1}}
+{"case":"var_u-ok-127","in":{"op":"var_u","bytes":"7f"},"out":{"value":127,"consumed":1}}
+{"case":"var_u-ok-128","in":{"op":"var_u","bytes":"8001"},"out":{"value":128,"consumed":2}}
+{"case":"var_u-ok-255","in":{"op":"var_u","bytes":"ff01"},"out":{"value":255,"consumed":2}}
+{"case":"var_u-ok-16383","in":{"op":"var_u","bytes":"ff7f"},"out":{"value":16383,"consumed":2}}
+{"case":"var_u-ok-16384","in":{"op":"var_u","bytes":"808001"},"out":{"value":16384,"consumed":3}}
+{"case":"var_u-ok-2097151","in":{"op":"var_u","bytes":"ffff7f"},"out":{"value":2097151,"consumed":3}}
+{"case":"var_u-ok-2097152","in":{"op":"var_u","bytes":"80808001"},"out":{"value":2097152,"consumed":4}}
+{"case":"var_u-ok-268435455","in":{"op":"var_u","bytes":"ffffff7f"},"out":{"value":268435455,"consumed":4}}
+{"case":"var_u-ok-268435456","in":{"op":"var_u","bytes":"8080808001"},"out":{"value":268435456,"consumed":5}}
+{"case":"var_u-ok-2147483647","in":{"op":"var_u","bytes":"ffffffff07"},"out":{"value":2147483647,"consumed":5}}
+{"case":"var_u-ok-2147483648","in":{"op":"var_u","bytes":"8080808008"},"out":{"value":2147483648,"consumed":5}}
+{"case":"var_u-ok-4294967294","in":{"op":"var_u","bytes":"feffffff0f"},"out":{"value":4294967294,"consumed":5}}
+{"case":"var_u-ok-4294967295","in":{"op":"var_u","bytes":"ffffffff0f"},"out":{"value":4294967295,"consumed":5}}
+{"case":"var_u-ok-300","in":{"op":"var_u","bytes":"ac02"},"out":{"value":300,"consumed":2}}
+{"case":"var_u-ok-12345678","in":{"op":"var_u","bytes":"cec2f105"},"out":{"value":12345678,"consumed":4}}
+{"case":"var_u-ok-1-trailing-zero","in":{"op":"var_u","bytes":"0100"},"out":{"value":1,"consumed":1},"note":"a zero after a complete 1-byte value is trailing, not part of it"}
+{"case":"var_u-ok-0x7f-0x80","in":{"op":"var_u","bytes":"7f80"},"out":{"value":127,"consumed":1},"note":"consumed stops after the value"}
+{"case":"var_u-ok-2-byte-max","in":{"op":"var_u","bytes":"ff7f"},"out":{"value":16383,"consumed":2}}
+{"case":"var_u-ok-3-byte-min","in":{"op":"var_u","bytes":"808001"},"out":{"value":16384,"consumed":3}}
+{"case":"var_u-ok-4-byte-min","in":{"op":"var_u","bytes":"80808001"},"out":{"value":2097152,"consumed":4}}
+{"case":"var_u-ok-trailing","in":{"op":"var_u","bytes":"800100ff"},"out":{"value":128,"consumed":2},"note":"consumed stops after the value"}
+{"case":"var_u-ok-5th-byte-0x0f","in":{"op":"var_u","bytes":"ffffffff0f"},"out":{"value":4294967295,"consumed":5}}
+{"case":"var_u-ok-5th-byte-0x01","in":{"op":"var_u","bytes":"8080808001"},"out":{"value":268435456,"consumed":5}}
+{"case":"var_u-reject-empty","in":{"op":"var_u","bytes":""},"out":"reject","note":"truncated"}
+{"case":"var_u-reject-trunc-1","in":{"op":"var_u","bytes":"80"},"out":"reject","note":"truncated"}
+{"case":"var_u-reject-trunc-4","in":{"op":"var_u","bytes":"ffffffff"},"out":"reject","note":"truncated"}
+{"case":"var_u-reject-noncanon-2","in":{"op":"var_u","bytes":"8000"},"out":"reject","note":"non-canonical varint"}
+{"case":"var_u-reject-noncanon-1-padded","in":{"op":"var_u","bytes":"8100"},"out":"reject","note":"non-canonical varint"}
+{"case":"var_u-reject-noncanon-127-padded","in":{"op":"var_u","bytes":"ff8000"},"out":"reject","note":"non-canonical varint"}
+{"case":"var_u-reject-noncanon-5","in":{"op":"var_u","bytes":"ffffffff00"},"out":"reject","note":"non-canonical varint (a zero 5th byte)"}
+{"case":"var_u-reject-5th-continuation","in":{"op":"var_u","bytes":"ffffffff8f"},"out":"reject","note":"non-canonical varint (a 5th byte with its continuation bit set; WP1-1)"}
+{"case":"var_u-reject-6-bytes","in":{"op":"var_u","bytes":"808080808000"},"out":"reject","note":"non-canonical varint (longer than 5 bytes)"}
+{"case":"var_u-reject-5th-0x10","in":{"op":"var_u","bytes":"ffffffff10"},"out":"reject","note":"out of range"}
+{"case":"var_u-reject-5th-0x7f","in":{"op":"var_u","bytes":"808080807f"},"out":"reject","note":"out of range"}
+{"case":"var_i-ok-0","in":{"op":"var_i","bytes":"00"},"out":{"value":0,"consumed":1}}
+{"case":"var_i-ok--1","in":{"op":"var_i","bytes":"01"},"out":{"value":-1,"consumed":1}}
+{"case":"var_i-ok-1","in":{"op":"var_i","bytes":"02"},"out":{"value":1,"consumed":1}}
+{"case":"var_i-ok--2","in":{"op":"var_i","bytes":"03"},"out":{"value":-2,"consumed":1}}
+{"case":"var_i-ok-2","in":{"op":"var_i","bytes":"04"},"out":{"value":2,"consumed":1}}
+{"case":"var_i-ok-63","in":{"op":"var_i","bytes":"7e"},"out":{"value":63,"consumed":1}}
+{"case":"var_i-ok--64","in":{"op":"var_i","bytes":"7f"},"out":{"value":-64,"consumed":1}}
+{"case":"var_i-ok-64","in":{"op":"var_i","bytes":"8001"},"out":{"value":64,"consumed":2}}
+{"case":"var_i-ok--65","in":{"op":"var_i","bytes":"8101"},"out":{"value":-65,"consumed":2}}
+{"case":"var_i-ok-8191","in":{"op":"var_i","bytes":"fe7f"},"out":{"value":8191,"consumed":2}}
+{"case":"var_i-ok--8192","in":{"op":"var_i","bytes":"ff7f"},"out":{"value":-8192,"consumed":2}}
+{"case":"var_i-ok-8192","in":{"op":"var_i","bytes":"808001"},"out":{"value":8192,"consumed":3}}
+{"case":"var_i-ok-2147483647","in":{"op":"var_i","bytes":"feffffff0f"},"out":{"value":2147483647,"consumed":5}}
+{"case":"var_i-ok--2147483648","in":{"op":"var_i","bytes":"ffffffff0f"},"out":{"value":-2147483648,"consumed":5}}
+{"case":"var_i-ok--2147483647","in":{"op":"var_i","bytes":"fdffffff0f"},"out":{"value":-2147483647,"consumed":5}}
+{"case":"var_i-ok-1000000","in":{"op":"var_i","bytes":"80897a"},"out":{"value":1000000,"consumed":3}}
+{"case":"var_i-ok--1000000","in":{"op":"var_i","bytes":"ff887a"},"out":{"value":-1000000,"consumed":3}}
+{"case":"var_i-ok-trailing","in":{"op":"var_i","bytes":"0501"},"out":{"value":-3,"consumed":1},"note":"consumed stops after the value"}
+{"case":"var_i-ok-trailing-zero","in":{"op":"var_i","bytes":"0200"},"out":{"value":1,"consumed":1},"note":"value 1, then a trailing zero"}
+{"case":"var_i-ok-max-5-byte","in":{"op":"var_i","bytes":"feffffff0f"},"out":{"value":2147483647,"consumed":5},"note":"zig-zag 2^32 − 2: INT_MAX"}
+{"case":"var_i-ok-min-5-byte","in":{"op":"var_i","bytes":"ffffffff0f"},"out":{"value":-2147483648,"consumed":5},"note":"zig-zag 2^32 − 1: INT_MIN"}
+{"case":"var_i-reject-noncanon-3","in":{"op":"var_i","bytes":"808000"},"out":"reject","note":"non-canonical varint"}
+{"case":"var_i-reject-trunc-5","in":{"op":"var_i","bytes":"feffffff"},"out":"reject","note":"truncated"}
+{"case":"var_i-reject-6-bytes","in":{"op":"var_i","bytes":"818080808000"},"out":"reject","note":"non-canonical varint (longer than 5 bytes)"}
+{"case":"var_i-reject-empty","in":{"op":"var_i","bytes":""},"out":"reject","note":"truncated"}
+{"case":"var_i-reject-trunc-3","in":{"op":"var_i","bytes":"808080"},"out":"reject","note":"truncated"}
+{"case":"var_i-reject-noncanon","in":{"op":"var_i","bytes":"8100"},"out":"reject","note":"non-canonical varint"}
+{"case":"var_i-reject-noncanon-5","in":{"op":"var_i","bytes":"feffffff00"},"out":"reject","note":"non-canonical varint (a zero 5th byte)"}
+{"case":"var_i-reject-5th-continuation","in":{"op":"var_i","bytes":"feffffff8f"},"out":"reject","note":"non-canonical varint (a 5th byte with its continuation bit set; WP1-1)"}
+{"case":"var_i-reject-5th-0x10","in":{"op":"var_i","bytes":"feffffff1f"},"out":"reject","note":"out of range"}

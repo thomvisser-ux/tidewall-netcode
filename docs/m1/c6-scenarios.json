@@ -1,0 +1,553 @@
+{
+  "schema": 1,
+  "contract": "CONTRACTS.md C6 (Scenarios, Acceptance bounds, Parameter file). Frozen with CONTRACTS.md at the WP0 freeze; after it, WP5 owns this file and every change is a CONTRACTS.md erratum.",
+  "units": "Times in microseconds (names ending Us), probabilities in parts per million (names ending Ppm), sizes in bytes. Every value is an integer.",
+  "notes": [
+    "Each row runs on each of its 32 seeds, twice per seed; the two transmit traces must be identical.",
+    "messages: reliable message sizes, submitted by the sender at the scenario's start, in this order.",
+    "config: that endpoint's C6 Config. Every reliable-queue bound is at least the row's total submitted bytes plus its message count (each queued message is charged its length plus 1 byte; CONTRACTS.md erratum C-E4), and each maximum at least its largest message.",
+    "rttUs: the link RTT, half of it each way. flushIntervalUs: that endpoint's scheduler flush interval.",
+    "horizonUs: for (a)-(g), a message undelivered by then fails. For (h), whose message is never delivered, the sender's S2 close must come before it: S7 makes the sender send at least every 100 ms, so its 32,767th send comes by about 3,277 s.",
+    "impairments: per direction, each drawn independently from that direction's seeded stream. reorder: the probability that a datagram is delayed further, and the uniform range of that extra delay. duplicate: the probability of a copy, and the uniform range of the copy's extra delay.",
+    "blackout: every datagram in either direction whose send time t satisfies start <= t < start + durationUs is dropped, where start is the send time of the first datagram carrying fragment startFragment, that datagram included. Anchored to transfer progress, never to a time (CONTRACTS.md C6, Blackout extent).",
+    "Fixed by C6, not by this file: (e)'s impairment values equal C10's; (g)'s hold of fragment 0 until the sender first transmits fragment 1023, then 1 s more; (h)'s black-holed sender-to-receiver direction (lossPpm 1000000) and clean reverse direction."
+  ],
+  "rows": [
+    {
+      "row": "a-5ms",
+      "scenario": "a",
+      "messages": [1048576],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "rttUs": 500000,
+      "horizonUs": 60000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 100000,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 100000,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [2406268797, 3373232683, 3684778961, 1087053345, 1368590501, 3690038640, 223891554, 1096884072, 3665279942, 821965995, 1399322141, 1016447692, 459972232, 3246762370, 3850391035, 3530925991, 273379711, 2861834201, 3935732881, 2903188955, 3023152201, 3460025121, 4253608648, 4118203366, 3722327293, 1191859904, 2664041519, 2070657943, 1298205146, 2370881435, 2535498233, 2803793680]
+    },
+    {
+      "row": "a-33ms",
+      "scenario": "a",
+      "messages": [1048576],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 33000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 33000
+      },
+      "rttUs": 500000,
+      "horizonUs": 60000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 100000,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 100000,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [1362059263, 2775144605, 827998845, 1860617455, 1143049309, 2648477978, 3472608364, 2750500117, 3322754250, 1852132076, 2440080279, 3388364906, 3024808257, 686899261, 30726266, 3916320862, 1914751718, 337616815, 881049669, 2848802161, 3127750259, 1647137868, 3220228644, 358679956, 2219522347, 42135226, 1319318907, 2063027306, 1291319978, 4094449539, 2826354834, 3996968408]
+    },
+    {
+      "row": "b-33ms",
+      "scenario": "b",
+      "messages": [1000, 65536, 262144],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 33000
+      },
+      "rttUs": 100000,
+      "horizonUs": 30000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [622487672, 2668818126, 1246327069, 2242049845, 20091348, 2538457520, 600523920, 1044953061, 2819530922, 458860691, 18638046, 2076661105, 1868312426, 3232914120, 2119189265, 1010412736, 2286136503, 1576421838, 2639115079, 304116019, 3814757148, 2751729923, 1149035649, 2677179086, 3832102837, 3765696783, 3216609790, 50326702, 2154082215, 2739311935, 1350969650, 2460355376]
+    },
+    {
+      "row": "b-100ms",
+      "scenario": "b",
+      "messages": [1000, 65536, 262144],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 100000
+      },
+      "rttUs": 100000,
+      "horizonUs": 30000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [958346152, 654997962, 1049633284, 1569259858, 2341910747, 1803706153, 116798537, 2544854722, 1882099447, 4244817212, 2494312266, 2985112052, 962183542, 624583081, 2852172716, 3197498354, 1337908033, 338556870, 39353452, 3759968978, 395852048, 3161240280, 1033920749, 2454880301, 83594656, 317645791, 2337437844, 2779751562, 657204104, 1149611498, 4153691339, 2137197900]
+    },
+    {
+      "row": "c",
+      "scenario": "c",
+      "messages": [1048576],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 10000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 10000
+      },
+      "rttUs": 300000,
+      "horizonUs": 60000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": {
+        "durationUs": 3000000,
+        "startFragment": 300
+      },
+      "seeds": [2856801030, 627626644, 3951510546, 259242620, 1484240628, 356168947, 527759552, 1619161382, 1926964570, 3212820930, 2059700126, 4137669624, 3993262379, 3467615532, 3497601289, 2834197821, 2111801829, 3194970010, 2816620397, 1077616634, 633755466, 345151537, 2785415464, 2799076020, 1707289013, 2931734999, 2268077095, 1424142930, 1708816505, 290597186, 4241833643, 909505853]
+    },
+    {
+      "row": "d",
+      "scenario": "d",
+      "messages": [1048576, 262144],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 33000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 33000
+      },
+      "rttUs": 2500000,
+      "horizonUs": 180000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [3621511698, 635319258, 353837275, 2198703034, 2173985312, 2591010645, 3682814900, 2925666887, 136985106, 3915812889, 1323943625, 3775601377, 2316313295, 1510589080, 55402058, 380953476, 1110162284, 3755801061, 2717247861, 3446971740, 511296259, 1260975587, 664221149, 3859633298, 1172128092, 2572406630, 260356337, 3014607995, 213915782, 2428392844, 1598200719, 3368849761]
+    },
+    {
+      "row": "e",
+      "scenario": "e",
+      "messages": [1, 5000, 65536, 1048576],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 10000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 10000
+      },
+      "rttUs": 500000,
+      "horizonUs": 120000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 100000,
+          "reorder": {
+            "ppm": 100000,
+            "extraDelayUs": [0, 50000]
+          },
+          "duplicate": {
+            "ppm": 20000,
+            "extraDelayUs": [0, 50000]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 100000,
+          "reorder": {
+            "ppm": 100000,
+            "extraDelayUs": [0, 50000]
+          },
+          "duplicate": {
+            "ppm": 20000,
+            "extraDelayUs": [0, 50000]
+          }
+        }
+      },
+      "blackout": {
+        "durationUs": 3000000,
+        "startFragment": 400
+      },
+      "seeds": [78349651, 4020070677, 3485654880, 1190752603, 3287664446, 2185441685, 1324783467, 2911449818, 1633640884, 346124715, 839904268, 1301762310, 2330309194, 3518595120, 3348158495, 1724433996, 205857109, 782630775, 1124907733, 1170285159, 49501973, 1025293216, 3130981898, 3063169315, 2330348227, 3271940250, 3380348875, 2677584727, 3651598190, 1789782834, 3054507822, 3809467482]
+    },
+    {
+      "row": "f",
+      "scenario": "f",
+      "messages": [1048576],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 512,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 512,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "rttUs": 100000,
+      "horizonUs": 60000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [1357689012, 850372226, 3812754587, 527438016, 315238469, 780883294, 2291704581, 1455473651, 1341266009, 2651493806, 307564125, 4123816119, 2697772668, 941348926, 692251497, 4026323122, 3812483720, 3770742475, 3082084441, 3395452100, 3892414899, 2713563803, 2368210148, 2648415821, 2534879587, 1030185089, 3739443354, 3147947547, 4052006215, 930972103, 2861936245, 4015906930]
+    },
+    {
+      "row": "g",
+      "scenario": "g",
+      "messages": [1048576, 262144],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 5000
+      },
+      "rttUs": 100000,
+      "horizonUs": 120000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [199361635, 2926090564, 1097087800, 2220885719, 3072400019, 2332208457, 320330173, 1948288006, 1851084753, 2387012278, 646710828, 2313798934, 1248883202, 2048032857, 3245426288, 926110532, 369322185, 4201962852, 3624773417, 1599167397, 163536791, 2630157011, 2536968020, 818264260, 1919995844, 3860961944, 3342261808, 793225896, 3175474361, 3947811228, 649938236, 119903327]
+    },
+    {
+      "row": "h",
+      "scenario": "h",
+      "messages": [100],
+      "sender": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 100000
+      },
+      "receiver": {
+        "config": {
+          "maxSenderToReceiver": 1048576,
+          "maxReceiverToSender": 1048576,
+          "sendHistory": 256,
+          "reliableQueueBytes": 2097152,
+          "unreliableQueueBytes": 65536
+        },
+        "flushIntervalUs": 100000
+      },
+      "rttUs": 100000,
+      "horizonUs": 3600000000,
+      "impairments": {
+        "senderToReceiver": {
+          "lossPpm": 1000000,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        },
+        "receiverToSender": {
+          "lossPpm": 0,
+          "reorder": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          },
+          "duplicate": {
+            "ppm": 0,
+            "extraDelayUs": [0, 0]
+          }
+        }
+      },
+      "blackout": null,
+      "seeds": [356453892, 2728776737, 1271478458, 3892096784, 1077181986, 1554048485, 236082489, 3959817336, 3186288384, 3906738764, 1231549202, 2029727625, 73086247, 373479159, 3711262290, 3716574030, 1990528201, 3057381199, 3559745823, 2851356111, 602934636, 2263980951, 4231518063, 1695685538, 1637049141, 4029113623, 4186415847, 3697861372, 22445289, 1476251012, 3386508435, 4054236243]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"case":"no-avatars","in":{"pickups":2,"moving":false,"events":[{"event":"step","tick":0},{"event":"step","tick":1}]},"out":{"worlds":[[{"id":1000000,"kind":2,"fields":[0,0]},{"id":1000001,"kind":2,"fields":[7919,4729]}],[{"id":1000000,"kind":2,"fields":[0,0]},{"id":1000001,"kind":2,"fields":[7919,4729]}]]}}
+{"case":"leave-all","in":{"pickups":1,"moving":true,"events":[{"event":"join","player":1},{"event":"join","player":2},{"event":"leave","player":1},{"event":"leave","player":2},{"event":"step","tick":4}]},"out":{"worlds":[[{"id":1000000,"kind":2,"fields":[148,44]}]]}}

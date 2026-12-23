@@ -1,0 +1,160 @@
+# Every-push lane (SPEC §6): every check not in the nightly lane, on Linux and Windows.
+# tools/check.sh runs the same steps locally (the pre-push gate). Covered source paths for
+# each check are listed in CONTRIBUTING.md.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+# Each commit on main gets its own run, which always finishes; a stale branch run is
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  ts:
+    name: ts (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # pnpm comes from Corepack (bundled with Node 24), at the version and hash that
+      # ts/package.json's packageManager pins; ts/pnpm-workspace.yaml holds its settings.
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm run check
+      - run: corepack pnpm run vectors:check
+      - run: corepack pnpm run demo
+
+  rust:
+    name: rust (${{ matrix.os }})
+    # A hung step fails the job, not GitHub's 6 h default (review IJKL-4); nextest's own bound is
+    # .config/nextest.toml's.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs the toolchain rust-toolchain.toml pins.
+      - run: rustup toolchain install
+      # The interop leg and the oracle-backed tests start the TS endpoint.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@c509219cf42fba86913069efd0ade2458c59337b # v2.90.1
+        with:
+          tool: cargo-nextest@0.9.144
+      - if: runner.os == 'Linux'
+        run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      # The shipped configuration: the T0 crates (base, proto and the M2 model crates)
+      # without the test hooks.
+      - run: cargo clippy -p netcore-base -p netcore-proto -p netcore-sim -p netcore-lockstep -p netcore-replication -p netcore-async --locked -- -D warnings
+      # netcore-dst alone, so feature unification cannot switch on netcore-proto's test-hooks
+      # for it (docs/m2/CONTRACTS.md C16).
+      - run: cargo clippy -p netcore-dst --all-targets --locked -- -D warnings
+      # netcore-server as it ships (the runtime on) and as DST builds it (no runtime): the
+      # --all-features run switches on test-hooks, which neither has (docs/m2/CONTRACTS.md C19).
+      - run: cargo clippy -p netcore-server --locked -- -D warnings
+      - run: cargo clippy -p netcore-server --no-default-features --locked -- -D warnings
+      # The crates outside the workspace, whose manifests' clippy denies do nothing otherwise.
+      - run: cargo clippy --manifest-path fuzz/Cargo.toml --locked -- -D warnings
+      - run: cargo clippy --manifest-path crates/netcore-dst/guest/Cargo.toml --target wasm32-unknown-unknown --locked -- -D warnings
+      # The lint canary (checklist item 44): its control first, then every crate.
+      - run: bash tools/ci/lint-canary.sh --control
+      - run: bash tools/ci/lint-canary.sh
+      # The determinism-ban canary (checklist item 43): its control first, then every model
+      # crate's clippy.toml compiled against a planted use of each ban.
+      - run: node --test tools/ci/sim-bans-canary.test.ts
+      - run: bash tools/ci/sim-bans-canary.sh --control
+      - run: bash tools/ci/sim-bans-canary.sh
+      # The timing scripts' refusals: M1's signed-off C12 records, and a run with no sibling state.
+      - run: node --test tools/ci/timing.test.ts
+      # The v2 mutant lane's decisions, on a stub, and its flake recheck's (the sweep is v2-mutants.yml).
+      - run: node --test tools/ci/v2-mutants-lane.test.ts tools/ci/v2-mutants-recheck.test.ts
+      # fuzz/ sits outside the workspace; this keeps it compiling on every push.
+      - if: runner.os == 'Linux'
+        run: cargo check --manifest-path fuzz/Cargo.toml --locked
+            # A unit test that reaches a feature-gated hook compiles under --all-features and nowhere else.
+      - run: cargo test -p netcore-proto --lib --locked --no-run
+      # netcore-io's Linux namespace tests run under `unshare -rn`; Ubuntu 24.04 restricts
+      # unprivileged user namespaces by AppArmor, so lift that on the runner (unmeasured on a
+      # GitHub runner; the WSL leg runs them).
+      - if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: cargo nextest run --workspace --all-features --locked
+
+
+  no-std:
+    name: no_std builds (exit 7)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # base and proto (M1 exit 7), and the M2 model crates (no_std + alloc T0 crates).
+      - run: cargo build -p netcore-base -p netcore-proto -p netcore-sim -p netcore-lockstep -p netcore-replication -p netcore-async --target wasm32-unknown-unknown --locked
+      - run: cargo build -p netcore-base -p netcore-proto -p netcore-sim -p netcore-lockstep -p netcore-replication -p netcore-async --target x86_64-unknown-none --locked
+
+  supply-chain:
+    name: supply chain (exit 5)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: taiki-e/install-action@c509219cf42fba86913069efd0ade2458c59337b # v2.90.1
+        with:
+          tool: cargo-deny@0.20.2,cargo-vet@0.10.2,osv-scanner@2.6.0
+      - run: cargo deny --locked check
+      - run: cargo deny --locked --manifest-path fuzz/Cargo.toml check
+      - run: cargo deny --locked --manifest-path crates/netcore-dst/guest/Cargo.toml check
+      - run: cargo vet --locked
+      - run: cargo vet --locked
+        working-directory: fuzz
+      - run: node tools/check-dependencies.ts
+      # The coding-preferences settings checklist (docs/settings-checklist.md): its
+      # negative controls, then the repo.
+      - run: node --test tools/check-settings.test.ts
+      - run: node tools/check-settings.ts
+      # Advisories over every lockfile (coding preferences).
+      - run: osv-scanner scan source -L Cargo.lock -L fuzz/Cargo.lock -L crates/netcore-dst/guest/Cargo.lock -L ts/pnpm-lock.yaml

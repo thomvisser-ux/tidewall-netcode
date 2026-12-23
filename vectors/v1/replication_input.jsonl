@@ -1,0 +1,42 @@
+{"case":"empty-run","in":{"bytes":"210000000000","serverTick":10},"out":{"seqs":[],"inputs":[],"ackTick":-1,"viewTick256":0},"note":"count 0: nothing queued"}
+{"case":"one","in":{"bytes":"21000101050000","serverTick":10},"out":{"seqs":[0],"inputs":[5],"ackTick":-1,"viewTick256":0}}
+{"case":"count-is-newest-plus-1","in":{"bytes":"21020301010b4d","serverTick":10},"out":{"seqs":[0,1,2],"inputs":[1,1,1],"ackTick":10,"viewTick256":77},"note":"inputs 0..=2; the ack equals the server tick"}
+{"case":"sixteen","in":{"bytes":"21f403108110010204ac02","serverTick":10},"out":{"seqs":[485,486,487,488,489,490,491,492,493,494,495,496,497,498,499,500],"inputs":[1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2],"ackTick":3,"viewTick256":300},"note":"the most inputs"}
+{"case":"max-seq","in":{"bytes":"21feffffff0f10810202040100","serverTick":10},"out":{"seqs":[4294967279,4294967280,4294967281,4294967282,4294967283,4294967284,4294967285,4294967286,4294967287,4294967288,4294967289,4294967290,4294967291,4294967292,4294967293,4294967294],"inputs":[2,2,2,2,2,2,2,2,4,4,4,4,4,4,4,4],"ackTick":0,"viewTick256":0},"note":"newestSeq 2^32 − 2"}
+{"case":"repeated-items","in":{"bytes":"2128050915060a00","serverTick":10},"out":{"seqs":[36,37,38,39,40],"inputs":[21,21,21,6,6],"ackTick":9,"viewTick256":0},"note":"the run masks the repeats"}
+{"case":"lenient-mask","in":{"bytes":"2101020305050000","serverTick":10},"out":{"seqs":[0,1],"inputs":[5,5],"ackTick":-1,"viewTick256":0},"note":"E9: a set bit on an unchanged item is accepted"}
+{"case":"view-clamped","in":{"bytes":"210501010505ffffffff0f","serverTick":10},"out":{"seqs":[5],"inputs":[5],"ackTick":4,"viewTick256":2560},"note":"the view tick clamps to the server tick: 10 × 256"}
+{"case":"view-below","in":{"bytes":"210501010505ff13","serverTick":10},"out":{"seqs":[5],"inputs":[5],"ackTick":4,"viewTick256":2559}}
+{"case":"view-before-tick","in":{"bytes":"210501010500e707","serverTick":-1},"out":{"seqs":[5],"inputs":[5],"ackTick":-1,"viewTick256":0},"note":"before the first tick the clamp is 0"}
+{"case":"ack-at-tick-0","in":{"bytes":"21000101050100","serverTick":0},"out":{"seqs":[0],"inputs":[5],"ackTick":0,"viewTick256":0}}
+{"case":"every-input-byte","in":{"bytes":"210f10ffff0300010204050608090a101112141516180300","serverTick":10},"out":{"seqs":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"inputs":[0,1,2,4,5,6,8,9,10,16,17,18,20,21,22,24],"ackTick":2,"viewTick256":0}}
+{"case":"empty","in":{"bytes":"","serverTick":10},"out":"reject","note":"truncated: an empty message"}
+{"case":"type-00","in":{"bytes":"00000101050000","serverTick":10},"out":"reject","note":"unexpected type: a server accepts only Input"}
+{"case":"type-11","in":{"bytes":"11000101050000","serverTick":10},"out":"reject","note":"unexpected type: a server accepts only Input"}
+{"case":"type-20","in":{"bytes":"20000101050000","serverTick":10},"out":"reject","note":"unexpected type: a server accepts only Input"}
+{"case":"type-22","in":{"bytes":"22000101050000","serverTick":10},"out":"reject","note":"unexpected type: a server accepts only Input"}
+{"case":"type-2f","in":{"bytes":"2f000101050000","serverTick":10},"out":"reject","note":"unexpected type: a server accepts only Input"}
+{"case":"type-ff","in":{"bytes":"ff000101050000","serverTick":10},"out":"reject","note":"unexpected type: a server accepts only Input"}
+{"case":"truncated-1","in":{"bytes":"21","serverTick":10},"out":"reject","note":"truncated: 1 of 10 bytes"}
+{"case":"truncated-2","in":{"bytes":"21ac","serverTick":10},"out":"reject","note":"truncated: 2 of 10 bytes"}
+{"case":"truncated-3","in":{"bytes":"21ac02","serverTick":10},"out":"reject","note":"truncated: 3 of 10 bytes"}
+{"case":"truncated-4","in":{"bytes":"21ac0204","serverTick":10},"out":"reject","note":"truncated: 4 of 10 bytes"}
+{"case":"truncated-5","in":{"bytes":"21ac020409","serverTick":10},"out":"reject","note":"truncated: 5 of 10 bytes"}
+{"case":"truncated-6","in":{"bytes":"21ac02040901","serverTick":10},"out":"reject","note":"truncated: 6 of 10 bytes"}
+{"case":"truncated-7","in":{"bytes":"21ac0204090102","serverTick":10},"out":"reject","note":"truncated: 7 of 10 bytes"}
+{"case":"truncated-8","in":{"bytes":"21ac020409010206","serverTick":10},"out":"reject","note":"truncated: 8 of 10 bytes"}
+{"case":"truncated-9","in":{"bytes":"21ac020409010206e8","serverTick":10},"out":"reject","note":"truncated: 9 of 10 bytes"}
+{"case":"non-canonical-seq","in":{"bytes":"2183000409010206e807","serverTick":10},"out":"reject","note":"non-canonical varint: newestSeq"}
+{"case":"non-canonical-ack","in":{"bytes":"21000000810000","serverTick":10},"out":"reject","note":"non-canonical varint: ackTick + 1"}
+{"case":"seq-over-max","in":{"bytes":"21ffffffff0f00000000","serverTick":10},"out":"reject","note":"over a field maximum: newestSeq 2^32 − 1"}
+{"case":"count-17","in":{"bytes":"2164110000000000000000000000000000000000000000","serverTick":10},"out":"reject","note":"over a field maximum: 17 inputs"}
+{"case":"count-above-seq","in":{"bytes":"21010301050000","serverTick":10},"out":"reject","note":"out of range: count 3 > newestSeq + 1"}
+{"case":"mask-above-count","in":{"bytes":"210501020000","serverTick":10},"out":"reject","note":"out of range: a run mask bit at or above the count"}
+{"case":"mask-missing-first","in":{"bytes":"21050202050000","serverTick":10},"out":"reject","note":"out of range: a non-empty run without bit 0"}
+{"case":"mask-on-empty","in":{"bytes":"210500010000","serverTick":10},"out":"reject","note":"out of range: an empty run with a mask"}
+{"case":"input-byte-20","in":{"bytes":"21000101200000","serverTick":10},"out":"reject","note":"out of range: an arena input with bit 5 set"}
+{"case":"input-axis-3","in":{"bytes":"21000101030000","serverTick":10},"out":"reject","note":"out of range: an arena axis field of 3"}
+{"case":"ack-beyond","in":{"bytes":"21000101050c00","serverTick":10},"out":"reject","note":"ack beyond tick: an acknowledgement past the server tick"}
+{"case":"ack-before-first-tick","in":{"bytes":"21000101050100","serverTick":-1},"out":"reject","note":"ack beyond tick: any acknowledgement before the first tick"}
+{"case":"trailing","in":{"bytes":"2100010105040000","serverTick":10},"out":"reject","note":"trailing bytes: one byte after the view tick"}
+{"case":"trailing-before-ack","in":{"bytes":"2100010105330000","serverTick":10},"out":"reject","note":"trailing bytes: checked before the acknowledgement (TS order)"}

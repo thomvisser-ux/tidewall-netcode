@@ -1,0 +1,623 @@
+(* netcore v2 handshake: the ProVerif model of docs/m2/design/handshake.md §8.
+
+   This is a TEMPLATE. tools/proverif/gen.awk turns it into one model per row of
+   tools/proverif/models.tsv by keeping or dropping the lines between its "#if NAME",
+   "#if !NAME", "#else" and "#endif" markers: each is a comment of its own on a line of
+   its own, the "#" directly after the comment opener. The real model is the row with no mutation define; each positive control is
+   the real model plus exactly one mutation define (two for ctl-q3-th, as recorded there).
+   `bash tools/ci/proverif.sh --emit <dir>` writes every generated model out to read.
+
+   Each query is preceded by a line "(*@ <tag> *)"; models.tsv gives each tag's expected
+   result per model, and the runner pairs ProVerif's results with the tags by signature
+   (the event and witness names a query mentions), never by position.
+
+   What the model abstracts (docs/m2/design/proverif.md lists it with the reasons):
+   - Dolev-Yao attacker: it reads, drops, reorders, replays and forges every datagram,
+     and chooses every datagram's source address. Addresses are public names.
+   - AEAD (ChaCha20-Poly1305), HKDF Extract and Expand, SHA-256 and HMAC are ideal:
+     free constructors with an AEAD destructor that needs the exact key, nonce and AAD.
+   - X25519 is the standard ProVerif Diffie-Hellman equation; the contributory check
+     (low-order shares, T12) is the vectors' job, not this model's.
+   - Suite 1 only. ctl-q2-nodh removes the DH from the IKM (suite 2's key schedule); suite
+     2's zero shares are not modelled. The sealed profile only (profile 0).
+   - No mutable state: the used-token record, its consumed flag, pacing, caps, budgets,
+     cookies' MACs, token time and the blob lifetime are absent, so the server is purely
+     stateless and the model over-approximates replays. At-most-one-connection-per-token
+     is therefore NOT claimed (§8, review V).
+   - Model-only ghost fields: the token and blob carry a flag saying whether the token's
+     K_tok was leaked or its server's epoch key is the attacker's, so a query can name
+     the honest sessions. No process branches on the flag except to emit witnesses. *)
+
+(* ---------- Types, channel, primitives ---------- *)
+
+type key.
+type exponent.
+type G.
+type addr.
+type flag_t.
+
+free c: channel.
+
+(* X25519 as Diffie-Hellman over a group with generator g. *)
+const g: G.
+fun exp(G, exponent): G.
+equation forall x: exponent, y: exponent; exp(exp(g, x), y) = exp(exp(g, y), x).
+const nodh: G.
+
+(* ChaCha20-Poly1305: aead_enc(key, nonce, aad, plaintext). *)
+fun aead_enc(key, bitstring, bitstring, bitstring): bitstring.
+reduc forall k: key, n: bitstring, ad: bitstring, m: bitstring;
+  aead_dec(k, n, ad, aead_enc(k, n, ad, m)) = m.
+
+(* HKDF-SHA256. hkdf_extract takes the IKM K_tok || DH (64 bytes); hkdf_extract_k the Refuse key's
+   IKM K_tok alone (32 bytes). Both are HMAC-SHA256 under the same salt; the two IKM
+   lengths differ, so modelling them as two functions assumes nothing HKDF does not give. *)
+fun hkdf_extract(bitstring, bitstring): key.
+fun hkdf_extract_k(bitstring, key): key.
+fun hkdf_expand(key, bitstring): key.
+
+(* SHA-256, for th. *)
+fun hash(bitstring): bitstring.
+
+(* The secrecy witness: an honest endpoint publishes wit(k, payload) for a private payload,
+   so the attacker learns the payload exactly when it learns k. *)
+fun wit(key, bitstring): bitstring.
+reduc forall k: key, m: bitstring; unwit(k, wit(k, m)) = m.
+
+(* ---------- Constants ---------- *)
+
+const pid: bitstring.           (* protocolId *)
+const profile_udp: bitstring.   (* profile 0, sealed *)
+const suite1: bitstring.
+
+const ty_cr: bitstring.
+const ty_ch: bitstring.
+const ty_resp: bitstring.
+const ty_refuse: bitstring.
+const ty_data: bitstring.
+
+(* Data plaintext kinds: application data, path challenge, path response. *)
+const ty_app: bitstring.
+const ty_pchal: bitstring.
+const ty_presp: bitstring.
+
+const lbl_token: bitstring.
+const lbl_cr: bitstring.
+const lbl_c2s: bitstring.
+const lbl_s2c: bitstring.
+const lbl_key: bitstring.
+const lbl_ku: bitstring.
+const lbl_refuse: bitstring.
+const lbl_blob: bitstring.
+
+(* Counters 0, 1, 2 (the nonce is 0^4 || u64le counter). *)
+const n0: bitstring.
+const n1: bitstring.
+const n2: bitstring.
+const n3: bitstring.
+const n4: bitstring.
+
+(* The off-path model (OFFPATH, review F1): a datagram to an honest address V travels on the
+   private channel rcv(V), so the attacker sees nothing sent to V unless V is one of its own
+   addresses (it is handed rcv(V) for those). It still injects any source on c. *)
+fun rcv(addr): channel [private].
+
+const zeros: bitstring.   (* the Challenge's all-zero plaintext *)
+const empty: bitstring.   (* the ChallengeResponse's empty plaintext *)
+
+(* Refuse reasons the server's policy may give. *)
+const r_full: bitstring.
+const r_backoff: bitstring.
+
+(* Ghost flags. *)
+const fl_honest: flag_t.
+const fl_ktok_leaked: flag_t.
+const fl_epoch_bad: flag_t.
+
+free pay_cli_c2s: bitstring [private].
+free pay_cli_s2c: bitstring [private].
+free pay_srv_c2s: bitstring [private].
+free pay_srv_s2c: bitstring [private].
+free pay_ku_c2s: bitstring [private].
+free pay_ku_s2c: bitstring [private].
+
+(* ---------- The key schedule (Part B.4), with its mutation points ---------- *)
+
+(*#if NODH*)
+(* ctl-q2-nodh: the DH removed from the IKM, 32 zero bytes in its place (suite 2's key
+   schedule; both ends still send and bind exp(g, .) shares, unlike suite 2's zero shares). *)
+letfun mk_ikm(ktok: key, dh: G) = (ktok, nodh).
+(*#else*)
+letfun mk_ikm(ktok: key, dh: G) = (ktok, dh).
+(*#endif*)
+
+(*#if NOADDR*)
+(* ctl-q3-addr: the address set removed from ctx. *)
+letfun mk_ctx(a: addr, th: bitstring, cs: G, ss: G) = (pid, profile_udp, th, cs, ss).
+(*#else*)
+(*#if NOTH*)
+(* ctl-q3-th and spec-q3-th: th removed from ctx. *)
+letfun mk_ctx(a: addr, th: bitstring, cs: G, ss: G) = (pid, profile_udp, a, cs, ss).
+(*#else*)
+letfun mk_ctx(a: addr, th: bitstring, cs: G, ss: G) = (pid, profile_udp, a, th, cs, ss).
+(*#endif*)
+(*#endif*)
+
+letfun mk_th(req: bitstring) = hash((lbl_cr, req)).
+letfun mk_prk(cr: bitstring, sr: bitstring, ktok: key, dh: G) = hkdf_extract((cr, sr), mk_ikm(ktok, dh)).
+letfun pkey(s: key) = hkdf_expand(s, lbl_key).
+
+(*#if REVERSIBLE_KU*)
+(* ctl-q6-reversible: secret_{n+1} = secret_n. *)
+letfun ku(s: key) = s.
+(*#else*)
+letfun ku(s: key) = hkdf_expand(s, lbl_ku).
+(*#endif*)
+
+letfun refuse_key(cr: bitstring, sr: bitstring, ktok: key, a: addr, th: bitstring) =
+  hkdf_expand(hkdf_extract_k((cr, sr), ktok), (lbl_refuse, pid, profile_udp, a, th)).
+
+(* ---------- Events ---------- *)
+
+(* addrSet the client meant, token nonce, identity, CID, c2s_0, s2c_0, th, flag *)
+event ClientResponds(addr, bitstring, bitstring, bitstring, key, key, bitstring, flag_t).
+(* addrSet, CID, c2s_0, s2c_0, the client's source *)
+event ClientRespondsFrom(addr, bitstring, key, key, addr).
+(* addrSet, CID, c2s_0, s2c_0, th, flag *)
+event ClientConnected(addr, bitstring, key, key, bitstring, flag_t).
+(* addrSet, client_random, th, reason, flag *)
+event ClientRefused(addr, bitstring, bitstring, bitstring, flag_t).
+(* CID, flag *)
+event ClientKeyUpdated(bitstring, flag_t).
+(* CID, c2s_0, challenge bytes *)
+event ClientPathResponse(bitstring, key, bitstring).
+(* CID, c2s_0, challenge bytes, the source it responds from *)
+event ClientPathResponseFrom(bitstring, key, bitstring, addr).
+
+(* the server's own addrSet, CID, c2s_0, s2c_0, th *)
+event ServerChallenge(addr, bitstring, key, key, bitstring).
+(* own addrSet, token nonce, identity, CID, c2s_0, s2c_0, flag *)
+event ServerConnected(addr, bitstring, bitstring, bitstring, key, key, flag_t).
+(* own addrSet, CID, c2s_0, s2c_0, the datagram's source, flag *)
+event ServerConnectedAt(addr, bitstring, key, key, addr, flag_t).
+(* own addrSet, client_random, th, reason *)
+event ServerRefused(addr, bitstring, bitstring, bitstring).
+(* CID, c2s_0, challenge bytes, flag *)
+event ServerPathValidated(bitstring, key, bitstring, flag_t).
+(* CID, c2s_0, challenge bytes, the validated source, flag *)
+event ServerPathValidatedAt(bitstring, key, bitstring, addr, flag_t).
+(* OFFPATH: the server validated address V for CID with c2s_0 and this challenge, flag *)
+event ServerPathValidatedOff(bitstring, key, bitstring, addr, flag_t).
+(* OFFPATH: an honest client at V received and opened this path challenge *)
+event ChallengeReceivedAt(addr, bitstring).
+(* OFFPATH: V is one of the attacker's own addresses *)
+event AttackerAddr(addr).
+
+(* ---------- Queries ---------- *)
+
+(*#if Q1*)
+(* 1. Secrecy of both attempt secrets for honest sessions, with the attacker holding other
+      servers' epoch keys and other tokens' K_tok. *)
+(*@ q1-cli-c2s *)
+query attacker(pay_cli_c2s).
+(*@ q1-cli-s2c *)
+query attacker(pay_cli_s2c).
+(*@ q1-srv-c2s *)
+query attacker(pay_srv_c2s).
+(*@ q1-srv-s2c *)
+query attacker(pay_srv_s2c).
+(*#endif*)
+
+(*#if Q2*)
+(* 2. Forward secrecy: with FS, phase 1 hands the attacker every epoch key and every
+      K_tok after the sessions; attacker(...) is then asked of the last phase. *)
+(*@ q2-cli-c2s *)
+query attacker(pay_cli_c2s).
+(*@ q2-cli-s2c *)
+query attacker(pay_cli_s2c).
+(*@ q2-srv-c2s *)
+query attacker(pay_srv_c2s).
+(*@ q2-srv-s2c *)
+query attacker(pay_srv_s2c).
+(*#endif*)
+
+(*#if Q3INJ*)
+(* 3. Server authentication, injective, on (address set, CID, keys, th). *)
+(*@ q3-server-auth-inj *)
+query a: addr, cid: bitstring, k1: key, k2: key, th: bitstring;
+  inj-event(ClientConnected(a, cid, k1, k2, th, fl_honest)) ==> inj-event(ServerChallenge(a, cid, k1, k2, th)).
+(*#endif*)
+
+(*#if Q3CONN*)
+(* 3, strengthened: a connected client's server created that connection. *)
+(*@ q3-server-connected *)
+query a: addr, cid: bitstring, k1: key, k2: key, th: bitstring, tn: bitstring, id: bitstring, f: flag_t;
+  event(ClientConnected(a, cid, k1, k2, th, fl_honest)) ==> event(ServerConnected(a, tn, id, cid, k1, k2, f)).
+(*#endif*)
+
+(*#if Q4*)
+(* 4. Client authentication, non-injective, on (token, identity, CID, keys). *)
+(*@ q4-client-auth *)
+query a: addr, tn: bitstring, id: bitstring, cid: bitstring, k1: key, k2: key, th: bitstring;
+  event(ServerConnected(a, tn, id, cid, k1, k2, fl_honest)) ==> event(ClientResponds(a, tn, id, cid, k1, k2, th, fl_honest)).
+(*#endif*)
+
+(*#if Q4SRC*)
+(* Residual, expected FALSE: the connection's source is not authenticated (§2.4). *)
+(*@ q4-source-residual *)
+query a: addr, cid: bitstring, k1: key, k2: key, s: addr;
+  event(ServerConnectedAt(a, cid, k1, k2, s, fl_honest)) ==> event(ClientRespondsFrom(a, cid, k1, k2, s)).
+(*#endif*)
+
+(*#if Q5*)
+(* 5. Refuse authenticity: an abandon with reason r for an attempt implies the server sent
+      Refuse(r) for that attempt (address set, client_random, th). *)
+(*@ q5-refuse-auth *)
+query a: addr, cr: bitstring, th: bitstring, r: bitstring;
+  event(ClientRefused(a, cr, th, r, fl_honest)) ==> event(ServerRefused(a, cr, th, r)).
+(*#endif*)
+
+(*#if Q6*)
+(* 6. Key update: the attacker holds secret_1 (both directions); secret_0 stays secret. *)
+(*@ q6-ku-c2s *)
+query attacker(pay_ku_c2s).
+(*@ q6-ku-s2c *)
+query attacker(pay_ku_s2c).
+(*#endif*)
+
+(*#if Q7*)
+(* 7. Path validation: a validated challenge implies the client sent its response. *)
+(*@ q7-path *)
+query cid: bitstring, k: key, ch: bitstring;
+  event(ServerPathValidated(cid, k, ch, fl_honest)) ==> event(ClientPathResponse(cid, k, ch)).
+(*#endif*)
+
+(*#if Q7ADDR*)
+(* Residual, expected FALSE: the validated address is not authenticated under Dolev-Yao. *)
+(*@ q7-address-residual *)
+query cid: bitstring, k: key, ch: bitstring, s: addr;
+  event(ServerPathValidatedAt(cid, k, ch, s, fl_honest)) ==> event(ClientPathResponseFrom(cid, k, ch, s)).
+(*#endif*)
+
+(*#if Q7OFF*)
+(* 7, the address form against an off-path attacker (review F1), with any flag: the attacker
+   may hold the connection's own keys (a K_tok-leaked token) and send from any source. A
+   validated address is one where an honest client received the challenge, or one of the
+   attacker's own. *)
+(*@ q7-offpath *)
+query cid: bitstring, k: key, chv: bitstring, v: addr, f: flag_t;
+  event(ServerPathValidatedOff(cid, k, chv, v, f)) ==> event(ChallengeReceivedAt(v, chv)) || event(AttackerAddr(v)).
+(*#endif*)
+
+(*#if REACHOFF*)
+(* Reachability for q7-offpath: an honest client's new address is validated. *)
+(*@ reach-offpath-validated *)
+query cid: bitstring, k: key, chv: bitstring, v: addr, f: flag_t;
+  event(ServerPathValidatedOff(cid, k, chv, v, f)) && event(ChallengeReceivedAt(v, chv)) ==> false.
+(*#endif*)
+
+(*#if REACH*)
+(* Reachability: each correspondence premise and each witness's derivation occurs in some
+   run, so no query passes because its premise never happens. Expected FALSE ("reached"). *)
+(*@ reach-client-connected *)
+query a: addr, cid: bitstring, k1: key, k2: key, th: bitstring;
+  event(ClientConnected(a, cid, k1, k2, th, fl_honest)).
+(*@ reach-server-connected *)
+query a: addr, tn: bitstring, id: bitstring, cid: bitstring, k1: key, k2: key;
+  event(ServerConnected(a, tn, id, cid, k1, k2, fl_honest)).
+(*@ reach-client-refused *)
+query a: addr, cr: bitstring, th: bitstring, r: bitstring;
+  event(ClientRefused(a, cr, th, r, fl_honest)).
+(*@ reach-key-updated *)
+query cid: bitstring;
+  event(ClientKeyUpdated(cid, fl_honest)).
+(*@ reach-path-validated *)
+query cid: bitstring, k: key, ch: bitstring;
+  event(ServerPathValidated(cid, k, ch, fl_honest)).
+(*#endif*)
+
+(* ---------- Processes ---------- *)
+
+(* The client (B.6 steps 1, 4; B.7 "Client, requesting"; B.9 for the path response).
+   A datagram is (source, destination, payload). *)
+let Client(addrS: addr, keyId: bitstring, expAt: bitstring, tn: bitstring, sealed: bitstring,
+           ktok: key, ident: bitstring, fl: flag_t) =
+  new src_c: addr;
+  new crand: bitstring;
+  new x: exponent;
+  let cshare = exp(g, x) in
+  (* The cookie field: whatever the attacker supplies (cookie-less, or a CookieReply's). *)
+  in(c, cookie: bitstring);
+  let req = (ty_cr, pid, keyId, expAt, tn, crand, cshare, cookie, sealed) in
+  let th = mk_th(req) in
+  out(c, (src_c, addrS, req));
+  in(c, (=addrS, xd: addr, msg: bitstring));
+  let (=ty_ch, =pid, cid: bitstring, =crand, ecookie: bitstring, srand: bitstring, sshare: G,
+       blob: bitstring, ct: bitstring) = msg in
+  (
+(*#if !NOECHO*)
+    if ecookie = cookie then
+(*#endif*)
+    let prk = mk_prk(crand, srand, ktok, exp(sshare, x)) in
+    let ctx = mk_ctx(addrS, th, cshare, sshare) in
+    let c2s = hkdf_expand(prk, (lbl_c2s, ctx)) in
+    let s2c = hkdf_expand(prk, (lbl_s2c, ctx)) in
+    let pt = aead_dec(pkey(s2c), n0, (ty_ch, pid, cid, crand, ecookie, srand, sshare, blob), ct) in
+    if pt = zeros then
+    event ClientResponds(addrS, tn, ident, cid, c2s, s2c, th, fl);
+    event ClientRespondsFrom(addrS, cid, c2s, s2c, src_c);
+    (
+      (* The witnesses go out once the client has derived and used the attempt secrets,
+         whether or not the attempt goes on to connect (review Q1). *)
+      (if fl = fl_honest then
+         out(c, wit(c2s, pay_cli_c2s));
+         out(c, wit(s2c, pay_cli_s2c)))
+    | (* Key update: the attacker is handed secret_1 of both directions. *)
+      (event ClientKeyUpdated(cid, fl);
+       out(c, (ku(c2s), ku(s2c)));
+       if fl = fl_honest then
+         out(c, wit(c2s, pay_ku_c2s));
+         out(c, wit(s2c, pay_ku_s2c)))
+    | (out(c, (src_c, addrS, (ty_resp, pid, cid, blob, n0,
+                              aead_enc(pkey(c2s), n0, (ty_resp, pid, cid, blob, n0), empty))));
+       (* Connected on the first Data that authenticates under s2c. *)
+       in(c, (=addrS, xd2: addr, dmsg: bitstring));
+       let (=ty_data, =cid, dctr: bitstring, dct: bitstring) = dmsg in
+       let dpt = aead_dec(pkey(s2c), dctr, (ty_data, cid, dctr), dct) in
+       event ClientConnected(addrS, cid, c2s, s2c, th, fl);
+       new appC: bitstring;
+       out(c, (src_c, addrS, (ty_data, cid, n1,
+                              aead_enc(pkey(c2s), n1, (ty_data, cid, n1), (ty_app, appC)))));
+       (* Path response: to each path challenge, from a new source. *)
+       ! in(c, (=addrS, xd3: addr, pm: bitstring));
+         let (=ty_data, =cid, pc: bitstring, pct: bitstring) = pm in
+         let (=ty_pchal, chal: bitstring) = aead_dec(pkey(s2c), pc, (ty_data, cid, pc), pct) in
+         new src_new: addr;
+         event ClientPathResponse(cid, c2s, chal);
+         event ClientPathResponseFrom(cid, c2s, chal, src_new);
+         out(c, (src_new, addrS, (ty_data, cid, n2,
+                                  aead_enc(pkey(c2s), n2, (ty_data, cid, n2), (ty_presp, chal))))))
+    )
+  ) else (
+    let (=ty_refuse, =pid, =crand, ecookie: bitstring, srand: bitstring, rct: bitstring) = msg in
+(*#if !NOECHO*)
+    if ecookie = cookie then
+(*#endif*)
+(*#if UNSEALED_REFUSE*)
+    let r = rct in
+(*#else*)
+    let r = aead_dec(refuse_key(crand, srand, ktok, addrS, th), n0,
+                     (ty_refuse, pid, crand, ecookie, srand), rct) in
+(*#endif*)
+    event ClientRefused(addrS, crand, th, r, fl)
+  ).
+
+(* ConnectRequest to Challenge (B.7 ConnectRequest steps 2, 9-11, 17-18; B.6 step 3).
+   strict = false is a misconfigured core that skips step 11 (the token's address set). *)
+let ServerCR(EK: key, keyId: bitstring, addrMe: addr, BK: key, strict: bool) =
+  in(c, (src: addr, =addrMe, req: bitstring));
+  let (=ty_cr, =pid, =keyId, expAt: bitstring, tn: bitstring, crand: bitstring, cshare: G,
+       cookie: bitstring, sealed: bitstring) = req in
+  let (=suite1, taddr: addr, ktok: key, ident: bitstring, fl: flag_t) =
+    aead_dec(EK, tn, (lbl_token, pid, keyId, expAt), sealed) in
+  if (strict = false) || (taddr = addrMe) then
+  new srand: bitstring;
+  new y: exponent;
+  new cid: bitstring;
+  let sshare = exp(g, y) in
+  let th = mk_th(req) in
+  let prk = mk_prk(crand, srand, ktok, exp(cshare, y)) in
+  let ctx = mk_ctx(addrMe, th, cshare, sshare) in
+  let c2s = hkdf_expand(prk, (lbl_c2s, ctx)) in
+  let s2c = hkdf_expand(prk, (lbl_s2c, ctx)) in
+  new bctr: bitstring;
+  let blob = (bctr, aead_enc(BK, bctr, (lbl_blob, pid), (cid, c2s, s2c, keyId, tn, src, ident, fl))) in
+  event ServerChallenge(addrMe, cid, c2s, s2c, th);
+  out(c, (addrMe, src, (ty_ch, pid, cid, crand, cookie, srand, sshare, blob,
+                        aead_enc(pkey(s2c), n0, (ty_ch, pid, cid, crand, cookie, srand, sshare, blob), zeros)))).
+
+(* ConnectRequest to Refuse (B.7 ConnectRequest steps 13, 14, 16): a policy refusal of a
+   token that opened, with the reason the server's policy chose. *)
+let ServerRefuse(EK: key, keyId: bitstring, addrMe: addr, strict: bool, r: bitstring) =
+  in(c, (src: addr, =addrMe, req: bitstring));
+  let (=ty_cr, =pid, =keyId, expAt: bitstring, tn: bitstring, crand: bitstring, cshare: G,
+       cookie: bitstring, sealed: bitstring) = req in
+  let (=suite1, taddr: addr, ktok: key, ident: bitstring, fl: flag_t) =
+    aead_dec(EK, tn, (lbl_token, pid, keyId, expAt), sealed) in
+  if (strict = false) || (taddr = addrMe) then
+  new srand: bitstring;
+  let th = mk_th(req) in
+  event ServerRefused(addrMe, crand, th, r);
+(*#if UNSEALED_REFUSE*)
+  (* ctl-q5-unsealed: the reason travels in cleartext. *)
+  out(c, (addrMe, src, (ty_refuse, pid, crand, cookie, srand, r))).
+(*#else*)
+  out(c, (addrMe, src, (ty_refuse, pid, crand, cookie, srand,
+                        aead_enc(refuse_key(crand, srand, ktok, addrMe, th), n0,
+                                 (ty_refuse, pid, crand, cookie, srand), r)))).
+(*#endif*)
+
+(* ChallengeResponse to connection (B.7 ChallengeResponse steps 3, 6, 8, 12), then the
+   server's first Data and a path challenge (B.9). Stateless: everything comes from the
+   blob. *)
+let ServerResp(addrMe: addr, BK: key) =
+  in(c, (src: addr, =addrMe, msg: bitstring));
+  let (=ty_resp, =pid, cid: bitstring, blob: bitstring, ctr: bitstring, rct: bitstring) = msg in
+  let (bctr: bitstring, bct: bitstring) = blob in
+  let (=cid, c2s: key, s2c: key, keyId: bitstring, tn: bitstring, bsrc: addr, ident: bitstring,
+       fl: flag_t) = aead_dec(BK, bctr, (lbl_blob, pid), bct) in
+(*#if !NOSRCCHECK*)
+  if bsrc = src then
+(*#endif*)
+(*#if !NORESPCHECK*)
+  let rpt = aead_dec(pkey(c2s), ctr, (ty_resp, pid, cid, blob, ctr), rct) in
+  if rpt = empty then
+(*#endif*)
+  event ServerConnected(addrMe, tn, ident, cid, c2s, s2c, fl);
+  event ServerConnectedAt(addrMe, cid, c2s, s2c, src, fl);
+  new appS: bitstring;
+  out(c, (addrMe, src, (ty_data, cid, n1,
+                        aead_enc(pkey(s2c), n1, (ty_data, cid, n1), (ty_app, appS)))));
+  (
+    (if fl = fl_honest then
+       out(c, wit(c2s, pay_srv_c2s));
+       out(c, wit(s2c, pay_srv_s2c)))
+  | (new chal: bitstring;
+     out(c, (addrMe, src, (ty_data, cid, n2,
+                           aead_enc(pkey(s2c), n2, (ty_data, cid, n2), (ty_pchal, chal)))));
+     in(c, (psrc: addr, =addrMe, pmsg: bitstring));
+     let (=ty_data, =cid, pctr: bitstring, pct: bitstring) = pmsg in
+     let ppt = aead_dec(pkey(c2s), pctr, (ty_data, cid, pctr), pct) in
+(*#if !NOPATHECHO*)
+     let (=ty_presp, =chal) = ppt in
+(*#endif*)
+     event ServerPathValidated(cid, c2s, chal, fl);
+     event ServerPathValidatedAt(cid, c2s, chal, psrc, fl))
+  ).
+
+(* The backend issues a token for core a under epoch key EK and hands the client its
+   client-token entry (over TLS, so: as process arguments). *)
+let Issue(EK: key, keyId: bitstring, a: addr, fl: flag_t) =
+  new ktok: key;
+  new tn: bitstring;
+  new expAt: bitstring;
+  new ident: bitstring;
+  let sealed = aead_enc(EK, tn, (lbl_token, pid, keyId, expAt), (suite1, a, ktok, ident, fl)) in
+  (
+    Client(a, keyId, expAt, tn, sealed, ktok, ident, fl)
+  | (if fl = fl_ktok_leaked then out(c, (ktok, sealed, tn, expAt, ident)))
+(*#if LEAK_KTOK*)
+    (* ctl-q1-ktok: an honest token's K_tok reaches the attacker during the session. *)
+  | (if fl = fl_honest then out(c, ktok))
+(*#endif*)
+(*#if FS*)
+    (* Forward secrecy: every K_tok reaches the attacker after the sessions. *)
+  | (phase 1; out(c, ktok))
+(*#endif*)
+  ).
+
+(* One honest core: its address set, its blob key, its three handshake paths, and the
+   tokens issued for it (honest and K_tok-leaked). *)
+let Core(EK: key, keyId: bitstring, strict: bool) =
+  new a: addr;
+  new BK: key;
+  out(c, a);
+  (
+    (! ServerCR(EK, keyId, a, BK, strict))
+  | (! ServerRefuse(EK, keyId, a, strict, r_full))
+  | (! ServerRefuse(EK, keyId, a, strict, r_backoff))
+  | (! ServerResp(a, BK))
+  | (! Issue(EK, keyId, a, fl_honest))
+  | (! Issue(EK, keyId, a, fl_ktok_leaked))
+(*#if FSBK*)
+    (* res-q2-blobkey: the blob key also reaches the attacker after the sessions. *)
+  | (phase 1; out(c, BK))
+(*#endif*)
+  ).
+
+(*#if OFFPATH*)
+(* The off-path model abstracts the handshake into its result (review F1). Its full form,
+   the handshake model plus private receive channels, did not terminate: ProVerif ran out
+   of memory after 18 minutes, even with the Refuse path, the misconfigured cores and the
+   attacker-held epoch keys left out.
+   Per connection: a CID and the two attempt secrets, fresh and secret for an honest
+   connection (query 1, proved in the real model) and handed to the attacker for a
+   K_tok-leaked one, whose attacker can therefore act as the client from any source. Only
+   the path exchange of B.9 is modelled: an authenticated packet from a new source V moves
+   the path, the padded challenge goes to V alone (rcv(V)), and only a response from V
+   that echoes it validates V. *)
+
+let PathServer(cid: bitstring, c2s: key, s2c: key, addrMe: addr, fl: flag_t) =
+  in(c, (v: addr, =addrMe, vmsg: bitstring));
+  let (=ty_data, =cid, vctr: bitstring, vct: bitstring) = vmsg in
+  let vpt = aead_dec(pkey(c2s), vctr, (ty_data, cid, vctr), vct) in
+  (* The challenge's name depends on its session and on V only, not on the attacker-chosen
+     packet, which a K_tok-leaked attacker can build from earlier challenges; without this
+     ProVerif's saturation nests those packets without end. Still sound: two challenges of
+     one session and one V are already one name. *)
+  new ochal[v]: bitstring;
+  (* A send never blocks (UDP), but an output on a private channel is a rendezvous in
+     ProVerif, so it runs in parallel with the rest: nobody need listen at V. *)
+  (
+    out(rcv(v), (addrMe, v, (ty_data, cid, n2,
+                             aead_enc(pkey(s2c), n2, (ty_data, cid, n2), (ty_pchal, ochal)))))
+  | (in(c, (osrc: addr, =addrMe, omsg: bitstring));
+     if osrc = v then
+     let (=ty_data, =cid, octr: bitstring, oct: bitstring) = omsg in
+     let opt = aead_dec(pkey(c2s), octr, (ty_data, cid, octr), oct) in
+(*#if !NOPATHECHO*)
+     let (=ty_presp, =ochal) = opt in
+(*#endif*)
+     event ServerPathValidatedOff(cid, c2s, ochal, v, fl))
+  ).
+
+(* The honest client moves to a new address, sends a newer packet from it, and answers the
+   path challenge that reaches it there. *)
+let PathClient(cid: bitstring, c2s: key, s2c: key, addrS: addr) =
+  new src_mig: addr;
+  new appM: bitstring;
+  out(c, (src_mig, addrS, (ty_data, cid, n3,
+                           aead_enc(pkey(c2s), n3, (ty_data, cid, n3), (ty_app, appM)))));
+  in(rcv(src_mig), (=addrS, =src_mig, mpm: bitstring));
+  let (=ty_data, =cid, mpc: bitstring, mpct: bitstring) = mpm in
+  let (=ty_pchal, mchal: bitstring) = aead_dec(pkey(s2c), mpc, (ty_data, cid, mpc), mpct) in
+  event ChallengeReceivedAt(src_mig, mchal);
+  out(c, (src_mig, addrS, (ty_data, cid, n4,
+                           aead_enc(pkey(c2s), n4, (ty_data, cid, n4), (ty_presp, mchal))))).
+
+process
+  (
+    ! (new a: addr;
+       out(c, a);
+       (
+         (* Honest connections: secrets the attacker never holds, except under REVEALKEYS,
+            which hands it every honest connection's keys too, so q7-offpath is shown not
+            to rest on their secrecy. *)
+         (! (new cid: bitstring;
+             new c2s: key;
+             new s2c: key;
+(*#if REVEALKEYS*)
+             out(c, (cid, c2s, s2c));
+(*#else*)
+             out(c, cid);
+(*#endif*)
+             ((! PathServer(cid, c2s, s2c, a, fl_honest)) | PathClient(cid, c2s, s2c, a))))
+       | (* K_tok-leaked connections: the attacker is the client. *)
+         (! (new cid: bitstring;
+             new c2s: key;
+             new s2c: key;
+             out(c, (cid, c2s, s2c));
+             ! PathServer(cid, c2s, s2c, a, fl_ktok_leaked)))
+       ))
+  | (* The attacker's own addresses, whose receive channels it holds. *)
+    ! (new aa: addr;
+       event AttackerAddr(aa);
+       out(c, (aa, rcv(aa))))
+  | (* Victims: public addresses where nobody answers a path challenge. *)
+    ! (new victim: addr;
+       out(c, victim))
+  )
+(*#else*)
+process
+  (
+    (* Honest servers, each with one epoch key shared by its cores, and among its cores
+       misconfigured ones that skip the token's address-set check. *)
+    ! (new EK: key;
+       new keyId: bitstring;
+       out(c, keyId);
+       (
+         (! Core(EK, keyId, true))
+       | (! Core(EK, keyId, false))
+(*#if FS*)
+       | (phase 1; out(c, EK))
+(*#endif*)
+       ))
+  | (* Servers whose epoch key the attacker holds; honest clients still get tokens for them. *)
+    ! (new EKb: key;
+       new keyIdb: bitstring;
+       out(c, (EKb, keyIdb));
+       ! (new ab: addr;
+          out(c, ab);
+          ! Issue(EKb, keyIdb, ab, fl_epoch_bad)))
+  )
+(*#endif*)

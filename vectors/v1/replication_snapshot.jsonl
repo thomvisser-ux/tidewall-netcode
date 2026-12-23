@@ -1,0 +1,50 @@
+{"case":"empty","in":{"bytes":"220000000000"},"out":{"outcome":"applied","latestTick":0,"world":[]},"note":"tick 0, no baseline, no entities"}
+{"case":"full","in":{"bytes":"220400080003010f01a08d06a08d0602021f01020104feffffff0fc0843d0702de7bf249"},"out":{"outcome":"applied","latestTick":4,"world":[{"id":1,"kind":1,"fields":[50000,50000,1,0]},{"id":2,"kind":1,"fields":[1,-1,2,2147483647]},{"id":1000000,"kind":2,"fields":[7919,4729]}]}}
+{"case":"tick-max","in":{"bytes":"22feffffff0f00ffffffff0f0000"},"out":{"outcome":"applied","latestTick":4294967294,"world":[]},"note":"tick 2^32 − 2 and lastProcessedSeq 2^32 − 2"}
+{"case":"zero-mask-new","in":{"bytes":"220100000001090102"},"out":{"outcome":"applied","latestTick":1,"world":[{"id":9,"kind":2,"fields":[0,0]}]},"note":"a new entity with no set bit is all zeros"}
+{"case":"set-bit-zero-delta","in":{"bytes":"2201000000010907020000"},"out":{"outcome":"applied","latestTick":1,"world":[{"id":9,"kind":2,"fields":[0,0]}]},"note":"a set bit with a zero delta is accepted"}
+{"case":"wrap","in":{"bytes":"220100000002090302feffffff0f090202"},"out":{"outcome":"applied","latestTick":1,"world":[{"id":9,"kind":2,"fields":[-2147483648,0]}]},"note":"fields wrap at int32: INT_MAX + 1"}
+{"case":"twice","in":{"bytes":"2201000000020507020204050406"},"out":{"outcome":"applied","latestTick":1,"world":[{"id":5,"kind":2,"fields":[1,5]}]},"note":"two updates of one id apply in order"}
+{"case":"type-change","in":{"bytes":"220100000002050702020405030112"},"out":{"outcome":"applied","latestTick":1,"world":[{"id":5,"kind":1,"fields":[9,0,0,0]}]},"note":"a new update for a held id replaces it"}
+{"case":"despawn-unknown","in":{"bytes":"22010000024dc0843d00"},"out":{"outcome":"applied","latestTick":1,"world":[]},"note":"despawning an id the world lacks is a no-op"}
+{"case":"missing-baseline","in":{"bytes":"220504000000"},"out":{"outcome":"missing_baseline"},"note":"the client holds no tick 3"}
+{"case":"missing-baseline-body-unread","in":{"bytes":"22050400ffff"},"out":{"outcome":"missing_baseline"},"note":"a dropped Snapshot body is never read"}
+{"case":"empty-message","in":{"bytes":""},"out":"reject","note":"truncated: an empty message"}
+{"case":"type-00","in":{"bytes":"000000000000"},"out":"reject","note":"unexpected type: a client accepts only Welcome and Snapshot"}
+{"case":"type-11","in":{"bytes":"110000000000"},"out":"reject","note":"unexpected type: a client accepts only Welcome and Snapshot"}
+{"case":"type-21","in":{"bytes":"210000000000"},"out":"reject","note":"unexpected type: a client accepts only Welcome and Snapshot"}
+{"case":"type-23","in":{"bytes":"230000000000"},"out":"reject","note":"unexpected type: a client accepts only Welcome and Snapshot"}
+{"case":"type-ff","in":{"bytes":"ff0000000000"},"out":"reject","note":"unexpected type: a client accepts only Welcome and Snapshot"}
+{"case":"truncated-1","in":{"bytes":"22"},"out":"reject","note":"truncated: 1 of 16 bytes"}
+{"case":"truncated-2","in":{"bytes":"2204"},"out":"reject","note":"truncated: 2 of 16 bytes"}
+{"case":"truncated-3","in":{"bytes":"220400"},"out":"reject","note":"truncated: 3 of 16 bytes"}
+{"case":"truncated-4","in":{"bytes":"22040008"},"out":"reject","note":"truncated: 4 of 16 bytes"}
+{"case":"truncated-5","in":{"bytes":"2204000800"},"out":"reject","note":"truncated: 5 of 16 bytes"}
+{"case":"truncated-6","in":{"bytes":"220400080001"},"out":"reject","note":"truncated: 6 of 16 bytes"}
+{"case":"truncated-7","in":{"bytes":"22040008000101"},"out":"reject","note":"truncated: 7 of 16 bytes"}
+{"case":"truncated-8","in":{"bytes":"220400080001010f"},"out":"reject","note":"truncated: 8 of 16 bytes"}
+{"case":"truncated-9","in":{"bytes":"220400080001010f01"},"out":"reject","note":"truncated: 9 of 16 bytes"}
+{"case":"truncated-10","in":{"bytes":"220400080001010f01a0"},"out":"reject","note":"truncated: 10 of 16 bytes"}
+{"case":"truncated-11","in":{"bytes":"220400080001010f01a08d"},"out":"reject","note":"truncated: 11 of 16 bytes"}
+{"case":"truncated-12","in":{"bytes":"220400080001010f01a08d06"},"out":"reject","note":"truncated: 12 of 16 bytes"}
+{"case":"truncated-13","in":{"bytes":"220400080001010f01a08d06a0"},"out":"reject","note":"truncated: 13 of 16 bytes"}
+{"case":"truncated-14","in":{"bytes":"220400080001010f01a08d06a08d"},"out":"reject","note":"truncated: 14 of 16 bytes"}
+{"case":"truncated-15","in":{"bytes":"220400080001010f01a08d06a08d06"},"out":"reject","note":"truncated: 15 of 16 bytes"}
+{"case":"non-canonical-tick","in":{"bytes":"22840000000000"},"out":"reject","note":"non-canonical varint: tick"}
+{"case":"non-canonical-delta","in":{"bytes":"2201000000010903028200"},"out":"reject","note":"non-canonical varint: a field delta"}
+{"case":"tick-over-max","in":{"bytes":"22ffffffff0f00000000"},"out":"reject","note":"over a field maximum: tick 2^32 − 1"}
+{"case":"despawns-4097","in":{"bytes":"220100008120"},"out":"reject","note":"over a field maximum: 4097 despawns"}
+{"case":"updates-4097","in":{"bytes":"22010000008120"},"out":"reject","note":"over a field maximum: 4097 updates"}
+{"case":"baseline-equal","in":{"bytes":"220506000000"},"out":"reject","note":"out of range: baselineTick = tick"}
+{"case":"baseline-later","in":{"bytes":"220509000000"},"out":"reject","note":"out of range: baselineTick > tick"}
+{"case":"baseline-at-tick-0","in":{"bytes":"220001000000"},"out":"reject","note":"out of range: baselineTick 0 = tick 0"}
+{"case":"varu-overflow","in":{"bytes":"22ffffffff1f00000000"},"out":"reject","note":"out of range: a fifth varU byte above 0x0f"}
+{"case":"unknown-type","in":{"bytes":"22010000000109030302"},"out":"reject","note":"unknown entity type: type 3"}
+{"case":"unknown-type-0","in":{"bytes":"220100000001090100"},"out":"reject","note":"unknown entity type: type 0"}
+{"case":"unknown-entity","in":{"bytes":"220100000001090202"},"out":"reject","note":"unknown entity: a delta for an entity the baseline lacks"}
+{"case":"unknown-after-despawn","in":{"bytes":"220100000109020907020202090202"},"out":{"outcome":"applied","latestTick":1,"world":[{"id":9,"kind":2,"fields":[2,1]}]},"note":"despawns come first: the id is new again after them"}
+{"case":"field-mask-avatar","in":{"bytes":"22010000000109210102"},"out":"reject","note":"field mask: bit 4 of an avatar"}
+{"case":"field-mask-pickup","in":{"bytes":"22010000000109090202"},"out":"reject","note":"field mask: bit 2 of a pickup"}
+{"case":"field-mask-delta","in":{"bytes":"2201000000020907020202090802"},"out":"reject","note":"field mask: bit 2 of a held pickup"}
+{"case":"field-mask-top","in":{"bytes":"22010000000109ffffffff0f0102020202"},"out":"reject","note":"field mask: every bit"}
+{"case":"trailing","in":{"bytes":"22010000000000"},"out":"reject","note":"trailing bytes: one byte after the updates"}

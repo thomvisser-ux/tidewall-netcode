@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewall</title>
+<style>
+  :root { color-scheme: dark; --ink: #e9e2cf; --dim: #94a3a0; --bg: #0b1a20; --line: #23414a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.4 "Segoe UI", system-ui, sans-serif; display: grid; justify-items: center; align-content: start; gap: 10px; padding: 14px 16px; }
+  header, footer { width: min(100%, 1100px); display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; justify-content: space-between; }
+  h1 { margin: 0; font: 600 24px "Palatino Linotype", Palatino, serif; }
+  #hint { color: var(--dim); }
+  #clock { font: 600 24px "Palatino Linotype", Palatino, serif; font-variant-numeric: tabular-nums; }
+  #bar { width: min(100%, 1100px); height: 4px; background: var(--line); }
+  #fill { height: 100%; width: 0; background: #f0b95a; }
+  #clock.urgent { color: #ff9b6b; }
+  canvas { border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.45); width: min(100%, 1100px, calc((100vh - 190px) * 1.571)); aspect-ratio: 44 / 28; cursor: none; touch-action: none; }
+  #players { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  #players div { display: flex; gap: 9px; align-items: baseline; padding-bottom: 2px; border-bottom: 3px solid var(--team); }
+  #players b { font: 600 21px "Palatino Linotype", Palatino, serif; color: var(--team); font-variant-numeric: tabular-nums; }
+  #net { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header><h1 id="phase">Tidewall</h1><span id="hint" role="status"></span><span id="clock"></span></header>
+<div id="bar"><div id="fill"></div></div>
+<canvas id="board" width="1100" height="700" aria-label="Game board"></canvas>
+<footer><div id="players"></div><div id="net"></div></footer>
+<script type="module" src="/app.ts"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{"case":"full","in":{"bytes":"220400080003010f01a08d06a08d0602021f01020104feffffff0fc0843d0702de7bf249"},"out":{"outcome":"applied","latestTick":4,"world":[{"id":1,"kind":1,"fields":[50000,50000,1,0]},{"id":2,"kind":1,"fields":[1,-1,2,2147483647]},{"id":1000000,"kind":2,"fields":[7919,4729]}]}}
+{"case":"missing-baseline-body-unread","in":{"bytes":"22050400ffff"},"out":{"outcome":"missing_baseline"},"note":"a dropped Snapshot body is never read"}
+{"case":"wrap","in":{"bytes":"220100000002090302feffffff0f090202"},"out":{"outcome":"applied","latestTick":1,"world":[{"id":9,"kind":2,"fields":[-2147483648,0]}]},"note":"fields wrap at int32: INT_MAX + 1"}
+{"case":"baseline-equal","in":{"bytes":"220506000000"},"out":"reject","note":"out of range: baselineTick = tick"}
+{"case":"unknown-entity","in":{"bytes":"220100000001090202"},"out":"reject","note":"unknown entity: a delta for an entity the baseline lacks"}
+{"case":"field-mask-pickup","in":{"bytes":"22010000000109090202"},"out":"reject","note":"field mask: bit 2 of a pickup"}
+{"case":"trailing","in":{"bytes":"22010000000000"},"out":"reject","note":"trailing bytes: one byte after the updates"}

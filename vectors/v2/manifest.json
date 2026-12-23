@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "protocolId": 1297088514,
+  "provenance": {
+    "commit": "fd63944e7a6e32ccca64d1bd40e74d04f869521a",
+    "node": "v24.18.0"
+  },
+  "categories": {
+    "keyschedule": {
+      "file": "keyschedule.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "ec89dcf2cf2f0afac83773146350d7dba886f38e153f0a79fa9fdd84b062ccd8"
+    },
+    "cookie": {
+      "file": "cookie.jsonl",
+      "class": "W",
+      "count": 18,
+      "min_count": 18,
+      "sha256": "f851bb8ce945212d266ac38827a997abadab5e07ef42e41a10ee3680c37fedb8"
+    },
+    "token_v2": {
+      "file": "token_v2.jsonl",
+      "class": "W",
+      "count": 20,
+      "min_count": 20,
+      "sha256": "9b9cca869affaa18936045b108bf5fc1fd6ef0139f573a0e4d36695eb7f00b29"
+    },
+    "connect_request_v2": {
+      "file": "connect_request_v2.jsonl",
+      "class": "W",
+      "count": 17,
+      "min_count": 17,
+      "sha256": "b6c00d7432efbde8cbf68787319ba330a9fcf57798540b6f1eed43a269306fa3"
+    },
+    "cookie_reply": {
+      "file": "cookie_reply.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "5e169b02c30cb8598628db8f4fcd493df55b6679d0a42a7ccbc097a19ee10c56"
+    },
+    "challenge": {
+      "file": "challenge.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "0891f96b639e03684276ed68bf919760b1f448825e153d48ae427c752bc63a0c"
+    },
+    "challenge_response": {
+      "file": "challenge_response.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "146a4f0852d3f903bfa752b56af79687d789ab4495851719bb5bf34a716a39e0"
+    },
+    "refuse": {
+      "file": "refuse.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "4de0c1afb3daff5b13eea78fccd3c827377894d7f0691a5646ef0ff2334142c0"
+    },
+    "refuse_plaintext": {
+      "file": "refuse_plaintext.jsonl",
+      "class": "W",
+      "count": 23,
+      "min_count": 23,
+      "sha256": "933669f835fc366c9fcc7edebb411b885cd41575789c3c9ac83532e5f6fd6773"
+    },
+    "blob": {
+      "file": "blob.jsonl",
+      "class": "W",
+      "count": 19,
+      "min_count": 19,
+      "sha256": "3a3d8a1d1539e8dce30d5c9799e658daef017f7744a5f483ae7f915de9a02a7e"
+    },
+    "addr_set": {
+      "file": "addr_set.jsonl",
+      "class": "W",
+      "count": 24,
+      "min_count": 24,
+      "sha256": "59cc063673cd8c23117ed00266fa453b15ef3f14b1296b9c5b049882216af688"
+    },
+    "client_token_v2": {
+      "file": "client_token_v2.jsonl",
+      "class": "W",
+      "count": 17,
+      "min_count": 17,
+      "sha256": "45cf4110121d7162643d5dd58b754381a05b5de3b1c0d5ad5eb2f49891a1e70c"
+    },
+    "short_header": {
+      "file": "short_header.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "39b170b46914e1fc092166643cf5269cd0dc4ca2275bd90fe35650a367f05355"
+    },
+    "counter_reconstruct": {
+      "file": "counter_reconstruct.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "6d2af93f0033a627be2a30e4fcf384068b248b7b028508cd22d4402183a27367"
+    },
+    "reliable_packet_v2": {
+      "file": "reliable_packet_v2.jsonl",
+      "class": "W",
+      "count": 34,
+      "min_count": 34,
+      "sha256": "9c34bdb1fb7f3df29260b36e410c31f8912eddc018c8ac77911b4e4d0ee0a518"
+    },
+    "disconnect": {
+      "file": "disconnect.jsonl",
+      "class": "W",
+      "count": 45,
+      "min_count": 45,
+      "sha256": "d7c861e1c6d231550b2d94c74f554324afc20bce6e5b23f4c11fbe60a49274a6"
+    },
+    "lockstep_state_v2": {
+      "file": "lockstep_state_v2.jsonl",
+      "class": "W",
+      "count": 19,
+      "min_count": 19,
+      "sha256": "6b6db6c6261791343895c2336c0cce8195842ba93d331dbda9e87aabf84df580"
+    },
+    "lockstep_inputs_v2": {
+      "file": "lockstep_inputs_v2.jsonl",
+      "class": "W",
+      "count": 17,
+      "min_count": 17,
+      "sha256": "91383c9919bcf442c445646265b5656da6fabe8e23751a6e53331df836563e24"
+    },
+    "lockstep_confirm_v2": {
+      "file": "lockstep_confirm_v2.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "72342e4692b5e45f58208df07fe131259eda74350000fb8646706a8cafb74fe3"
+    },
+    "replication_welcome_v2": {
+      "file": "replication_welcome_v2.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "7f67a7caf0c72bc68f97d5171e919ab8462c9e58bc1b07117f7f87c5f8a32ae4"
+    },
+    "replication_input_v2": {
+      "file": "replication_input_v2.jsonl",
+      "class": "W",
+      "count": 22,
+      "min_count": 22,
+      "sha256": "b529ccfcb9a7d8b5060bd1001a169a1d132dbbb0ed7cd2dfd36cc90877d9383c"
+    },
+    "replication_snapshot_v2": {
+      "file": "replication_snapshot_v2.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "28068fcd00a1be904ad240754a2e1811200b52bd8fc883604682a744b2c48fde"
+    },
+    "replication_apply_v2": {
+      "file": "replication_apply_v2.jsonl",
+      "class": "W",
+      "count": 20,
+      "min_count": 20,
+      "sha256": "89ef3276b3cac699f905721bb865b39ea02e0e08acd8bac405db7d073c8c7f27"
+    },
+    "receiver_trace_v2": {
+      "file": "receiver_trace_v2.jsonl",
+      "class": "S",
+      "count": 32,
+      "min_count": 32,
+      "sha256": "1e620520133f1c11647f36998b6894f3ff82407217c433e74cc4254aced17472"
+    },
+    "handshake_trace_v2": {
+      "file": "handshake_trace_v2.jsonl",
+      "class": "S",
+      "count": 71,
+      "min_count": 71,
+      "sha256": "03a25641a58f98993e29ebdd4e951857b03695713fe32702933dedf8ecdb18c0"
+    },
+    "key_phase_trace_v2": {
+      "file": "key_phase_trace_v2.jsonl",
+      "class": "S",
+      "count": 30,
+      "min_count": 30,
+      "sha256": "8581b8912968e45212e479d176386159706422e8e4f9844466c24b5a87d1f4b5"
+    },
+    "migration_trace_v2": {
+      "file": "migration_trace_v2.jsonl",
+      "class": "S",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "b05dc671c57ab604221c5ada039be1cad45309424b0592ee71d25c0b76352037"
+    },
+    "lockstep_commit_v2": {
+      "file": "lockstep_commit_v2.jsonl",
+      "class": "S",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "a2a884c88dff6a258d57f9ac933c3d39489e785ad7fac4e3ba235423a3180b55"
+    },
+    "lockstep_resync_v2": {
+      "file": "lockstep_resync_v2.jsonl",
+      "class": "S",
+      "count": 17,
+      "min_count": 17,
+      "sha256": "2b22b714317df850f248a14b6a438d4def2ff5c0d851fc3371353607bd1f75f8"
+    },
+    "replication_apply_trace_v2": {
+      "file": "replication_apply_trace_v2.jsonl",
+      "class": "S",
+      "count": 17,
+      "min_count": 17,
+      "sha256": "17c6bd874ebc688c8adccef3f5525137538c3b3701384c1229683f9d5650ec1f"
+    }
+  }
+}

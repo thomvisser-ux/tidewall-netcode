@@ -1,0 +1,10 @@
+{
+  "extends": "../../../ts/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node"], "typeRoots": ["../../../ts/node_modules/@types"]
+  },
+  "include": ["*.ts"]
+}

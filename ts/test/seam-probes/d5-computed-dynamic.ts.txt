@@ -1,0 +1,2 @@
+const m = await import('../security/' + 'test-seam.ts');
+console.log('LOADED', typeof m.testKey);

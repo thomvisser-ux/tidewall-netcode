@@ -1,0 +1,5 @@
+// Review S-seam-3: a Worker runs a module named by a run-time URL, outside src/, which can import the
+// reference policy. Planted as src/net/zz-e19-worker.ts.
+import { Worker } from 'node:worker_threads';
+
+export const start = (): Worker => new Worker(new URL('../../examples/zz-relay.ts', import.meta.url));

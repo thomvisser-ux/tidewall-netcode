@@ -1,0 +1,122 @@
+# Contributing
+
+Start with [docs/SPEC.md](docs/SPEC.md). The wire is [docs/PROTOCOL.md](docs/PROTOCOL.md); the M1 contracts are [docs/m1/CONTRACTS.md](docs/m1/CONTRACTS.md). M2 runs to [docs/m2/PLAN.md](docs/m2/PLAN.md), against the draft contracts in [docs/m2/CONTRACTS.md](docs/m2/CONTRACTS.md).
+
+## Setup
+
+1. Wire the pre-push hook, once per clone:
+
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+
+   `tools/check.sh` fails while it is unwired, so an unwired clone cannot pass silently. Nothing wires it for you: dependency install scripts are off.
+2. TypeScript: Node 24, then `corepack pnpm install --frozen-lockfile` in `ts/`. pnpm comes from Corepack (bundled with Node 24) at the version and sha512 that `ts/package.json`'s `packageManager` pins, so nothing is installed globally; run it as `corepack pnpm`, or `corepack enable pnpm` once if you want a bare `pnpm` (that writes shims into the Node install). Its supply-chain settings (release-age cooldown, no dependency build scripts, trust no-downgrade, no exotic subdependencies) live in `ts/pnpm-workspace.yaml`, and pnpm refuses a key it does not recognise.
+3. Rust: rustup installs the toolchain `rust-toolchain.toml` pins. The check also needs `cargo-nextest`, `cargo-deny` and `cargo-vet`.
+
+`sh tools/check.sh` is the repo's full check on this OS; the hook runs it before every push.
+
+## Workflow
+
+Trunk-based: small commits on `main`, one concern each, so a revert removes exactly one change. A red `main` (CI, or the pre-push gate) is fixed or reverted before anything else lands.
+
+**Security-class changes go through a branch and a pull request** (SPEC §6). From M2 the paths are docs/m2/PLAN.md §3.1's, plus the model clients and the TS sims' codecs (added by the M2-WP0 review):
+- **netcore-proto:** sealing, tokens, the replay window, the reliable endpoint, the connection layer and the key schedule: `crates/netcore-proto/src/{wire,token,replay,reliable,conn,keys}`. `keys` is new in M2: the HKDF schedule, key update and the cookie key.
+- **Model decoders,** the client-side decoders of server bytes included: `crates/netcore-{lockstep,replication,async,sim}/src/wire/**`.
+- **Server-side input handling:** `crates/netcore-{lockstep,replication}/src/server/**` and `crates/netcore-async/src/session/**`.
+- **Model clients,** which apply what the `wire/` decoders return from server bytes: `crates/netcore-{lockstep,replication}/src/client/**`.
+- **Edges:** `crates/netcore-{io,server}/**`.
+- **TS:** `ts/src/{net,security,lockstep,replication,async}`, and the reference sims' codecs in `ts/examples/arena-*.ts`, which the Rust codecs port.
+- **Docs:** `docs/PROTOCOL.md`.
+
+A path the tree does not hold yet is on the list from the commit that creates it, a stub included: M1's WP0 skeleton needed a retroactive review. A model crate decodes only under its `src/wire/`. The settings checklist's `wire-only-decoding` (item 42) is a tripwire for that rule, not a proof: it fails when code outside `wire/` names the decoding API, or a file, re-export or alias is hidden from the rule, but two things pass it, and only review catches them: a decoder written by hand from slice primitives, and a `wire/` function or macro that hands a `Reader` out to the rest of the crate (a design-review concern). That is why the model clients are on the list too.
+
+Each such pull request carries a review record. **Interim rule (2026-09-27), until a second human reviewer joins:** a multi-agent adversarial review stands in for that reviewer, with security, protocol and contract lenses and a skeptic that tries to refute each finding. Every confirmed finding is fixed with a regression test, or the maintainer accepts it with the reason recorded. The maintainer approves the merge. **The AI review is not independent review;** say so wherever such a change is reported.
+
+## Security reports and licence
+
+Report a vulnerability as [SECURITY.md](SECURITY.md) says, never in a public issue or pull request. Contributions are accepted under the licence terms in the [README](README.md#licence).
+
+## Contracts, freezes and errata
+
+- **WP0 freeze** (tag `m1-wp0-freeze`): `docs/PROTOCOL.md` (v1 errata 1), `docs/m1/CONTRACTS.md` and its C6 parameter file `docs/m1/c6-scenarios.json` freeze. After it, every change to them is an erratum, recorded at the end of the file with its reason; PROTOCOL errata continue the E series.
+- **protocolId** bumps only after the M1 freeze tag. Before it, a wire change is a PROTOCOL erratum and the protocolId stays.
+- **Determinism:** lockstep simulations follow PROTOCOL §Determinism specification.
+- **M2 port baseline:** `docs/m2/CONTRACTS.md` is a draft until the M2 contracts freeze (tag `m2-contracts-freeze`, on the M2-WP9 merge after the maintainer's go). Until then the design review changes it without errata; after it, every change is an erratum `M2-E1…`, recorded at the end of the file with its reason. M1's frozen files stay frozen: `vectors/v1`, PROTOCOL's v1 text and the M1 contracts change only by their errata.
+
+## CI
+
+Two lanes (SPEC §6). Both run on `main`, so a red run in either is a red `main`.
+
+| Check | Lane | Where | Exit | Covered source paths |
+|---|---|---|---|---|
+| TS check, vector drift and demo | every push | `ci.yml` › ts, Linux and Windows | 8, 1 | `ts/**`, `vectors/**` |
+| Rust fmt, clippy (the whole workspace, then the T0 crates' shipped configuration, and netcore-server's as it ships and as DST builds it, without `runtime`; `tools/check.sh` also checks netcore-dst's tree holds no tokio or netcore-io), tests (corpus replay, allocation test and the clean interop leg join as they land; M2-WP18's netcore-io driver tests and M2-WP19's netcore-server runtime tests open loopback sockets on both OSes, and on Linux one reruns its own test binary under `unshare -rn` with the namespace's loopback MTU at 1200, so the Linux leg needs `unshare`, `ip` (with xfrm) and unprivileged user namespaces, and fails loudly without them; `ci.yml` lifts Ubuntu 24.04's AppArmor restriction on them with `sysctl kernel.apparmor_restrict_unprivileged_userns=0` before nextest, unmeasured on a GitHub runner; nextest terminates any test past 5 minutes, `.config/nextest.toml`, so a hang fails the gate, and the job itself stops at 120 minutes) | every push | `ci.yml` › rust, Linux and Windows | 1, 3, 6, 9 | `crates/**`, `.config/nextest.toml`, `fuzz/corpus/**`, `fuzz/fuzz_targets/**`, `fuzz/Cargo.toml`, `docs/m1/c6-scenarios.json`, `vectors/**`, `ts/**`, `Cargo.lock`, `rust-toolchain.toml` |
+| Untrusted-input lint canary (settings checklist item 44: its control, then every T0 crate, netcore-io from M2-WP18 and netcore-server from M2-WP19) | every push | `ci.yml` › rust, Linux and Windows | 5 | `crates/netcore-base/**`, `crates/netcore-proto/**`, `crates/netcore-sim/**`, `crates/netcore-lockstep/**`, `crates/netcore-replication/**`, `crates/netcore-async/**`, `crates/netcore-io/**`, `crates/netcore-server/**`, `tools/ci/lint-canary.sh`, `Cargo.lock`, `rust-toolchain.toml`, `.cargo/config.toml` |
+| no_std builds (base and proto, from M2-WP0 the model crates sim, lockstep and replication, and from M2-WP9's skeleton netcore-async) | every push | `ci.yml` › no-std | 7 | `crates/netcore-base/**`, `crates/netcore-proto/**`, `crates/netcore-sim/**`, `crates/netcore-lockstep/**`, `crates/netcore-replication/**`, `crates/netcore-async/**`, `Cargo.lock`, `rust-toolchain.toml`, `.cargo/config.toml` |
+| cargo-deny, cargo-vet, dependency rows | every push | `ci.yml` › supply-chain | 5 | `**/Cargo.toml`, `Cargo.lock`, `fuzz/Cargo.lock`, `crates/netcore-dst/guest/Cargo.lock`, `deny.toml`, `fuzz/deny.toml`, `crates/netcore-dst/guest/deny.toml`, `supply-chain/**`, `fuzz/supply-chain/**`, `ts/package.json`, `ts/pnpm-lock.yaml`, `ts/pnpm-workspace.yaml`, `docs/DEPENDENCIES.md` |
+| Coding-preferences settings checklist, with a negative control per item | every push | `ci.yml` › supply-chain | 5 | `docs/settings-checklist.md`, `tools/check-settings.ts`, `tools/check-settings.test.ts`, every file the checklist names: `**/Cargo.toml`, `**/deny.toml`, `rust-toolchain.toml`, `crates/netcore-base/src/**`, `crates/netcore-proto/src/**`, `crates/netcore-sim/src/**`, `crates/netcore-lockstep/src/**`, `crates/netcore-replication/src/**`, `crates/netcore-async/src/**`, `crates/netcore-io/src/**`, `crates/netcore-server/src/**`, `.github/workflows/**`, `tools/**/*.sh`, `.githooks/**`, `.gitattributes`, `.gitignore`, `README.md`, `**/package.json`, `**/pnpm-workspace.yaml`, `**/tsconfig*.json`, the lockfiles |
+| v2 replication at the reference sizes (M2-WP16: R2 paired and exact at R32 and R64, 2 seeds each, release, under DST; the floor's parity bar; M2-WP26's loss-recovery bar against `crates/netcore-dst/tests/loss_recovery_before.tsv`; prints the snapshot tick's wall-clock, informative; the normal suite runs 4 clients) | nightly | `nightly.yml` › replication-reference, Linux | 2 | `crates/netcore-replication/**`, `crates/netcore-dst/**`, `crates/netcore-sim/**`, `tools/ci/replication-reference.sh` |
+| Kani | nightly | `nightly.yml` › kani, Linux | 4 | `crates/netcore-base/src/**`, `crates/netcore-proto/src/**`, `tools/ci/kani.sh` |
+| The kit: L1–L7, the meter's laws and every declaration per reference sim and the ballast, native = wasm32 under wasmi with fuel in its band, the WIT mirror, `simId` against its pin (`crates/netcore-dst/tests/simid.pin`; both OSes running the test is the Linux = Windows measurement) | every push | `ci.yml` › rust, Linux and Windows, in the workspace tests | 4 | `crates/netcore-sim/**`, `crates/netcore-base/**`, `crates/netcore-dst/**` |
+| Fuzz smoke (the C9 targets, and from M2-WP21 the C9v2 decoder targets `0x11`–`0x17`, `0x19`–`0x1D` and `0x1F` against the oracle's v2 harness, `--harness v2`) | nightly | `nightly.yml` › fuzz-smoke, Linux | 3 | `crates/**`, `fuzz/**`, `ts/src/**`, `tools/ci/fuzz-smoke.sh` |
+| `vectors/v2` against C8v2's table (M2-WP21: `netcore_vectors::c8v2`, the generated categories graded and run on the Rust side, the rest reported pending; `tests/vectors_v2.rs`), and `vectors/async/f1` against C8v2's table (M2-WP21: `netcore_vectors::async_f1`, async-log.md §6's cases, min_count, the chain's divergence kinds; a positive control per gate) | every push | `ci.yml` › rust, Linux and Windows, in the workspace tests (`crates/netcore-vectors/tests/grader.rs`, `vectors_v2.rs`) | 1 | `crates/netcore-vectors/**`, `vectors/v2/**`, `vectors/async/**` |
+| Differential throughput profile (WP10-T1: per target, the Rust side, the TS round trip and the pipe floor; `--per-seed` separates a trace's setup from its events; record in `docs/m2/baselines/difftest-throughput-v1.txt`) | attended, on a change to the trace engine, the reliable core's reservations or the oracle; informative, never a gate | development PC: `cargo run --release -p netcore-difftest --bin throughput`, Windows natively and Linux under WSL2 | 3 | `crates/netcore-difftest/**`, `crates/netcore-proto/src/reliable/**`, `ts/src/conformance/**` |
+| Impaired interop matrix | nightly | `nightly.yml` › interop-impaired, Linux and Windows | 2 | `crates/netcore-base/**`, `crates/netcore-proto/**`, `crates/netcore-interop/**`, `ts/src/**`, `tools/ci/interop-impaired.sh` |
+| Exhaustive and sampled digests | nightly | `nightly.yml` › digests, Linux and Windows | 1 | `crates/netcore-base/src/**`, `crates/netcore-vectors/**`, `ts/src/core/**`, `ts/vectors/**`, `vectors/**`, `tools/ci/digests.sh` |
+| Vector generator coverage (100% of in-scope branches less the reviewed allowlists, with a negative control) | nightly | `nightly.yml` › vectors-coverage, Linux | 1 | `ts/src/**`, `ts/package.json`, `ts/pnpm-lock.yaml`, `ts/pnpm-workspace.yaml`, `tools/ci/vectors-coverage.sh` |
+| Exhaustive fixed-point sqrt (the C11 op Kani cannot finish) | nightly | `nightly.yml` › fixed-sqrt-exhaustive, Linux | 4 | `crates/netcore-base/src/**`, `tools/ci/fixed-sqrt-exhaustive.sh` |
+| Full exit 9 matrix (every C6 row on all its seeds, TS and Rust; under wire v2 with the breaker, every `docs/m2/c6v2-scenarios.json` row on all its seeds, TS and Rust; every push runs the reduced set) | nightly | `nightly.yml` › exit9, Linux and Windows | 9 | `crates/netcore-base/**`, `crates/netcore-proto/**`, `ts/src/**`, `ts/test/exit9/**`, `ts/test/collapse-check.ts`, `docs/m1/c6-scenarios.json`, `docs/m2/c6v2-scenarios.json`, `tools/ci/exit9.sh` |
+| v2 mutant sweep (M2-WP12, exit 8's evidence: every comparison and arithmetic flip in every v2 TS module; every drop reason, close reason, thrown code and FATAL cause renamed; every count, move and wipe removed; and the review's hand-made mutants. A survivor is pinned by a test or annotated equivalent with its reason; the verdict says how each mutant died; `docs/review/m2-wp12-exit8.md`) | on a pull request on its paths, or on demand; no schedule and no push | `v2-mutants.yml`, Linux | 8 | its import closure, listed in `v2-mutants.yml` and held by `ts/test/lane-paths.test.ts`; `ts/test/lane-paths.ts` prints it |
+| Receiver-mutant control of the vector runner | nightly | `nightly.yml` › vectors-mutants, Linux | 1 | `crates/netcore-base/src/**`, `crates/netcore-proto/src/**`, `crates/netcore-vectors/**`, `vectors/**`, `tools/ci/vectors-mutants.sh` |
+| Release C12 allocation sweep (every alloc_conn profile over the 4 × K window, variable sizes over seeds 1–16 and 102; every push runs the debug build: a K / 4 window, seed 102) | nightly | `nightly.yml` › alloc-release, Linux and Windows | 6 | `crates/netcore-base/**`, `crates/netcore-proto/**`, `tools/ci/alloc-release.sh` |
+| C12 timing baseline (a record with its machine; SPEC §5 tracks timing, so a missed budget does not fail it) | attended (SPEC §7 M1 Sign-off) | development PC: `tools/ci/timing.sh <out.json>`, Windows natively and Linux under WSL2; records in `docs/m2/baselines/c12-timing-polysoft-{windows,linux}.json`. It refuses `docs/m1/`: `docs/m1/baselines/c12-timing-{windows,linux}.json` are M1's signed-off evidence | 6 | `.cargo/config.toml`, `crates/netcore-base/src/**`, `crates/netcore-proto/src/**`, `crates/netcore-base/Cargo.toml`, `crates/netcore-proto/Cargo.toml`, `crates/netcore-proto/examples/c12_timing.rs`, `tools/ci/timing.sh` |
+| Bandwidth record drift (C17: every reference session, condition and seed rerun in release, compared with `docs/m2/baselines/bandwidth-v1.json` outside its provenance line; `--ts` also reruns the TS cross-check, about 24 minutes more; a short-seed drift test runs in the normal suite) | attended, on any change to the wire bytes, the models, the drivers or DST; not in the pre-push gate (about 2 h at the default two runs at once, `NETCORE_BW_JOBS`) | development PC: `tools/ci/bandwidth.sh check`, Windows natively and Linux under WSL2; a deliberate change rewrites the record with `tools/ci/bandwidth.sh write` in the same commit | M2 X8b | `crates/netcore-proto/src/**`, `crates/netcore-sim/src/**`, `crates/netcore-lockstep/src/**`, `crates/netcore-replication/src/**`, `crates/netcore-dst/**`, `ts/src/**`, `ts/examples/**`, `ts/test/bandwidth/**`, `docs/m2/baselines/bandwidth-v1*`, `tools/ci/bandwidth.sh` |
+| Breaker sweep drift (docs/m2/design/resilience.md §1: every exit 9 row on every seed with the breaker's probe, C-E32's cases and their duty-cycled variants, exit 2's impaired leg, the boundary sweeps, the best-response search, and the §5 R1/R2 degraded client on L32 and R32 under DST, rerun in release and compared with `docs/m2/baselines/breaker-sweep-v1.txt`; short-seed versions run in the normal suite) | attended, on any change to the reliable scheduler, the breaker's values, the models, the drivers or DST; not in the pre-push gate (about 5 minutes; one DST session at a time) | development PC: `tools/ci/breaker-sweep.sh check`, Windows natively and Linux under WSL2; a deliberate change rewrites the record with `tools/ci/breaker-sweep.sh write` in the same commit | M2 X5b | `crates/netcore-proto/src/reliable/**`, `crates/netcore-proto/tests/breaker/**`, `crates/netcore-proto/tests/breaker_sweep.rs`, `crates/netcore-proto/tests/sim/**`, `crates/netcore-lockstep/src/**`, `crates/netcore-replication/src/**`, `crates/netcore-sim/src/**`, `crates/netcore-dst/**`, `docs/m1/c6-scenarios.json`, `docs/m2/baselines/breaker-sweep-v1.txt`, `tools/ci/breaker-sweep.sh` |
+| AEAD cost record (docs/m2/design/budgets.md §3.1: `seal_packet` and `open_packet_in_place` at every length, pinned, and the charge derived from them; the committed record is checked in the normal suite) | attended, on any change to the AEAD's crates, the build setting or the packet path, and on the host being calibrated; not in the pre-push gate (wall-clock, about 2 minutes) | development PC: `tools/ci/aead-cost.sh <out.csv>`, which writes the record and prints the derivation | M2 X8b | `.cargo/config.toml`, `crates/netcore-proto/src/wire/**`, `crates/netcore-dst/examples/aead_cost.rs`, `crates/netcore-dst/src/budgets.rs`, `docs/m2/baselines/aead-cost-v1.csv`, `docs/m2/baselines/aead-cost-sibling-busy-v1.csv`, `tools/ci/aead-cost.sh` |
+| Budgets record (docs/m2/design/budgets.md, M2-WP11 A: worst-state sizes through the arena ballast, the state-transfer budget, cost ceilings in work units, per-client caps; bytes, counts and work units, compared with `docs/m2/baselines/budgets-v1.txt`; the whole record also runs in the normal suite) | attended, on any change to the codecs, the models' configurations or the budget rules; the record check is cheap and is in the pre-push gate through the normal suite; the lane adds the wall-clock ballast timing, printed and never recorded (a few seconds, release) | development PC: `tools/ci/budgets.sh check`, Windows natively and Linux under WSL2; a deliberate change rewrites the record with `tools/ci/budgets.sh write` in the same commit | M2 X8b | `crates/netcore-sim/src/**`, `crates/netcore-lockstep/src/**`, `crates/netcore-replication/src/**`, `crates/netcore-proto/src/reliable/**`, `crates/netcore-dst/src/ballast.rs`, `crates/netcore-dst/src/budgets.rs`, `crates/netcore-dst/tests/budgets.rs`, `docs/m2/baselines/budgets-v1.txt`, `tools/ci/budgets.sh` |
+
+Every check also covers its own workflow file, `tools/check.sh` where it runs from there, and the shared build inputs: the root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` and `.cargo/config.toml` (for the fuzz smoke, also `fuzz/Cargo.lock`). The supply-chain job also runs osv-scanner over every lockfile. A nightly check runs `tools/ci/<check>.sh`, which its work package adds; until then its job is skipped, which is not a run.
+
+**Development-PC fallback.** When a CI check cannot run on GitHub, a check from either lane runs on the development PC as an attended check: its Linux legs under WSL2 and its Windows legs natively. Record the commit it ran on; it counts as that check's latest run (SPEC §7 M1 Sign-off).
+
+**Local nightly.** `bash tools/ci/nightly-local.sh` runs the nightly lane on the development PC, a Windows machine with WSL2. It needs two environment variables and refuses to start without them: `NIGHTLY_LOCAL_WSL_CI`, a script of yours that copies the committed HEAD into WSL and runs a command there (the script's header gives its contract), and `NIGHTLY_LOCAL_WSL_DISK`, a directory on the drive that holds the WSL disk. It runs every `nightly.yml` job as a leg named `<job>:<os>` with the job's own commands: Linux legs under WSL2 through that script (the committed HEAD, so a tree with uncommitted tracked changes is refused; Ubuntu 26.04 there, ubuntu-24.04 on the runner), Windows legs natively (Windows 10 19045 here, windows-2025 on the runner). It also runs the `ci.yml` steps that `tools/check.sh` and the WSL leg leave out (`ci.<job>:<os>` legs; osv-scanner natively, since it reads only the lockfiles), and `v2-mutants.yml`'s sweep as `v2-mutants:linux`, which `all` leaves out (about 2.5 h; run it with `--only`). Tools are checked against the pins the workflows install and never installed by the script; a missing or mismatched tool fails its leg by name. `--list` names the legs; the last line is `nightly-local: OK|FAIL (legs=N ok=M fail=K)`. `tools/check.sh` fails when a `nightly.yml` or `v2-mutants.yml` job has no leg, or a leg no job (`tools/ci/nightly-local-coverage.ts`).
+
+The measurement-sensitive legs run on this box's hardware, not a runner's, so their timings are not comparable with runner-calibrated figures. What each asserts:
+
+| Leg | Hard threshold | Hardware-independent? |
+|---|---|---|
+| interop-impaired | each run completes the transcript within C10's 135 s deadline, counted from `Connected`, over real UDP | **No: wall-clock.** C10 sets it at three times the transcript's 44 s impaired allowance plus the 3 s blackout, and names the 3× as the wall-clock margin; a heavily loaded box can still eat it |
+| alloc-release | allocation counts in the measured window (dhat) | Yes: counts, not time. `--test-threads=1` keeps libtest's 60 s warning, which allocates, from running |
+| replication-reference | R2 exact at R32 and R64, the floor's parity bar and the loss-recovery bar, all under DST's simulated time | Yes. The snapshot tick's wall time and the client memory are printed, never asserted |
+| exit9 | every C6 and C6v2 row's bounds, in simulated time | Yes. Per-row wall times are printed only |
+| digests | every digest equals its committed record | Yes. Seconds are printed only |
+| fuzz-smoke | per target: no crash in `FUZZ_SMOKE_SECONDS` (60), at least one execution, each canary within 2^20 executions; libFuzzer's 30 s per-input timeout and 4096 MB RSS limit | Mostly: the canary bound is a count; the per-input timeout is wall-clock with a wide margin, and the number of executions in 60 s varies with the box |
+| v2-mutants:linux | a mutant that runs past 120 s (300 s for the joint run) counts as killed | No: wall-clock, in the killing direction only, so a slow box cannot make a mutant survive |
+
+## Dependencies
+
+Every direct dependency has a row in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md), added in the commit that adds the dependency; `tools/check-dependencies.ts` enforces it. The core takes no third-party runtime dependency except audited crypto, and the TS reference none at all. After the WP0 freeze a new dependency needs a CONTRACTS.md erratum (WP12).
+
+## Non-negotiables
+
+- **Tests with every change.** A bug gets a failing regression test first. A network bug's regression test is its seed, link conditions and stream mode (`SimNetwork` in TS, the sans-IO sim in Rust). `SimNetwork` draws per directed link by default; a seed recorded before per-link streams became the default replays only under `streams: 'shared'`.
+- **Errors are typed and enumerated.** Rust: each module's error enum, with a stable code from its range in `netcore_base::code`. TS: `ProtocolError` and coded error classes. No panic, `unwrap`, `expect` or indexing on a reachable path in `netcore-base` and `netcore-proto` (their lint profile denies them), and no silent fallback: no saturating, clamping or default-on-error where a typed error belongs.
+- **Untrusted input:** decode only through the bounded readers (`ByteReader`, `netcore_base::codec`), with explicit maxima on every length and count. Every decoder has a property test that only its typed error escapes, and a fuzz target.
+- **Time and randomness are injected.** Library code never reads a clock or an OS random source.
+- **No `unsafe`:** every crate forbids it, except `crates/netcore-dst/guest`, the test-only wasm32 guest, whose one import block is the only use (`docs/m2/CONTRACTS.md` M2-E20).
+- **Stubs:** a stub body carries `#[expect(clippy::todo, reason = "...")]`, which fails the build once the stub is replaced and the attribute is left behind.
+
+## Style
+
+- **Rust:** edition 2024, `cargo fmt`, clippy with `-D warnings`.
+- **TypeScript** that Node runs by type-stripping alone:
+  - no `enum`, `namespace`, or parameter properties (`erasableSyntaxOnly`);
+  - relative imports end in `.ts`;
+  - type-only imports use `import type`;
+  - `strict` plus `noUncheckedIndexedAccess`; avoid non-null assertions except where an invariant is established nearby.
+- Comments explain *why*: the invariant, the attack prevented, the trade-off taken. Module headers describe the design; don't restate the code.
+
+## Reporting security issues
+
+Don't open a public issue. Contact the maintainers privately with reproduction steps; a failing test with its seed is ideal.

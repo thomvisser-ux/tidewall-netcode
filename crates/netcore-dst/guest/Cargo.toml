@@ -1,0 +1,32 @@
+# The reference sims as a wasm32 program, for the kit's leg under wasmi (docs/m2/CONTRACTS.md C14 ›
+# The kit; budgets.md H5). Test only, outside the workspace with its own lockfile as fuzz/ is, so a
+# wasm32 build never joins the workspace's. Its logic is netcore-sim's; no third-party dependency.
+[package]
+name = "netcore-sim-guest"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[[bin]]
+name = "netcore-sim-guest"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+netcore-sim = { path = "../../netcore-sim" }
+
+# "deny", not "forbid": the one FFI boundary, checklist item 3, held by tools/check-settings.ts.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+todo = "deny"
+unimplemented = "deny"
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+codegen-units = 1
+
+[workspace]

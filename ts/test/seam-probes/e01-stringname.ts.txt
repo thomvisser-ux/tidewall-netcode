@@ -1,0 +1,2 @@
+import { "testKey" as k } from '../security/test-seam.ts';
+console.log('LOADED', typeof k);

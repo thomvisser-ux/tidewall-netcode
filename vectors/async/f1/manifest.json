@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "format": 1,
+  "provenance": {
+    "commit": "bb5041c07bc634cb87fd00c73578b0dae512a995",
+    "node": "v24.18.0"
+  },
+  "categories": {
+    "async_digest": {
+      "file": "async_digest.jsonl",
+      "class": "W",
+      "count": 16,
+      "min_count": 16,
+      "sha256": "01d40323dea5095f9f4dd1e4c49fd073c8a4da66f2f642f4d743ae4477d40f40"
+    },
+    "async_genesis": {
+      "file": "async_genesis.jsonl",
+      "class": "W",
+      "count": 33,
+      "min_count": 33,
+      "sha256": "e74ff0ec4d5c5dfc868635fc108a309385094440e926616af762bc53a4e03b10"
+    },
+    "async_entry": {
+      "file": "async_entry.jsonl",
+      "class": "W",
+      "count": 36,
+      "min_count": 36,
+      "sha256": "9ebae9eaa38577c2018a05e3b1df05c21a1a15df1ccbca2aa3a5c8dda08fec1d"
+    },
+    "async_link": {
+      "file": "async_link.jsonl",
+      "class": "S",
+      "count": 24,
+      "min_count": 24,
+      "sha256": "4d30212db708b1e96b65a5a14bc036c4ff9251a1d59b87f14add81ac3e1898cd"
+    },
+    "async_snapshot": {
+      "file": "async_snapshot.jsonl",
+      "class": "W",
+      "count": 32,
+      "min_count": 32,
+      "sha256": "85b0430e996139c1e74e891a023cb5d3f202d09596a257a4731030a1e1601477"
+    },
+    "async_chain": {
+      "file": "async_chain.jsonl",
+      "class": "S",
+      "count": 73,
+      "min_count": 73,
+      "sha256": "d774190a6b40866aa86d03ddab0569c55b0ee11c666229194a06923116bbba19"
+    },
+    "async_session": {
+      "file": "async_session.jsonl",
+      "class": "S",
+      "count": 42,
+      "min_count": 42,
+      "sha256": "b2342e4fe25cfc04f4bf9df1ac05d38604c16a3656ac40e30fc0d1ab6792ac3a"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{"case":"digest-abs","in":{"op":"abs","domain":"exhaustive"},"out":{"sha256":"4126742e6fea8beaaed76c46029481a2aa1feceeed73fd5510e535b22cf8d665"}}
+{"case":"digest-from_int","in":{"op":"from_int","domain":"exhaustive"},"out":{"sha256":"7067523d8e943e8a0d0092b66a1614cedd788c7b10883b96ff4b957b624b0fb0"}}
+{"case":"digest-neg","in":{"op":"neg","domain":"exhaustive"},"out":{"sha256":"5981f7aa875d8e210ef93ebc874d1a0c4d64d9897a88ed6b30b3dc9b4efe01dc"}}
+{"case":"digest-to_int","in":{"op":"to_int","domain":"exhaustive"},"out":{"sha256":"af9659e50c954efe72a65b64645b7fd881217517b4c63fcfd75b0c35d332d976"}}

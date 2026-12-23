@@ -1,0 +1,11 @@
+{"case":"rng-d-1","in":{"op":"int","seed":1,"bound":0,"n":1},"out":"fault","ts_only":true,"note":"bound 0"}
+{"case":"rng-d-2","in":{"op":"int","seed":1,"bound":4294967296,"n":1},"out":"fault","ts_only":true,"note":"bound 2^32"}
+{"case":"rng-d-3","in":{"op":"seed","seed":-1},"out":"fault","ts_only":true,"note":"non-u32 seed"}
+{"case":"rng-d-4","in":{"op":"seed","seed":4294967296},"out":"fault","ts_only":true,"note":"non-u32 seed"}
+{"case":"rng-a-1","in":{"op":"seed","seed":0},"out":{"state":[2462723854,1020716019,454327756,1275600319]}}
+{"case":"rng-a-2","in":{"op":"seed","seed":1},"out":{"state":[2527132011,314344336,2535364964,2041432039]}}
+{"case":"rng-a-3","in":{"op":"seed","seed":4294967295},"out":{"state":[920564995,4230986166,697614773,1778835764]}}
+{"case":"rng-b","in":{"op":"next","state":[1,2,3,4],"n":8},"out":{"values":[11520,0,5927040,70819200,2031721883,1637235492,1287239034,3734860849]},"note":"raw-state anchor"}
+{"case":"rng-next-seeded","in":{"op":"next","seed":7,"n":4},"out":{"values":[1004282400,2200021487,1928073449,741806228]}}
+{"case":"rng-int-7","in":{"op":"int","seed":1,"bound":7,"n":16},"out":{"values":[6,5,0,2,5,0,1,2,5,3,1,0,4,5,0,2]}}
+{"case":"rng-c-1","in":{"op":"int","seed":0,"bound":2147483649,"n":65536},"out":{"sha256":"d79b0fa2f5b36cf93fddd61b455f545b9acfd2548326137a168725abae18bb35"},"note":"a u32 limit would diverge"}

@@ -1,0 +1,32 @@
+{"case":"empty-no-head","in":{"playerCount":2,"bytes":"1200000000"},"out":{"highestInputTick":-1,"head":-1,"startTick":0,"rows":[]}}
+{"case":"empty-any-start","in":{"playerCount":2,"bytes":"120000ffffffff0f00"},"out":{"highestInputTick":-1,"head":-1,"startTick":4294967295,"rows":[]},"note":"count 0 is accepted whatever its startTick"}
+{"case":"one-row","in":{"playerCount":2,"bytes":"1204010001030611"},"out":{"highestInputTick":3,"head":0,"startTick":0,"rows":[[6,17]]}}
+{"case":"rows-to-head","in":{"playerCount":2,"bytes":"12291f150a030611030405000106010400010603041102050106"},"out":{"highestInputTick":40,"head":30,"startTick":21,"rows":[[6,17],[4,5],[4,5],[6,5],[4,5],[4,5],[6,5],[4,17],[4,5],[6,5]]},"note":"the last row is the head"}
+{"case":"sixty-four","in":{"playerCount":2,"bytes":"1247400040030611030405000106010400010603041102050106010400010601040211030605010400010601040003061103040500010601040001060304110205010601040001060104021103060501040001060104000306110304050001060104000106030411020501060104000106010402110306050104000106010400030611"},"out":{"highestInputTick":70,"head":63,"startTick":0,"rows":[[6,17],[4,5],[4,5],[6,5],[4,5],[4,5],[6,5],[4,17],[4,5],[6,5],[4,5],[4,5],[6,5],[4,5],[4,17],[6,5],[4,5],[4,5],[6,5],[4,5],[4,5],[6,17],[4,5],[4,5],[6,5],[4,5],[4,5],[6,5],[4,17],[4,5],[6,5],[4,5],[4,5],[6,5],[4,5],[4,17],[6,5],[4,5],[4,5],[6,5],[4,5],[4,5],[6,17],[4,5],[4,5],[6,5],[4,5],[4,5],[6,5],[4,17],[4,5],[6,5],[4,5],[4,5],[6,5],[4,5],[4,17],[6,5],[4,5],[4,5],[6,5],[4,5],[4,5],[6,17]]}}
+{"case":"pc-1","in":{"playerCount":1,"bytes":"120a0a05050106000104010500"},"out":{"highestInputTick":9,"head":9,"startTick":5,"rows":[[6],[6],[4],[5],[5]]}}
+{"case":"pc-32","in":{"playerCount":32,"bytes":"120a0a0802ffffffff0f0506050605060506050605060506050605060506050605060506050605060506aad5aad50a05050505050505050505050505050505"},"out":{"highestInputTick":9,"head":9,"startTick":8,"rows":[[5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6,5,6],[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5]]}}
+{"case":"head-max","in":{"playerCount":2,"bytes":"12ffffffff0fffffffff0ffeffffff0f01030611"},"out":{"highestInputTick":4294967294,"head":4294967294,"startTick":4294967294,"rows":[[6,17]]}}
+{"case":"lenient-row","in":{"playerCount":1,"bytes":"120002000201060106"},"out":{"highestInputTick":-1,"head":1,"startTick":0,"rows":[[6],[6]]},"note":"E9: a delta row bit set on an unchanged input is accepted"}
+{"case":"empty","in":{"playerCount":2,"bytes":""},"out":"reject","note":"truncated: no type byte"}
+{"case":"type-10","in":{"playerCount":2,"bytes":"1000000000"},"out":"reject","note":"out of range: a type the client does not accept as Confirm"}
+{"case":"type-11","in":{"playerCount":2,"bytes":"1100000000"},"out":"reject","note":"out of range: a type the client does not accept as Confirm"}
+{"case":"type-22","in":{"playerCount":2,"bytes":"2200000000"},"out":"reject","note":"out of range: a type the client does not accept as Confirm"}
+{"case":"type-ff","in":{"playerCount":2,"bytes":"ff00000000"},"out":"reject","note":"out of range: a type the client does not accept as Confirm"}
+{"case":"beyond-head","in":{"playerCount":2,"bytes":"12291e150a030611030405000106010400010603041102050106"},"out":"reject","note":"out of range: startTick + count − 1 > head"}
+{"case":"rows-no-head","in":{"playerCount":2,"bytes":"1200000001030611"},"out":"reject","note":"out of range: a row with no head"}
+{"case":"beyond-u32","in":{"playerCount":2,"bytes":"1201ffffffff0fffffffff0f02030611030405"},"out":"reject","note":"out of range: startTick + count − 1 past 2^32 − 1, no wrap"}
+{"case":"count-65","in":{"playerCount":2,"bytes":"1200000041"},"out":"reject","note":"over a field maximum: 65 rows"}
+{"case":"first-row-not-full","in":{"playerCount":2,"bytes":"12000100010106"},"out":"reject","note":"out of range: a first row without every bit"}
+{"case":"row-bit-above","in":{"playerCount":2,"bytes":"120001000203060604"},"out":"reject","note":"out of range: a row bit at or above the player count"}
+{"case":"row-input-out-of-range","in":{"playerCount":1,"bytes":"1200000001010c"},"out":"reject","note":"out of range: an arena input with dy field 3"}
+{"case":"other-player-count","in":{"playerCount":3,"bytes":"12291f150a030611030405000106010400010603041102050106"},"out":"reject","note":"out of range: rows of two read as rows of three"}
+{"case":"head-non-canonical","in":{"playerCount":2,"bytes":"120081000000"},"out":"reject","note":"non-canonical varint: head+1 = 1 padded"}
+{"case":"truncated-1","in":{"playerCount":2,"bytes":"12"},"out":"reject","note":"truncated: 1 of 12 bytes"}
+{"case":"truncated-2","in":{"playerCount":2,"bytes":"1229"},"out":"reject","note":"truncated: 2 of 12 bytes"}
+{"case":"truncated-3","in":{"playerCount":2,"bytes":"12291f"},"out":"reject","note":"truncated: 3 of 12 bytes"}
+{"case":"truncated-4","in":{"playerCount":2,"bytes":"12291f1c"},"out":"reject","note":"truncated: 4 of 12 bytes"}
+{"case":"truncated-5","in":{"playerCount":2,"bytes":"12291f1c03"},"out":"reject","note":"truncated: 5 of 12 bytes"}
+{"case":"truncated-6","in":{"playerCount":2,"bytes":"12291f1c0303"},"out":"reject","note":"truncated: 6 of 12 bytes"}
+{"case":"truncated-8","in":{"playerCount":2,"bytes":"12291f1c03030611"},"out":"reject","note":"truncated: 8 of 12 bytes"}
+{"case":"truncated-11","in":{"playerCount":2,"bytes":"12291f1c03030611030405"},"out":"reject","note":"truncated: 11 of 12 bytes"}
+{"case":"trailing","in":{"playerCount":2,"bytes":"12291f1c030306110304050000"},"out":"reject","note":"trailing bytes: one byte after the message"}

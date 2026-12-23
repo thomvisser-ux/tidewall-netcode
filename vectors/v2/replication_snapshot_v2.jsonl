@@ -1,0 +1,16 @@
+{"case":"rs2-a-1","in":{"bytes":"22050000"},"out":{"tick":5,"baselineTick":-1,"lastProcessedSeq":-1},"note":"a full Snapshot: no baseline, no input processed"}
+{"case":"rs2-a-2","in":{"bytes":"22000000"},"out":{"tick":0,"baselineTick":-1,"lastProcessedSeq":-1},"note":"tick 0"}
+{"case":"rs2-b-1","in":{"bytes":"2205050a0000"},"out":{"tick":5,"baselineTick":4,"lastProcessedSeq":9},"note":"a delta against tick 4"}
+{"case":"rs2-b-2","in":{"bytes":"22f0a204018180808008010100"},"out":{"tick":70000,"baselineTick":0,"lastProcessedSeq":2147483648},"note":"a delta against tick 0, a body after the header"}
+{"case":"rs2-c","in":{"bytes":"22050001"},"out":{"tick":5,"baselineTick":-1,"lastProcessedSeq":0},"note":"lastProcessedSeq 0"}
+{"case":"rs2-d-1","in":{"bytes":"22feffffff0ffeffffff0f08"},"out":{"tick":4294967294,"baselineTick":4294967293,"lastProcessedSeq":7},"note":"tick at MAX_INPUT_SEQ"}
+{"case":"rs2-d-2","in":{"bytes":"22ffffffff0f0000"},"out":"reject","note":"tick over MAX_INPUT_SEQ"}
+{"case":"rs2-e-1","in":{"bytes":"22050601"},"out":"reject","note":"a baseline equal to the tick"}
+{"case":"rs2-e-2","in":{"bytes":"22050701"},"out":"reject","note":"a baseline after the tick"}
+{"case":"rs2-f-1","in":{"bytes":"2205"},"out":"reject","note":"truncated"}
+{"case":"rs2-f-2","in":{"bytes":""},"out":"reject","note":"empty"}
+{"case":"rs2-g","in":{"bytes":"21050000"},"out":"reject","note":"an Input type byte"}
+{"case":"rs2-h-1","in":{"bytes":"2285000000"},"out":"reject","note":"a non-canonical tick"}
+{"case":"rs2-h-2","in":{"bytes":"2205800000"},"out":"reject","note":"a non-canonical baseline"}
+{"case":"rs2-h-3","in":{"bytes":"220500808000"},"out":"reject","note":"a non-canonical lastProcessedSeq"}
+{"case":"rs2-i","in":{"bytes":"22e807e70729000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d"},"out":{"tick":1000,"baselineTick":998,"lastProcessedSeq":40},"note":"the header alone is judged: the body is apply’s"}

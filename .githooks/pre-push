@@ -1,0 +1,4 @@
+#!/bin/sh
+# The pre-push gate (coding preferences): the repo's full check on this OS, before anything
+# leaves the machine. Wire it once per clone with `git config core.hooksPath .githooks`.
+exec sh "$(git rev-parse --show-toplevel)/tools/check.sh"

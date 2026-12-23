@@ -1,0 +1,23 @@
+{"case":"rfp-a-1","in":{"bytes":"00"},"out":{"reason":0,"known":true},"note":"known reason 0, no field"}
+{"case":"rfp-a-2","in":{"bytes":"01"},"out":{"reason":1,"known":true},"note":"known reason 1, no field"}
+{"case":"rfp-a-3","in":{"bytes":"02"},"out":{"reason":2,"known":true},"note":"known reason 2, no field"}
+{"case":"rfp-a-4","in":{"bytes":"04"},"out":{"reason":4,"known":true},"note":"known reason 4, no field"}
+{"case":"rfp-a-5","in":{"bytes":"05"},"out":{"reason":5,"known":true},"note":"known reason 5, no field"}
+{"case":"rfp-b-1","in":{"bytes":"0300"},"out":{"reason":3,"known":true,"retryAfterMs":0},"note":"rejoin_backoff, retryAfterMs 0"}
+{"case":"rfp-b-2","in":{"bytes":"03ac02"},"out":{"reason":3,"known":true,"retryAfterMs":300}}
+{"case":"rfp-b-3","in":{"bytes":"03ffffffff0f"},"out":{"reason":3,"known":true,"retryAfterMs":4294967295},"note":"retryAfterMs at the u32 maximum"}
+{"case":"rfp-c","in":{"bytes":"03"},"out":"reject","note":"rejoin_backoff without retryAfterMs"}
+{"case":"rfp-d-1","in":{"bytes":"00ac02"},"out":"reject","note":"reason 0 with a retryAfterMs: bytes after a known reason"}
+{"case":"rfp-d-2","in":{"bytes":"01ac02"},"out":"reject","note":"reason 1 with a retryAfterMs: bytes after a known reason"}
+{"case":"rfp-d-3","in":{"bytes":"02ac02"},"out":"reject","note":"reason 2 with a retryAfterMs: bytes after a known reason"}
+{"case":"rfp-d-4","in":{"bytes":"04ac02"},"out":"reject","note":"reason 4 with a retryAfterMs: bytes after a known reason"}
+{"case":"rfp-d-5","in":{"bytes":"05ac02"},"out":"reject","note":"reason 5 with a retryAfterMs: bytes after a known reason"}
+{"case":"rfp-e-1","in":{"bytes":"8000"},"out":"reject","note":"a non-canonical reason"}
+{"case":"rfp-e-2","in":{"bytes":"038000"},"out":"reject","note":"a non-canonical retryAfterMs"}
+{"case":"rfp-f-1","in":{"bytes":"0000"},"out":"reject","note":"a trailing byte after a known reason"}
+{"case":"rfp-f-2","in":{"bytes":"030100"},"out":"reject","note":"a trailing byte after rejoin_backoff"}
+{"case":"rfp-g-1","in":{"bytes":"06"},"out":{"reason":6,"known":false},"note":"the first unknown reason"}
+{"case":"rfp-g-2","in":{"bytes":"06ffffffffff"},"out":{"reason":6,"known":false},"note":"an unknown reason ignores its tail"}
+{"case":"rfp-g-3","in":{"bytes":"ffffffff0f80"},"out":{"reason":4294967295,"known":false},"note":"an unknown reason at the u32 maximum, with a malformed tail"}
+{"case":"rfp-empty","in":{"bytes":""},"out":"reject","note":"no reason"}
+{"case":"rfp-truncated","in":{"bytes":"80"},"out":"reject","note":"a truncated reason"}

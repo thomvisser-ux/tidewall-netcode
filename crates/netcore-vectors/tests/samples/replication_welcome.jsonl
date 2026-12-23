@@ -1,0 +1,6 @@
+{"case":"default","in":{"bytes":"203c0200"},"out":{"tickRate":60,"snapshotEveryTicks":2},"note":"TS defaults, before the first tick"}
+{"case":"max","in":{"bytes":"20e807ffffffff0fffffffff0f"},"out":{"tickRate":1000,"snapshotEveryTicks":4294967295},"note":"the longest Welcome: serverTick + 1 is 2^32 − 1"}
+{"case":"type-21","in":{"bytes":"213c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"truncated-2","in":{"bytes":"203c"},"out":"reject","note":"truncated: 2 of 4 bytes"}
+{"case":"tick-rate-0","in":{"bytes":"20000200"},"out":"reject","note":"out of range: tickRate 0"}
+{"case":"trailing-before-range","in":{"bytes":"2000000007"},"out":"reject","note":"trailing bytes: read before the ranges (TS order)"}

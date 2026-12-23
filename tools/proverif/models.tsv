@@ -1,0 +1,33 @@
+# The ProVerif models of docs/m2/design/handshake.md §8, as rows: one generated model each.
+# Columns (tab-separated): model, class, the template defines, the expected result of each
+# query the model holds, as tag=expect in the order the queries appear.
+# class: real (the real models), control (a positive control: its target must come out
+# false), spec (the control exactly as §8 words it, where that one is not a guard under
+# Dolev-Yao; recorded, expected true, see docs/m2/design/proverif.md), residual (an
+# accepted residual the model shows, expected false).
+# expect: true (proved), false (an attack found), reached (a reachability query: its event
+# occurs, which ProVerif reports as false), axiom (a *-residual query that is false in any
+# protocol under Dolev-Yao, because addresses are unauthenticated; it shows the model's
+# axiom, not the design, and the verdict counts it apart as axiomatic). "cannot be proved"
+# never matches.
+# Every tag expected true in a real row must be expected false in some control row.
+# A row that expects any query true must define REACH (or, for the off-path model, whose
+# abstract process has none of the REACH premises, REACHOFF), so its premises are shown
+# reachable.
+# (tools/ci/proverif.sh checks both before running anything.)
+real	real	Q1 Q3INJ Q3CONN Q4 Q4SRC Q5 Q6 Q7 Q7ADDR REACH	q1-cli-c2s=true q1-cli-s2c=true q1-srv-c2s=true q1-srv-s2c=true q3-server-auth-inj=true q3-server-connected=true q4-client-auth=true q4-source-residual=axiom q5-refuse-auth=true q6-ku-c2s=true q6-ku-s2c=true q7-path=true q7-address-residual=axiom reach-client-connected=reached reach-server-connected=reached reach-client-refused=reached reach-key-updated=reached reach-path-validated=reached
+real-fs	real	FS Q2 REACH	q2-cli-c2s=true q2-cli-s2c=true q2-srv-c2s=true q2-srv-s2c=true reach-client-connected=reached reach-server-connected=reached reach-client-refused=reached reach-key-updated=reached reach-path-validated=reached
+ctl-q1-ktok	control	LEAK_KTOK Q1	q1-cli-c2s=false q1-cli-s2c=false q1-srv-c2s=false q1-srv-s2c=false
+ctl-q2-nodh	control	FS NODH Q2	q2-cli-c2s=false q2-cli-s2c=false q2-srv-c2s=false q2-srv-s2c=false
+res-q2-blobkey	residual	FS FSBK Q2	q2-cli-c2s=false q2-cli-s2c=false q2-srv-c2s=false q2-srv-s2c=false
+ctl-q3-addr	control	NOADDR Q3INJ Q3CONN	q3-server-auth-inj=false q3-server-connected=false
+ctl-q3-th	control	NOTH NOECHO Q3INJ	q3-server-auth-inj=false
+spec-q3-th	spec	NOTH Q3INJ REACH	q3-server-auth-inj=true reach-client-connected=reached reach-server-connected=reached reach-client-refused=reached reach-key-updated=reached reach-path-validated=reached
+ctl-q4-resp	control	NORESPCHECK Q4	q4-client-auth=false
+spec-q4-src	spec	NOSRCCHECK Q4 REACH	q4-client-auth=true reach-client-connected=reached reach-server-connected=reached reach-client-refused=reached reach-key-updated=reached reach-path-validated=reached
+ctl-q5-unsealed	control	UNSEALED_REFUSE Q5	q5-refuse-auth=false
+ctl-q6-reversible	control	REVERSIBLE_KU Q6	q6-ku-c2s=false q6-ku-s2c=false
+ctl-q7-echo	control	NOPATHECHO Q7	q7-path=false
+real-offpath	real	OFFPATH Q7OFF REACHOFF	q7-offpath=true reach-offpath-validated=reached
+real-offpath-keys	real	OFFPATH REVEALKEYS Q7OFF REACHOFF	q7-offpath=true reach-offpath-validated=reached
+ctl-q7-offpath-echo	control	OFFPATH NOPATHECHO Q7OFF	q7-offpath=false

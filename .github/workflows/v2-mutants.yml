@@ -1,0 +1,146 @@
+# The v2 mutant sweep (M2-WP12, exit 8's evidence; docs/review/m2-wp12-exit8.md). About 132 minutes
+# of one process, so it has no schedule and no push trigger. It runs on a pull request that changes what
+# it covers, and on demand. A skipped run is not a run of the check.
+#
+# The paths are exactly the lane's import closure: ts/test/lane-paths.ts prints them, and
+# ts/test/lane-paths.test.ts fails when they differ.
+name: v2-mutants
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/v2-mutants.yml"
+      - "crates/netcore-proto/tests/floor_trace/vectors-one.txt"
+      - "crates/netcore-proto/tests/floor_trace/vectors.txt"
+      - "docs/m1/c6-scenarios.json"
+      - "docs/m2/c6v2-scenarios.json"
+      - "tools/ci/v2-mutants*"
+      - "ts/examples/arena-lockstep.ts"
+      - "ts/examples/arena-replicated.ts"
+      - "ts/examples/tictactoe.ts"
+      - "ts/package.json"
+      - "ts/src/async/chain.ts"
+      - "ts/src/async/records.ts"
+      - "ts/src/async/session.ts"
+      - "ts/src/conformance/gen/categories/arena.ts"
+      - "ts/src/conformance/gen/categories/lockstep-traces-v2.ts"
+      - "ts/src/conformance/gen/record.ts"
+      - "ts/src/conformance/gen/synth.ts"
+      - "ts/src/core/bytes.ts"
+      - "ts/src/core/config.ts"
+      - "ts/src/core/fault.ts"
+      - "ts/src/core/fixed.ts"
+      - "ts/src/core/hash.ts"
+      - "ts/src/core/ring.ts"
+      - "ts/src/core/rng.ts"
+      - "ts/src/core/runs.ts"
+      - "ts/src/core/types.ts"
+      - "ts/src/index.ts"
+      - "ts/src/lockstep/client-v2.ts"
+      - "ts/src/lockstep/client.ts"
+      - "ts/src/lockstep/messages.ts"
+      - "ts/src/lockstep/server-v2.ts"
+      - "ts/src/lockstep/server.ts"
+      - "ts/src/lockstep/wire-v2.ts"
+      - "ts/src/net/breaker.ts"
+      - "ts/src/net/client-v2.ts"
+      - "ts/src/net/client.ts"
+      - "ts/src/net/conn-v2.ts"
+      - "ts/src/net/null-scheduler-v2.ts"
+      - "ts/src/net/packet.ts"
+      - "ts/src/net/policy-v2.ts"
+      - "ts/src/net/policy.ts"
+      - "ts/src/net/reference-policy-v2.ts"
+      - "ts/src/net/reliable-v2.ts"
+      - "ts/src/net/reliable.ts"
+      - "ts/src/net/server-v2.ts"
+      - "ts/src/net/server.ts"
+      - "ts/src/net/simulated.ts"
+      - "ts/src/net/test-hooks-read-v2.ts"
+      - "ts/src/net/test-hooks-v2.ts"
+      - "ts/src/net/transport.ts"
+      - "ts/src/net/udp.ts"
+      - "ts/src/net/wire-v2.ts"
+      - "ts/src/replication/client-v2.ts"
+      - "ts/src/replication/client.ts"
+      - "ts/src/replication/lagcomp.ts"
+      - "ts/src/replication/server-v2.ts"
+      - "ts/src/replication/server.ts"
+      - "ts/src/replication/snapshot.ts"
+      - "ts/src/replication/wire-v2.ts"
+      - "ts/src/security/crypto.ts"
+      - "ts/src/security/entropy.ts"
+      - "ts/src/security/keys-v2.ts"
+      - "ts/src/security/ratelimit.ts"
+      - "ts/src/security/test-seam.ts"
+      - "ts/src/security/token-issue.ts"
+      - "ts/src/security/token-v2.ts"
+      - "ts/src/security/token.ts"
+      - "ts/src/security/wipe.ts"
+      - "ts/src/time/clock.ts"
+      - "ts/src/v2.ts"
+      - "ts/test/barrel.test.ts"
+      - "ts/test/collapse-check.ts"
+      - "ts/test/exit9/link-v2.ts"
+      - "ts/test/exit9/sim-v2.ts"
+      - "ts/test/exit9/sim.ts"
+      - "ts/test/exit9v2.test.ts"
+      - "ts/test/v2/backpressure.test.ts"
+      - "ts/test/v2/breaker.test.ts"
+      - "ts/test/v2/budgets.test.ts"
+      - "ts/test/v2/client-fixture.ts"
+      - "ts/test/v2/client.test.ts"
+      - "ts/test/v2/code-pin.test.ts"
+      - "ts/test/v2/conn-pin.test.ts"
+      - "ts/test/v2/conn.test.ts"
+      - "ts/test/v2/floor-replication.test.ts"
+      - "ts/test/v2/floor-trace.test.ts"
+      - "ts/test/v2/hooks-pin.test.ts"
+      - "ts/test/v2/hygiene.test.ts"
+      - "ts/test/v2/jump-probe.ts"
+      - "ts/test/v2/keyphase.test.ts"
+      - "ts/test/v2/keys.test.ts"
+      - "ts/test/v2/lockstep-traces.test.ts"
+      - "ts/test/v2/lockstep-wp15.test.ts"
+      - "ts/test/v2/loss-recovery.test.ts"
+      - "ts/test/v2/model.test.ts"
+      - "ts/test/v2/models-pin.test.ts"
+      - "ts/test/v2/path.test.ts"
+      - "ts/test/v2/prop.ts"
+      - "ts/test/v2/reason-pin.test.ts"
+      - "ts/test/v2/reentrancy.test.ts"
+      - "ts/test/v2/reliable-pin.test.ts"
+      - "ts/test/v2/reliable.test.ts"
+      - "ts/test/v2/replication-simid.test.ts"
+      - "ts/test/v2/rig.ts"
+      - "ts/test/v2/seam-numbers.test.ts"
+      - "ts/test/v2/session.test.ts"
+      - "ts/test/v2/verify-pin.test.ts"
+      - "ts/test/v2/wipes.test.ts"
+      - "ts/test/v2/wire-pin.test.ts"
+      - "ts/test/v2/wire.test.ts"
+      - "vectors/v2/lockstep_commit_v2.jsonl"
+      - "vectors/v2/lockstep_resync_v2.jsonl"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  v2-mutants:
+    name: v2 mutant sweep (exit 8)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: bash tools/ci/v2-mutants.sh

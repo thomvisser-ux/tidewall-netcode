@@ -1,0 +1,332 @@
+
+# cargo-vet config file
+
+[cargo-vet]
+version = "0.10"
+
+[imports.bytecode-alliance]
+url = "https://raw.githubusercontent.com/bytecodealliance/wasmtime/main/supply-chain/audits.toml"
+
+[imports.google]
+url = "https://raw.githubusercontent.com/google/supply-chain/main/audits.toml"
+
+[imports.isrg]
+url = "https://raw.githubusercontent.com/divviup/libprio-rs/main/supply-chain/audits.toml"
+
+[imports.mozilla]
+url = "https://raw.githubusercontent.com/mozilla/supply-chain/main/audits.toml"
+
+[policy.netcore-base]
+criteria = "safe-to-deploy"
+dev-criteria = "safe-to-run"
+
+[policy.netcore-lockstep]
+criteria = "safe-to-deploy"
+dev-criteria = "safe-to-run"
+
+[policy.netcore-proto]
+criteria = "safe-to-deploy"
+dev-criteria = "safe-to-run"
+
+[policy.netcore-replication]
+criteria = "safe-to-deploy"
+dev-criteria = "safe-to-run"
+
+[policy.netcore-sim]
+criteria = "safe-to-deploy"
+dev-criteria = "safe-to-run"
+
+[[exemptions.aead]]
+version = "0.6.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.anyhow]]
+version = "1.0.104"
+criteria = "safe-to-run"
+
+[[exemptions.backtrace]]
+version = "0.3.76"
+criteria = "safe-to-run"
+
+[[exemptions.bitflags]]
+version = "2.13.2"
+criteria = "safe-to-run"
+
+[[exemptions.block-buffer]]
+version = "0.12.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.cfg-if]]
+version = "1.0.5"
+criteria = "safe-to-deploy"
+
+[[exemptions.cfg_aliases]]
+version = "0.2.2"
+criteria = "safe-to-deploy"
+notes = "T1, netcore-io (M2-WP18): quinn-udp's build dependency; cfg alias macros only, no runtime code."
+
+[[exemptions.chacha20]]
+version = "0.10.2"
+criteria = "safe-to-deploy"
+
+[[exemptions.chacha20poly1305]]
+version = "0.11.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.cipher]]
+version = "0.5.2"
+criteria = "safe-to-deploy"
+
+[[exemptions.cmov]]
+version = "0.5.4"
+criteria = "safe-to-deploy"
+
+[[exemptions.cpufeatures]]
+version = "0.3.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.crypto-common]]
+version = "0.2.2"
+criteria = "safe-to-deploy"
+
+[[exemptions.ctutils]]
+version = "0.4.4"
+criteria = "safe-to-deploy"
+
+[[exemptions.dhat]]
+version = "0.3.3"
+criteria = "safe-to-run"
+
+[[exemptions.digest]]
+version = "0.11.3"
+criteria = "safe-to-deploy"
+
+[[exemptions.equivalent]]
+version = "1.0.3"
+criteria = "safe-to-run"
+
+[[exemptions.foldhash]]
+version = "0.1.5"
+criteria = "safe-to-run"
+
+[[exemptions.foldhash]]
+version = "0.2.0"
+criteria = "safe-to-run"
+
+[[exemptions.hashbrown]]
+version = "0.15.5"
+criteria = "safe-to-run"
+
+[[exemptions.hashbrown]]
+version = "0.17.1"
+criteria = "safe-to-run"
+
+[[exemptions.hkdf]]
+version = "0.13.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.hmac]]
+version = "0.13.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.hybrid-array]]
+version = "0.4.15"
+criteria = "safe-to-deploy"
+
+[[exemptions.id-arena]]
+version = "2.3.0"
+criteria = "safe-to-run"
+
+[[exemptions.indexmap]]
+version = "2.14.2"
+criteria = "safe-to-run"
+
+[[exemptions.inout]]
+version = "0.2.2"
+criteria = "safe-to-deploy"
+
+[[exemptions.itoa]]
+version = "1.0.18"
+criteria = "safe-to-run"
+
+[[exemptions.lazy_static]]
+version = "1.5.1"
+criteria = "safe-to-run"
+
+[[exemptions.libc]]
+version = "0.2.190"
+criteria = "safe-to-deploy"
+
+[[exemptions.libm]]
+version = "0.2.16"
+criteria = "safe-to-run"
+
+[[exemptions.lock_api]]
+version = "0.4.14"
+criteria = "safe-to-run"
+
+[[exemptions.log]]
+version = "0.4.34"
+criteria = "safe-to-run"
+
+[[exemptions.memchr]]
+version = "2.8.3"
+criteria = "safe-to-run"
+
+[[exemptions.mintex]]
+version = "0.1.4"
+criteria = "safe-to-run"
+
+[[exemptions.object]]
+version = "0.37.3"
+criteria = "safe-to-run"
+
+[[exemptions.parking_lot]]
+version = "0.12.5"
+criteria = "safe-to-run"
+
+[[exemptions.parking_lot_core]]
+version = "0.9.12"
+criteria = "safe-to-run"
+
+[[exemptions.pin-project-lite]]
+version = "0.2.19"
+criteria = "safe-to-deploy"
+notes = "T1, netcore-server's runtime (M2-WP19): tokio's one dependency under rt and time; pin projection macros, no build script; no imported audit covers this version."
+
+[[exemptions.poly1305]]
+version = "0.9.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.proc-macro2]]
+version = "1.0.107"
+criteria = "safe-to-run"
+
+[[exemptions.quinn-udp]]
+version = "0.6.3"
+criteria = "safe-to-deploy"
+notes = "T1, netcore-io (M2-WP18; docs/m2/PLAN.md §3.5): the UDP edge, pinned to the version the K9 spike probed on Windows and Linux; no imported audit covers it."
+
+[[exemptions.redox_syscall]]
+version = "0.5.18"
+criteria = "safe-to-run"
+
+[[exemptions.rustc-demangle]]
+version = "0.1.28"
+criteria = "safe-to-run"
+
+[[exemptions.scopeguard]]
+version = "1.2.0"
+criteria = "safe-to-run"
+
+[[exemptions.semver]]
+version = "1.0.28"
+criteria = "safe-to-run"
+
+[[exemptions.serde]]
+version = "1.0.230"
+criteria = "safe-to-run"
+
+[[exemptions.serde_core]]
+version = "1.0.230"
+criteria = "safe-to-run"
+
+[[exemptions.serde_derive]]
+version = "1.0.230"
+criteria = "safe-to-run"
+
+[[exemptions.serde_json]]
+version = "1.0.157"
+criteria = "safe-to-run"
+
+[[exemptions.sha2]]
+version = "0.11.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.smallvec]]
+version = "1.16.2"
+criteria = "safe-to-run"
+
+[[exemptions.socket2]]
+version = "0.6.5"
+criteria = "safe-to-deploy"
+notes = "T1, netcore-io (M2-WP18): quinn-udp's socket layer, and netcore-io's own for IPv6-only before bind; no imported audit covers this version."
+
+[[exemptions.spin]]
+version = "0.9.9"
+criteria = "safe-to-run"
+
+[[exemptions.string-interner]]
+version = "0.19.0"
+criteria = "safe-to-run"
+
+[[exemptions.syn]]
+version = "3.0.6"
+criteria = "safe-to-run"
+
+[[exemptions.thousands]]
+version = "0.2.0"
+criteria = "safe-to-run"
+
+[[exemptions.tokio]]
+version = "1.54.1"
+criteria = "safe-to-deploy"
+notes = "T1, netcore-server's runtime (M2-WP19; docs/m2/PLAN.md §3.5, SPEC §4.9): the current-thread runtime and its timer only (features rt, time; no net, io, macros or sync); pinned with =; no imported audit covers this version."
+
+[[exemptions.typenum]]
+version = "1.20.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.unicode-ident]]
+version = "1.0.26"
+criteria = "safe-to-run"
+
+[[exemptions.universal-hash]]
+version = "0.6.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.wasmi]]
+version = "2.0.6"
+criteria = "safe-to-run"
+
+[[exemptions.wasmi_collections]]
+version = "2.0.6"
+criteria = "safe-to-run"
+
+[[exemptions.wasmi_core]]
+version = "2.0.6"
+criteria = "safe-to-run"
+
+[[exemptions.wasmi_ir]]
+version = "2.0.6"
+criteria = "safe-to-run"
+
+[[exemptions.wasmparser]]
+version = "0.228.0"
+criteria = "safe-to-run"
+
+[[exemptions.wasmparser]]
+version = "0.262.0"
+criteria = "safe-to-run"
+
+[[exemptions.windows-link]]
+version = "0.2.1"
+criteria = "safe-to-deploy"
+notes = "safe-to-deploy from M2-WP18: windows-sys links through it, so it ships in netcore-io (T1) on Windows; link declarations only."
+
+[[exemptions.windows-sys]]
+version = "0.61.2"
+criteria = "safe-to-deploy"
+notes = "T1, netcore-io (M2-WP18): quinn-udp's and socket2's Windows bindings; generated declarations only."
+
+[[exemptions.wit-parser]]
+version = "0.262.0"
+criteria = "safe-to-run"
+
+[[exemptions.zeroize]]
+version = "1.9.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.zmij]]
+version = "1.0.23"
+criteria = "safe-to-run"

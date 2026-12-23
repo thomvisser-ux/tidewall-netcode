@@ -1,0 +1,201 @@
+{
+  "class": "unreachable",
+  "description": "Reviewed branches no input to the generator's targets can reach. Each entry names an in-scope branch by file and anchor: source text that occurs exactly once in the file (any whitespace run matches any whitespace run) and holds the first non-blank character of exactly one uncovered branch. Anchors, not line numbers, so an edit elsewhere in the file moves nothing. Each says why its branch is unreachable.",
+  "entries": [
+    {
+      "file": "src/core/bytes.ts",
+      "anchor": ": new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)",
+      "reason": "ByteReader's constructor on a Uint8Array subclass: the generator's targets hand it plain Uint8Arrays, so only a driver's Buffer takes this arm. It is held by test/v2/hooks-pin.test.ts's Buffer cases and the lane's mutants (W12-R3-4)."
+    },
+    {
+      "file": "src/core/bytes.ts",
+      "anchor": "throw new ProtocolError('varU too long');",
+      "reason": "ByteReader.varU: the loop returns or throws by its fifth byte (a fifth byte above 0x0f throws; one at or below it has no continuation bit and returns), so the fall-through after the loop never runs."
+    },
+    {
+      "file": "src/core/bytes.ts",
+      "anchor": "override name = 'EncodeError';",
+      "reason": "EncodeError's name field initializer: it runs only when an EncodeError is constructed. A writing-side programming error, never a wire behaviour: every writer call on a generator path passes an in-range value (a decoded value, a buffer length, a constant, or a zig-zag result of an int32), so no vector constructs it."
+    },
+    {
+      "file": "src/core/bytes.ts",
+      "anchor": "constructor(code: EncodeErrorCode, detail: string) {",
+      "reason": "EncodeError's constructor: it runs only when a ByteWriter refuses. A writing-side programming error, never a wire behaviour: every writer call on a generator path passes an in-range value (a decoded value, a buffer length, a constant, or a zig-zag result of an int32), so no vector constructs it."
+    },
+    {
+      "file": "src/core/bytes.ts",
+      "anchor": "throw new EncodeError('out_of_range', `${writer}",
+      "reason": "ByteWriter's integer range guard (checkInt; u8, u16, u32, i32, varU, varI; REVIEW-WP7-R4). A writing-side programming error, never a wire behaviour: every writer call on a generator path passes an in-range value (a decoded value, a buffer length, a constant, or a zig-zag result of an int32), so no vector constructs it. The test suite covers it at every writer's max + 1, min − 1, a fraction and NaN (core.test.ts)."
+    },
+    {
+      "file": "src/core/bytes.ts",
+      "anchor": "throw new EncodeError('bad_capacity'",
+      "reason": "ByteWriter's initial-capacity guard: every construction passes a positive integer constant or a computed size of at least 1. A writing-side programming error, never a wire behaviour: every writer call on a generator path passes an in-range value (a decoded value, a buffer length, a constant, or a zig-zag result of an int32), so no vector constructs it. core.test.ts covers it."
+    },
+    {
+      "file": "src/core/fixed.ts",
+      "anchor": "while (r * r > n) r--;",
+      "reason": "fxSqrt's downward correction: n = a × 2^16 < 2^47 is exact and Math.sqrt is correctly rounded, so floor(Math.sqrt(n)) is already the integer square root. Measured: fxSqrt over every a in [0, 2^31) under NODE_V8_COVERAGE never entered this loop."
+    },
+    {
+      "file": "src/core/fixed.ts",
+      "anchor": "while ((r + 1) * (r + 1) <= n) r++;",
+      "reason": "fxSqrt's upward correction: unreachable for the same reason as the downward one; the same measured run over every a in [0, 2^31) never entered it."
+    },
+    {
+      "file": "src/core/rng.ts",
+      "anchor": "if ((s[0] | s[1] | s[2] | s[3]) === 0) s[0] = 1;",
+      "reason": "rngSeed's all-zero guard: splitmix32 pre-increments x by the odd constant 0x9e3779b9, so its four finalizer inputs are distinct, and the finalizer is a bijection, so the four outputs are distinct too and never all zero (PROTOCOL §Determinism: it cannot occur)."
+    },
+    {
+      "file": "src/core/runs.ts",
+      "anchor": "if (items.length > MAX_ITEMS) throw new RangeError('run too long');",
+      "reason": "encodeRun's length guard: the generator encodes runs of at most 32 items (the runs-ts-encoded records), and no receive path encodes a run. A writing-side programming error, never a wire behaviour."
+    },
+    {
+      "file": "src/core/runs.ts",
+      "anchor": "if (row.length > MAX_ITEMS) throw new RangeError('row too long');",
+      "reason": "encodeRow's length guard: the generator encodes rows of at most 32 items (the runs-ts-encoded records), and no receive path encodes a row. A writing-side programming error, never a wire behaviour."
+    },
+    {
+      "file": "src/net/client.ts",
+      "anchor": "then the AEAD under s2cKey. if (!this.replay.check(header.counter)) {",
+      "reason": "Challenge step 1 refusing a counter: a requesting client has committed nothing (an authenticated Challenge moves it to responding or closed), and readSealedHeader has judged the counter below 2^53."
+    },
+    {
+      "file": "src/net/client.ts",
+      "anchor": "return this.unreachableCommitRefusal(); this.lastReceiveAt = now; this.finish('fatal_receive',",
+      "reason": "A commit refused right after its check passed: nothing that touches the window runs between the two, so the refusal is unreachable (counted as internal)."
+    },
+    {
+      "file": "src/net/client.ts",
+      "anchor": "return this.unreachableCommitRefusal(); this.lastReceiveAt = now; this.counter = new SendCounter(",
+      "reason": "A commit refused right after its check passed: only the entropy draw runs between the two, and it touches no window (counted as internal)."
+    },
+    {
+      "file": "src/net/client.ts",
+      "anchor": "return this.unreachableCommitRefusal(); this.lastReceiveAt = now; // Step 6.",
+      "reason": "A commit refused right after its check passed: nothing that touches the window runs between the two, so the refusal is unreachable (counted as internal)."
+    },
+    {
+      "file": "src/net/client.ts",
+      "anchor": "private unreachableCommitRefusal(): Disposition {",
+      "reason": "The internal counter for a commit refused right after its check: only the three unreachable refusals above call it."
+    },
+    {
+      "file": "src/net/client.ts",
+      "anchor": "if (this.counter === undefined || this.counter.exhausted) {",
+      "reason": "sendSealed without a counter or with an exhausted one: a responding or connected client holds a counter drawn below 2^52, and a trace seals a handful of packets."
+    },
+    {
+      "file": "src/net/client.ts",
+      "anchor": "if (this.stateValue === 'disconnected') return;",
+      "reason": "finish on a closed client: every caller on the receive path runs only while the client is open (rule 2 ignores every datagram once it has closed)."
+    },
+    {
+      "file": "src/net/packet.ts",
+      "anchor": "if (!Number.isSafeInteger(start) || start < 0 || start >= COUNTER_LIMIT) throw new SealError('bad_start', `counter start ${start} is not a counter in [0, 2^53)`);",
+      "reason": "SendCounter's bad start: every start comes from counterStartFrom, which keeps the low 52 bits, so it is in [0, 2^52)."
+    },
+    {
+      "file": "src/net/packet.ts",
+      "anchor": "if (this.exhausted) throw new SealError('counter_exhausted', `counter ${this.next} is at or above 2^53`);",
+      "reason": "SendCounter.take at 2^53: every caller tests `exhausted` before take() (NetServer.update, sendChallenge, drop; NetClient.sendSealed, close), and a start below 2^52 cannot reach 2^53 within a trace."
+    },
+    {
+      "file": "src/net/packet.ts",
+      "anchor": "if (!Number.isInteger(type) || type < PacketType.Challenge || type > PacketType.Disconnect) throw new SealError('bad_type', `type ${type} is not a sealed type (1–4)`);",
+      "reason": "sealPacket's bad type: C8's seal_packet type is 1–4 (a sealed PacketType, which Rust's type cannot widen), and the engines call sealPacket with types 1, 2, 3 and 4 only; harness seals of any type use the AEAD directly (C9 choices 3 and 4)."
+    },
+    {
+      "file": "src/net/reliable.ts",
+      "anchor": "reason: 'size', detail: e.message }; throw e;",
+      "reason": "ReliableCore.receive rethrowing a non-ProtocolError from readReliableHeader, which throws ProtocolError alone."
+    },
+    {
+      "file": "src/net/reliable.ts",
+      "anchor": "reason: 'malformed', detail: e.message }; throw e;",
+      "reason": "ReliableCore.receive rethrowing a non-ProtocolError from parseReliableBody, which reads only through ByteReader and throws ProtocolError alone."
+    },
+    {
+      "file": "src/net/reliable.ts",
+      "anchor": "for (const id of entry.fragmentIds) {",
+      "reason": "processAcks releasing an acknowledged packet's fragments: C9 0x0D tx events write packets with empty plans, an initial state's packets carry no fragments (C8), and 0x0E endpoints send no Data, so no acknowledged packet carries a fragment. Release is covered by test/reliable.test.ts and test/sender-core.test.ts."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (!Number.isFinite(unixMs)) throw new ClockError('time_overflow', `Unix time ${unixMs} is not finite`);",
+      "reason": "A non-finite Unix time: C9 Unix times are u64 below 2^53, so no trace supplies one; test/clocks.test.ts covers the refusal."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (!(e instanceof ProtocolError)) throw e;",
+      "reason": "receiveConnectRequest rethrowing a non-ProtocolError from decodeConnectRequest, which reads only through ByteReader and readSealedToken and throws ProtocolError alone."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (p.counter.exhausted) return;",
+      "reason": "sendChallenge with an exhausted counter: a handshake state's start is below 2^52 and a trace retransmits a handful of Challenges."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (!replay.commit(header.counter)) {",
+      "reason": "A fresh replay window refusing its first commit: readSealedHeader has already judged the counter below 2^53, and a fresh window accepts every such counter."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (!conn.replay.commit(header.counter)) {",
+      "reason": "A commit refused right after its check passed: nothing that touches the window runs between the two, so the refusal is unreachable (counted as internal)."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (this.byId.get(conn.id) !== conn) return;",
+      "reason": "drop of a connection already dropped: every receive path drops a live connection at most once and returns."
+    },
+    {
+      "file": "src/security/crypto.ts",
+      "anchor": "finally { wipe('crypto.openBody'",
+      "reason": "openBody's fall-through from the catch to the finally: the try and the catch both return, so V8's one-character range between them never runs (measured 2026-11-04). The finally's body does run on every return; deleting its wipe is a killed mutant (W12-V1)."
+    },
+    {
+      "file": "src/security/crypto.ts",
+      "anchor": "if (!Number.isInteger(counter) || counter < 0 || counter >= COUNTER_LIMIT) return false;",
+      "reason": "ReplayWindow.check's non-counter guard: every caller passes a counter already judged below 2^53 (runReplayOps judges u64 counters first; readSealedHeader refuses a high word at or above COUNTER_LIMIT / 2^32)."
+    },
+    {
+      "file": "src/security/crypto.ts",
+      "anchor": "if (this.top < 0) return [];",
+      "reason": "ReplayWindow.committed() with nothing committed: its callers (canonicalWindow, NetClient.canonicalState) call it only when highest() is not null."
+    },
+    {
+      "file": "src/security/crypto.ts",
+      "anchor": "override name = 'NonceError';",
+      "reason": "NonceError's name field initializer: it runs only when a NonceError is constructed. Every caller passes a counter already judged in [0, 2^53): sealPacket refuses any other with SealError first, and openPacket's counter comes from readSealedHeader, which refuses a high word at or above COUNTER_LIMIT / 2^32. A defense-in-depth guard for the nonce-uniqueness invariant; replay.test.ts covers it at 2^53 − 1, 2^53, a fraction, NaN and the infinities."
+    },
+    {
+      "file": "src/security/crypto.ts",
+      "anchor": "constructor(code: NonceErrorCode, detail: string) {",
+      "reason": "NonceError's constructor: it runs only when nonceFromCounter refuses. Every caller passes a counter already judged in [0, 2^53): sealPacket refuses any other with SealError first, and openPacket's counter comes from readSealedHeader, which refuses a high word at or above COUNTER_LIMIT / 2^32. A defense-in-depth guard for the nonce-uniqueness invariant; replay.test.ts covers it at 2^53 − 1, 2^53, a fraction, NaN and the infinities."
+    },
+    {
+      "file": "src/security/crypto.ts",
+      "anchor": "throw new NonceError('counter_out_of_range'",
+      "reason": "nonceFromCounter's counter guard. Every caller passes a counter already judged in [0, 2^53): sealPacket refuses any other with SealError first, and openPacket's counter comes from readSealedHeader, which refuses a high word at or above COUNTER_LIMIT / 2^32. A defense-in-depth guard for the nonce-uniqueness invariant; replay.test.ts covers it at 2^53 − 1, 2^53, a fraction, NaN and the infinities."
+    },
+    {
+      "file": "src/security/token.ts",
+      "anchor": "return { failure: 'malformed' }; throw e;",
+      "reason": "openConnectToken rethrowing a non-ProtocolError: decodeTokenPlaintext reads only through ByteReader, which throws ProtocolError alone."
+    },
+    {
+      "file": "src/security/token-issue.ts",
+      "anchor": "if (!isU32(protocolId)) throw new TokenIssueError('bad_protocol_id'",
+      "reason": "sealToken's protocolId guard (checkProtocolIdAndExpiry, in token-issue.ts since review A). A caller-error guard (review S2), never a wire behaviour: every generator path seals with a u32 protocolId and expiresAt (the C8 token seal records and the trace engine's tokens use in-range constants, and issueConnectToken, outside the scope, refuses first). tokens.test.ts covers it at 2^32, −1, a fraction and NaN."
+    },
+    {
+      "file": "src/security/token-issue.ts",
+      "anchor": "if (!isU32(expiresAt)) throw new TokenIssueError('expires_out_of_range'",
+      "reason": "sealToken's expiresAt guard (checkProtocolIdAndExpiry, in token-issue.ts since review A). A caller-error guard (review S2), never a wire behaviour: every generator path seals with a u32 protocolId and expiresAt (the C8 token seal records and the trace engine's tokens use in-range constants, and issueConnectToken, outside the scope, refuses first). tokens.test.ts covers it at 2^32, −1, a fraction and NaN."
+    }
+  ]
+}

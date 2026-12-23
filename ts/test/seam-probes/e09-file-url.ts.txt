@@ -1,0 +1,2 @@
+import { testKey } from 'file:///Z:/netcore-probe/ts/src/security/test-seam.ts';
+console.log('LOADED', typeof testKey);

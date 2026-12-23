@@ -1,0 +1,241 @@
+# Breaker sweep (M2-WP10; docs/m2/design/resilience.md §1)
+interval 1 s; trip at 10 intervals with loss >= 50% among the last 15, or at an aggregate loss >= 70% over the last 15; close after 60 s of floor or at the third trip
+bad-of-15@T: the most bad intervals among any 15 consecutive ones, at T = 20/30/40/50/60/70/80/90 %, min-max over seeds
+runs@T: the longest run of consecutive bad intervals, at the same T
+agg15: the largest aggregate loss over 15 consecutive intervals, over seeds; partial: over up to that many from the first
+trips: seeds on which the combined rule trips, and the trip times
+
+## exit 9 rows (docs/m1/c6-scenarios.json), probe in the seam of the exit 9 sim
+a-5ms                              ep0 seeds 32 | bad-of-15@T 0-1 0-1 0-1 0-1 0-1 0 0 0 | runs@T 0-1 0-1 0-1 0-1 0-1 0 0 0 | agg15 <=   0% (partial  21%) | trips  0 at -..- s | max loss  69% | after trip >= -
+a-5ms                              ep1 seeds 32 | bad-of-15@T 0-2 0 0 0 0 0 0 0 | runs@T 0-2 0 0 0 0 0 0 0 | agg15 <=   0% (partial  22%) | trips  0 at -..- s | max loss  27% | after trip >= -
+a-33ms                             ep0 seeds 32 | bad-of-15@T 0-1 0-1 0 0 0 0 0 0 | runs@T 0-1 0-1 0 0 0 0 0 0 | agg15 <=   0% (partial  21%) | trips  0 at -..- s | max loss  36% | after trip >= -
+a-33ms                             ep1 seeds 32 | bad-of-15@T 0-2 0 0 0 0 0 0 0 | runs@T 0-2 0 0 0 0 0 0 0 | agg15 <=   0% (partial  18%) | trips  0 at -..- s | max loss  27% | after trip >= -
+b-33ms                             ep0 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+b-33ms                             ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+b-100ms                            ep0 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+b-100ms                            ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+c                                  ep0 seeds 32 | bad-of-15@T 4 4 3 3 2 2 2 2 | runs@T 4 4 3 3 2 2 2 2 | agg15 <=   0% (partial  33%) | trips  0 at -..- s | max loss 100% | after trip >= -
+c                                  ep1 seeds 32 | bad-of-15@T 4 4 4 4 2 2 2 2 | runs@T 4 4 4 4 2 2 2 2 | agg15 <=   0% (partial  71%) | trips  0 at -..- s | max loss 100% | after trip >= -
+d                                  ep0 seeds 32 | bad-of-15@T 3 3 3 3 3 3 3 3 | runs@T 3 3 3 3 3 3 3 3 | agg15 <=  16% (partial 100%) | trips  0 at -..- s | max loss 100% | after trip >= -
+d                                  ep1 seeds 32 | bad-of-15@T 3 3 3 3 2 2 2 2 | runs@T 3 3 3 3 2 2 2 2 | agg15 <=  16% (partial 100%) | trips  0 at -..- s | max loss 100% | after trip >= -
+e                                  ep0 seeds 32 | bad-of-15@T 4-7 4-6 3-5 3-4 2-4 2-3 2-3 2-3 | runs@T 4-7 3-5 3-5 3-4 2-4 2-3 2-3 2-3 | agg15 <=   0% (partial  44%) | trips  0 at -..- s | max loss 100% | after trip >= -
+e                                  ep1 seeds 32 | bad-of-15@T 4-5 4 3-4 3-4 3-4 2-4 2-3 2-3 | runs@T 4-5 4 3-4 3-4 3-4 2-4 2-3 2-3 | agg15 <=   0% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+f                                  ep0 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+f                                  ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+g                                  ep0 seeds 32 | bad-of-15@T 1 1 1 0 0 0 0 0 | runs@T 1 1 1 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss  46% | after trip >= -
+g                                  ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+h                                  ep0 seeds 32 | bad-of-15@T 15 15 15 15 15 15 15 15 | runs@T 3275 3275 3275 3275 3275 3275 3275 3275 | agg15 <= 100% (partial 100%) | trips 32 at 11..11 s | max loss 100% | after trip >= 100%
+h                                  ep1 seeds 32 | bad-of-15@T 15 15 15 15 15 15 15 15 | runs@T 3275 3275 3275 3275 3275 3275 3275 3275 | agg15 <= 100% (partial 100%) | trips 32 at 11..11 s | max loss 100% | after trip >= 100%
+(h): earliest congestion close 71 s after the first send (floor 63 s; margin 8 s)
+
+## C-E32's two cases (must trip)
+c-e32 large-loss 100%              ep0 seeds 32 | bad-of-15@T 15 15 15 15 15 15 15 15 | runs@T 119 119 119 119 119 119 119 38 | agg15 <=  99% (partial  99%) | trips 32 at 10.2..10.2 s | max loss  99% | after trip >= 86%
+c-e32 large-loss 100%              ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 187.6..187.6x ep1's bytes, 10.3..10.3x its own on a lossless path
+c-e32 large-loss 99%               ep0 seeds 32 | bad-of-15@T 15 15 15 15 15 15 15 15 | runs@T 119 119 119 119 119 53-119 53-119 36-40 | agg15 <=  99% (partial  99%) | trips 32 at 10.2..10.2 s | max loss  99% | after trip >= 67%
+c-e32 large-loss 99%               ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 183.8..195.9x ep1's bytes, 10.2..10.9x its own on a lossless path
+
+## duty-cycled C-E32: a peer timing its losses (review P1; must trip)
+c-e32 large-loss 100% duty 9/15 s  ep0 seeds 32 | bad-of-15@T 9 9 9 9 9 9 9 9 | runs@T 9 9 9 9 9 9 9 9 | agg15 <=  92% (partial  99%) | trips 32 at 15..15 s | max loss  99% | after trip >= 0%
+c-e32 large-loss 100% duty 9/15 s  ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 180.6..180.6x ep1's bytes, 13.2..13.2x its own on a lossless path
+c-e32 large-loss 99% duty 9/15 s   ep0 seeds 32 | bad-of-15@T 9 9 9 9 9 9 9 9 | runs@T 9 9 9 9 9 9 9 9 | agg15 <=  92% (partial  99%) | trips 32 at 15..15 s | max loss  99% | after trip >= 0%
+c-e32 large-loss 99% duty 9/15 s   ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 154..163.5x ep1's bytes, 11.2..11.9x its own on a lossless path
+c-e32 large-loss 100% duty 3/5 s   ep0 seeds 32 | bad-of-15@T 9 9 9 9 9 9 9 9 | runs@T 3 3 3 3 3 3 3 3 | agg15 <=  81% (partial  98%) | trips 32 at 15..15 s | max loss  99% | after trip >= 0%
+c-e32 large-loss 100% duty 3/5 s   ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 71.5..71.5x ep1's bytes, 5.2..5.2x its own on a lossless path
+
+## duty-cycled C-E32 with late delivery in the clean part (review V1; must trip, by the spurious-retransmission bytes)
+c-e32 large-loss 100% duty 2.5/5 s late 170 ms ep0 seeds 32 | bad-of-15@T 12 12 12 9 9 9 6 6 | runs@T 4 4 4 3 3 3 2 2 | agg15 <=  77% (partial  98%) | trips 32 at 15.1..15.1 s | max loss  99% | after trip >= 0%
+c-e32 large-loss 100% duty 2.5/5 s late 170 ms ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 39.5..39.5x ep1's bytes, 4.7..4.7x its own on a lossless path
+c-e32 large-loss 100% duty 2.35/5 s late 150 ms ep0 seeds 32 | bad-of-15@T 9 9 9 9 9 6 6 6 | runs@T 3 3 3 3 3 2 2 2 | agg15 <=  74% (partial  98%) | trips 32 at 15.1..15.1 s | max loss  98% | after trip >= 0%
+c-e32 large-loss 100% duty 2.35/5 s late 150 ms ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 31..31x ep1's bytes, 4..4x its own on a lossless path
+c-e32 large-loss 100% duty 2.25/5 s late 180 ms ep0 seeds 32 | bad-of-15@T 9 9 9 9 9 6 6 6 | runs@T 3 3 3 3 3 2 2 2 | agg15 <=  73% (partial  98%) | trips 32 at 15.1..15.1 s | max loss  99% | after trip >= 0%
+c-e32 large-loss 100% duty 2.25/5 s late 180 ms ep1 seeds 32 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 37..37x ep1's bytes, 4..4x its own on a lossless path
+
+## exit 9 (c) and (e), extended past the 15-interval window on the link (must not trip)
+exit9 (c) to 60 s, blackout at 500 ms ep0 seeds 32 | bad-of-15@T 4 4 3 2 2 2 2 2 | runs@T 4 4 3 2 2 2 2 2 | agg15 <=  12% (partial  33%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (c) to 60 s, blackout at 500 ms ep1 seeds 32 | bad-of-15@T 4 4 4 3 2 2 2 2 | runs@T 4 4 4 3 2 2 2 2 | agg15 <=   9% (partial  73%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 500 ms ep0 seeds 32 | bad-of-15@T 4-9 4-5 4-5 3-5 2-4 2-3 2-3 2-3 | runs@T 4-5 4 4 3-4 2-4 2-3 2-3 2-3 | agg15 <=  23% (partial  65%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 500 ms ep1 seeds 32 | bad-of-15@T 4-9 4-5 4-5 3-4 3-4 3-4 3 2-3 | runs@T 4-5 4 4 3-4 3-4 3-4 3 2-3 | agg15 <=  25% (partial  97%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (c) to 60 s, blackout at 1000 ms ep0 seeds 32 | bad-of-15@T 4 3 3 3 3 3 3 3 | runs@T 4 3 3 3 3 3 3 3 | agg15 <=  13% (partial  25%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (c) to 60 s, blackout at 1000 ms ep1 seeds 32 | bad-of-15@T 3 3 3 3 3 3 3 3 | runs@T 3 3 3 3 3 3 3 3 | agg15 <=  12% (partial  53%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 1000 ms ep0 seeds 32 | bad-of-15@T 4-11 3-6 3-4 3-4 3-4 3-4 3-4 3 | runs@T 3-6 3-4 3-4 3-4 3-4 3-4 3-4 3 | agg15 <=  25% (partial  50%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 1000 ms ep1 seeds 32 | bad-of-15@T 4-11 4-7 3-4 3-4 3 3 3 3 | runs@T 4-6 4 3-4 3-4 3 3 3 3 | agg15 <=  24% (partial  79%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (c) to 60 s, blackout at 2000 ms ep0 seeds 32 | bad-of-15@T 3 3 3 3 3 3 3 3 | runs@T 3 3 3 3 3 3 3 3 | agg15 <=  46% (partial  46%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (c) to 60 s, blackout at 2000 ms ep1 seeds 32 | bad-of-15@T 4 3 3 3 3 3 3 3 | runs@T 4 3 3 3 3 3 3 3 | agg15 <=  16% (partial  34%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 2000 ms ep0 seeds 32 | bad-of-15@T 3-9 3-5 3-4 3-4 3-4 3-4 3-4 3 | runs@T 3-6 3-5 3-4 3-4 3-4 3-4 3-4 3 | agg15 <=  29% (partial  33%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 2000 ms ep1 seeds 32 | bad-of-15@T 4-10 4-5 3-4 3-4 3 3 3 3 | runs@T 4-6 4-5 3-4 3-4 3 3 3 3 | agg15 <=  28% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (c) to 60 s, blackout at 4000 ms ep0 seeds 32 | bad-of-15@T 4 3 3 3 3 3 3 3 | runs@T 4 3 3 3 3 3 3 3 | agg15 <=  18% (partial  18%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (c) to 60 s, blackout at 4000 ms ep1 seeds 32 | bad-of-15@T 3 3 3 3 3 3 3 3 | runs@T 3 3 3 3 3 3 3 3 | agg15 <=  18% (partial  18%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 4000 ms ep0 seeds 32 | bad-of-15@T 4-8 3-6 3-5 3-5 3-4 3-4 3-4 3 | runs@T 3-5 3-4 3-4 3-4 3-4 3-4 3-4 3 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit9 (e) to 60 s, blackout at 4000 ms ep1 seeds 32 | bad-of-15@T 4-10 4-6 3-4 3-4 3 3 3 3 | runs@T 4-7 4 3-4 3-4 3 3 3 3 | agg15 <=  35% (partial  41%) | trips  0 at -..- s | max loss 100% | after trip >= -
+
+## exit 2, impaired leg (C10's profile; must not trip)
+exit2 impaired (C10 profile)       ep0 seeds 32 | bad-of-15@T 3-4 3 3 3 3 3 3 3 | runs@T 3-4 3 3 3 3 3 3 3 | agg15 <=  41% (partial  41%) | trips  0 at -..- s | max loss 100% | after trip >= -
+exit2 impaired (C10 profile)       ep1 seeds 32 | bad-of-15@T 3-5 3-4 3-4 3 3 3 3 3 | runs@T 3-5 3-4 3-4 3 3 3 3 3 | agg15 <=  47% (partial  47%) | trips  0 at -..- s | max loss 100% | after trip >= -
+
+## sustained uniform loss, game traffic at 60 Hz, RTT 100 ms (the loss boundary)
+loss 10% each way                  ep0 seeds  8 | bad-of-15@T 0-1 0 0 0 0 0 0 0 | runs@T 0-1 0 0 0 0 0 0 0 | agg15 <=  15% (partial  27%) | trips  0 at -..- s | max loss  27% | after trip >= -
+loss 10% each way                  ep1 seeds  8 | bad-of-15@T 0-2 0 0 0 0 0 0 0 | runs@T 0-1 0 0 0 0 0 0 0 | agg15 <=  12% (partial  14%) | trips  0 at -..- s | max loss  23% | after trip >= -
+loss 20% each way                  ep0 seeds  8 | bad-of-15@T 10-13 0-3 0 0 0 0 0 0 | runs@T 3-7 0-2 0 0 0 0 0 0 | agg15 <=  25% (partial  38%) | trips  0 at -..- s | max loss  38% | after trip >= -
+loss 20% each way                  ep1 seeds  8 | bad-of-15@T 9-13 0-3 0 0 0 0 0 0 | runs@T 5-9 0-2 0 0 0 0 0 0 | agg15 <=  23% (partial  32%) | trips  0 at -..- s | max loss  38% | after trip >= -
+loss 30% each way                  ep0 seeds  8 | bad-of-15@T 15 7-12 1-3 0-1 0 0 0 0 | runs@T 23-44 2-6 1-2 0-1 0 0 0 0 | agg15 <=  35% (partial  44%) | trips  0 at -..- s | max loss  51% | after trip >= -
+loss 30% each way                  ep1 seeds  8 | bad-of-15@T 15 8-12 1-3 0 0 0 0 0 | runs@T 35-59 4-7 1-2 0 0 0 0 0 | agg15 <=  32% (partial  37%) | trips  0 at -..- s | max loss  48% | after trip >= -
+loss 40% each way                  ep0 seeds  8 | bad-of-15@T 15 14-15 10-13 1-3 0-1 0 0 0 | runs@T 59 14-59 3-9 1-2 0-1 0 0 0 | agg15 <=  45% (partial  59%) | trips  0 at -..- s | max loss  60% | after trip >= -
+loss 40% each way                  ep1 seeds  8 | bad-of-15@T 15 15 9-13 1-4 0-1 0 0 0 | runs@T 59 24-59 3-10 1-4 0-1 0 0 0 | agg15 <=  43% (partial  53%) | trips  0 at -..- s | max loss  60% | after trip >= -
+loss 50% each way                  ep0 seeds  8 | bad-of-15@T 15 15 14-15 9-12 1-3 0-1 0 0 | runs@T 59 59 14-59 4-8 1-2 0-1 0 0 | agg15 <=  54% (partial  61%) | trips  7 at 12.2..58.2 s | max loss  73% | after trip >= 38%
+loss 50% each way                  ep1 seeds  8 | bad-of-15@T 15 15 14-15 9-13 1-4 0 0 0 | runs@T 59 46-59 13-59 3-9 1-2 0 0 0 | agg15 <=  54% (partial  60%) | trips  6 at 14.2..43.2 s | max loss  68% | after trip >= 36%
+loss 60% each way                  ep0 seeds  8 | bad-of-15@T 15 15 15 15 9-13 1-4 0-1 0 | runs@T 59 59 59 16-42 3-11 1-2 0-1 0 | agg15 <=  64% (partial  71%) | trips  8 at 10.2..12.2 s | max loss  81% | after trip >= 41%
+loss 60% each way                  ep1 seeds  8 | bad-of-15@T 15 15 15 14-15 10-15 1-4 0 0 | runs@T 59 59 59 14-56 4-15 1-2 0 0 | agg15 <=  64% (partial  73%) | trips  8 at 10.2..11.2 s | max loss  78% | after trip >= 41%
+loss 70% each way                  ep0 seeds  8 | bad-of-15@T 15 15 15 15 15 9-13 1-3 0 | runs@T 59 59 59 59 17-59 4-9 1 0 | agg15 <=  74% (partial  82%) | trips  8 at 10.2..10.3 s | max loss  87% | after trip >= 51%
+loss 70% each way                  ep1 seeds  8 | bad-of-15@T 15 15 15 15 15 8-13 1-5 0 | runs@T 59 59 59 59 25-59 4-10 1-2 0 | agg15 <=  74% (partial  82%) | trips  8 at 10.2..10.3 s | max loss  88% | after trip >= 55%
+
+## one blackout from 10 s + phase, game traffic, RTT 500 ms, 10% loss (the outage boundary)
+blackout 3 s +0 ms                 ep0 seeds  8 | bad-of-15@T 4-5 4 3 3 3 3 3 3 | runs@T 4 4 3 3 3 3 3 3 | agg15 <=  30% (partial  30%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 3 s +0 ms                 ep1 seeds  8 | bad-of-15@T 4-6 4 3-4 3 3 3 3 3 | runs@T 4-5 4 3-4 3 3 3 3 3 | agg15 <=  31% (partial  34%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 3 s +300 ms               ep0 seeds  8 | bad-of-15@T 4-5 4 3-4 3 3 3 3 3 | runs@T 4 4 3-4 3 3 3 3 3 | agg15 <=  30% (partial  30%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 3 s +300 ms               ep1 seeds  8 | bad-of-15@T 4-5 4 3-4 3 3 3 3 3 | runs@T 4 4 3-4 3 3 3 3 3 | agg15 <=  31% (partial  32%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 3 s +500 ms               ep0 seeds  8 | bad-of-15@T 4-5 4 4 4 3-4 3 2-3 2 | runs@T 4 4 4 4 3-4 3 2-3 2 | agg15 <=  30% (partial  30%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 3 s +500 ms               ep1 seeds  8 | bad-of-15@T 4-5 4 4 4 3-4 3 2-3 2 | runs@T 4 4 4 4 3-4 3 2-3 2 | agg15 <=  31% (partial  32%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 3 s +800 ms               ep0 seeds  8 | bad-of-15@T 4-5 4 4 3-4 3 3 3 2 | runs@T 4 4 4 3-4 3 3 3 2 | agg15 <=  30% (partial  30%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 3 s +800 ms               ep1 seeds  8 | bad-of-15@T 4-5 4 4 3-4 3 3 3 2 | runs@T 4 4 4 3-4 3 3 3 2 | agg15 <=  30% (partial  32%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +0 ms                 ep0 seeds  8 | bad-of-15@T 6-7 6 5 5 5 5 5 5 | runs@T 6-7 6 5 5 5 5 5 5 | agg15 <=  42% (partial  42%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +0 ms                 ep1 seeds  8 | bad-of-15@T 6-7 6 5-6 5 5 5 5 5 | runs@T 6 6 5-6 5 5 5 5 5 | agg15 <=  43% (partial  43%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +300 ms               ep0 seeds  8 | bad-of-15@T 6-7 6 5-6 5 5 5 5 5 | runs@T 6 6 5-6 5 5 5 5 5 | agg15 <=  42% (partial  42%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +300 ms               ep1 seeds  8 | bad-of-15@T 6-7 6 5-6 5 5 5 5 5 | runs@T 6-7 6 5-6 5 5 5 5 5 | agg15 <=  42% (partial  42%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +500 ms               ep0 seeds  8 | bad-of-15@T 6-7 6 6 6 5 5 4-5 4 | runs@T 6 6 6 6 5 5 4-5 4 | agg15 <=  42% (partial  42%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +500 ms               ep1 seeds  8 | bad-of-15@T 6-7 6 6 6 5 5 4-5 4 | runs@T 6-7 6 6 6 5 5 4-5 4 | agg15 <=  43% (partial  43%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +800 ms               ep0 seeds  8 | bad-of-15@T 6-7 6 6 5-6 5 5 5 4 | runs@T 6 6 6 5-6 5 5 5 4 | agg15 <=  42% (partial  42%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 5 s +800 ms               ep1 seeds  8 | bad-of-15@T 6-7 6 6 5-6 5 5 5 4 | runs@T 6-7 6 6 5-6 5 5 5 4 | agg15 <=  43% (partial  43%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +0 ms                 ep0 seeds  8 | bad-of-15@T 8-9 8 7 7 7 7 7 7 | runs@T 8 8 7 7 7 7 7 7 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +0 ms                 ep1 seeds  8 | bad-of-15@T 8-9 8 7-8 7 7 7 7 7 | runs@T 8 8 7-8 7 7 7 7 7 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +300 ms               ep0 seeds  8 | bad-of-15@T 8-9 8 7-8 7 7 7 7 7 | runs@T 8 8 7-8 7 7 7 7 7 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +300 ms               ep1 seeds  8 | bad-of-15@T 8-9 8 7-8 7 7 7 7 7 | runs@T 8 8 7-8 7 7 7 7 7 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +500 ms               ep0 seeds  8 | bad-of-15@T 8-9 8 8 8 7-8 7 6-7 6 | runs@T 8 8 8 8 7-8 7 6-7 6 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +500 ms               ep1 seeds  8 | bad-of-15@T 8-9 8 8 8 7 7 6-7 6 | runs@T 8 8 8 8 7 7 6-7 6 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +800 ms               ep0 seeds  8 | bad-of-15@T 8-9 8 8 7-8 7 7 7 6 | runs@T 8 8 8 7-8 7 7 7 6 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 7 s +800 ms               ep1 seeds  8 | bad-of-15@T 8-9 8 8 7-8 7 7 7 6 | runs@T 8 8 8 7-8 7 7 7 6 | agg15 <=  54% (partial  54%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +0 ms                 ep0 seeds  8 | bad-of-15@T 9-10 9 8 8 8 8 8 8 | runs@T 9 9 8 8 8 8 8 8 | agg15 <=  60% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +0 ms                 ep1 seeds  8 | bad-of-15@T 9 9 8-9 8 8 8 8 8 | runs@T 9 9 8-9 8 8 8 8 8 | agg15 <=  60% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +300 ms               ep0 seeds  8 | bad-of-15@T 9-10 9 8-9 8 8 8 8 8 | runs@T 9 9 8-9 8 8 8 8 8 | agg15 <=  60% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +300 ms               ep1 seeds  8 | bad-of-15@T 9-10 9 8-9 8 8 8 8 8 | runs@T 9 9 8-9 8 8 8 8 8 | agg15 <=  60% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +500 ms               ep0 seeds  8 | bad-of-15@T 9-10 9 9 9 8 8 7-8 7 | runs@T 9 9 9 9 8 8 7-8 7 | agg15 <=  61% (partial  61%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +500 ms               ep1 seeds  8 | bad-of-15@T 9-10 9 9 9 8-9 8 7-8 7 | runs@T 9 9 9 9 8-9 8 7-8 7 | agg15 <=  60% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +800 ms               ep0 seeds  8 | bad-of-15@T 9-10 9 9 8-9 8 8 8 7 | runs@T 9 9 9 8-9 8 8 8 7 | agg15 <=  60% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8 s +800 ms               ep1 seeds  8 | bad-of-15@T 9-10 9 9 8-9 8 8 8 7 | runs@T 9 9 9 8-9 8 8 8 7 | agg15 <=  60% (partial  60%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +0 ms               ep0 seeds  8 | bad-of-15@T 10-11 10 9 9 8 8 8 8 | runs@T 10 10 9 9 8 8 8 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +0 ms               ep1 seeds  8 | bad-of-15@T 10 10 9-10 9 8-9 8 8 8 | runs@T 10 10 9-10 9 8-9 8 8 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +300 ms             ep0 seeds  8 | bad-of-15@T 9-10 9 9 9 9 9 9 8 | runs@T 9 9 9 9 9 9 9 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +300 ms             ep1 seeds  8 | bad-of-15@T 9-10 9 9 9 9 9 9 8 | runs@T 9 9 9 9 9 9 9 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +500 ms             ep0 seeds  8 | bad-of-15@T 9-10 9 9 9 9 9 8-9 8 | runs@T 9 9 9 9 9 9 8-9 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +500 ms             ep1 seeds  8 | bad-of-15@T 9-10 9 9 9 9 9 8-9 8 | runs@T 9 9 9 9 9 9 8-9 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +800 ms             ep0 seeds  8 | bad-of-15@T 10-11 10 9-10 8-9 8 8 8 8 | runs@T 10-11 10 9-10 8-9 8 8 8 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 8.5 s +800 ms             ep1 seeds  8 | bad-of-15@T 10-11 10 9-10 8-9 8 8 8 8 | runs@T 10 10 9-10 8-9 8 8 8 8 | agg15 <=  63% (partial  63%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 9 s +0 ms                 ep0 seeds  8 | bad-of-15@T 10-11 10 9 9 9 9 9 9 | runs@T 10 10 9 9 9 9 9 9 | agg15 <=  66% (partial  66%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 9 s +0 ms                 ep1 seeds  8 | bad-of-15@T 10 10 9-10 9 9 9 9 9 | runs@T 10 10 9-10 9 9 9 9 9 | agg15 <=  66% (partial  66%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 9 s +300 ms               ep0 seeds  8 | bad-of-15@T 10-11 10 9-10 9 9 9 9 9 | runs@T 10-11 10 9-10 9 9 9 9 9 | agg15 <=  66% (partial  66%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 9 s +300 ms               ep1 seeds  8 | bad-of-15@T 10-11 10 9-10 9 9 9 9 9 | runs@T 10 10 9-10 9 9 9 9 9 | agg15 <=  66% (partial  66%) | trips  0 at -..- s | max loss 100% | after trip >= -
+blackout 9 s +500 ms               ep0 seeds  8 | bad-of-15@T 10-11 10 10 10 9-10 9 8-9 8 | runs@T 10-11 10 10 10 9-10 9 8-9 8 | agg15 <=  66% (partial  66%) | trips  8 at 20.4..20.5 s | max loss 100% | after trip >= 1%
+blackout 9 s +500 ms               ep1 seeds  8 | bad-of-15@T 10-11 10 10 10 9 9 8-9 8 | runs@T 10 10 10 10 9 9 8-9 8 | agg15 <=  67% (partial  67%) | trips  8 at 20.4..20.5 s | max loss 100% | after trip >= 1%
+blackout 9 s +800 ms               ep0 seeds  8 | bad-of-15@T 10-11 10 10 9-10 9 9 9 8 | runs@T 10-11 10 10 9-10 9 9 9 8 | agg15 <=  67% (partial  67%) | trips  7 at 20.4..20.5 s | max loss 100% | after trip >= 1%
+blackout 9 s +800 ms               ep1 seeds  8 | bad-of-15@T 10-11 10 10 9-10 9 9 9 8 | runs@T 10 10 10 9-10 9 9 9 8 | agg15 <=  67% (partial  67%) | trips  5 at 20.4..20.5 s | max loss 100% | after trip >= 1%
+blackout 10 s +0 ms                ep0 seeds  8 | bad-of-15@T 11-12 11 10 10 10 10 10 10 | runs@T 11-12 11 10 10 10 10 10 10 | agg15 <=  72% (partial  72%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 10 s +0 ms                ep1 seeds  8 | bad-of-15@T 11 11 10-11 10 10 10 10 10 | runs@T 11 11 10-11 10 10 10 10 10 | agg15 <=  73% (partial  73%) | trips  8 at 20.5..20.6 s | max loss 100% | after trip >= 1%
+blackout 10 s +300 ms              ep0 seeds  8 | bad-of-15@T 11-12 11 10-11 10 10 10 10 10 | runs@T 11 11 10-11 10 10 10 10 10 | agg15 <=  72% (partial  72%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 10 s +300 ms              ep1 seeds  8 | bad-of-15@T 11-12 11 10-11 10 10 10 10 10 | runs@T 11 11 10-11 10 10 10 10 10 | agg15 <=  73% (partial  73%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 10 s +500 ms              ep0 seeds  8 | bad-of-15@T 11-12 11 11 11 10 10 9-10 9 | runs@T 11 11 11 11 10 10 9-10 9 | agg15 <=  72% (partial  72%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 10 s +500 ms              ep1 seeds  8 | bad-of-15@T 11-12 11 11 11 10-11 10 9-10 9 | runs@T 11 11 11 11 10-11 10 9-10 9 | agg15 <=  73% (partial  73%) | trips  8 at 20.5..20.6 s | max loss 100% | after trip >= 1%
+blackout 10 s +800 ms              ep0 seeds  8 | bad-of-15@T 11-12 11 11 10-11 10 10 10 9 | runs@T 11 11 11 10-11 10 10 10 9 | agg15 <=  72% (partial  72%) | trips  8 at 20.5..21.4 s | max loss 100% | after trip >= 1%
+blackout 10 s +800 ms              ep1 seeds  8 | bad-of-15@T 11-12 11 11 10-11 10 10 10 9 | runs@T 11 11 11 10-11 10 10 10 9 | agg15 <=  73% (partial  73%) | trips  8 at 20.5..21.5 s | max loss 100% | after trip >= 1%
+blackout 12 s +0 ms                ep0 seeds  8 | bad-of-15@T 13-14 13 12 12 12 12 12 12 | runs@T 13 13 12 12 12 12 12 12 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 12 s +0 ms                ep1 seeds  8 | bad-of-15@T 13 13 12-13 12 12 12 12 12 | runs@T 13 13 12-13 12 12 12 12 12 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..20.6 s | max loss 100% | after trip >= 1%
+blackout 12 s +300 ms              ep0 seeds  8 | bad-of-15@T 13-14 13 12-13 12 12 12 12 12 | runs@T 13-14 13 12-13 12 12 12 12 12 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 12 s +300 ms              ep1 seeds  8 | bad-of-15@T 13-14 13 12-13 12 12 12 12 12 | runs@T 13 13 12-13 12 12 12 12 12 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 12 s +500 ms              ep0 seeds  8 | bad-of-15@T 13-14 13 13 13 12-13 12 11-12 11 | runs@T 13-14 13 13 13 12-13 12 11-12 11 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..20.5 s | max loss 100% | after trip >= 1%
+blackout 12 s +500 ms              ep1 seeds  8 | bad-of-15@T 13-14 13 13 13 12-13 12 11-12 11 | runs@T 13 13 13 13 12-13 12 11-12 11 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..20.6 s | max loss 100% | after trip >= 1%
+blackout 12 s +800 ms              ep0 seeds  8 | bad-of-15@T 13-14 13 13 12-13 12 12 12 11 | runs@T 13-14 13 13 12-13 12 12 12 11 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..21.5 s | max loss 100% | after trip >= 1%
+blackout 12 s +800 ms              ep1 seeds  8 | bad-of-15@T 13-14 13 13 12-13 12 12 12 11 | runs@T 13 13 13 12-13 12 12 12 11 | agg15 <=  84% (partial  84%) | trips  8 at 20.5..21.5 s | max loss 100% | after trip >= 1%
+
+## large-packet loss on C-E32's path shape (the size-selective boundary)
+c-e32 large-loss 30%               ep0 seeds  8 | bad-of-15@T 13-14 7-11 3-4 0-1 0 0 0 0 | runs@T 8-12 2-5 1-2 0-1 0 0 0 0 | agg15 <=  33% (partial  39%) | trips  0 at -..- s | max loss  57% | after trip >= -
+c-e32 large-loss 30%               ep1 seeds  8 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 18.2..19x ep1's bytes, 1.3..1.3x its own on a lossless path
+c-e32 large-loss 50%               ep0 seeds  8 | bad-of-15@T 15 15 12-15 6-11 2-4 0-1 0 0 | runs@T 37-119 18-45 7-20 2-5 1-2 0-1 0 0 | agg15 <=  54% (partial  59%) | trips  2 at 73.2..76.2 s | max loss  74% | after trip >= 19%
+c-e32 large-loss 50%               ep1 seeds  8 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 24.8..26.5x ep1's bytes, 1.8..1.9x its own on a lossless path
+c-e32 large-loss 60%               ep0 seeds  8 | bad-of-15@T 15 15 15 13-15 7-11 2-4 0-1 0 | runs@T 100-119 39-119 22-70 10-16 3-6 1-2 0-1 0 | agg15 <=  64% (partial  65%) | trips  8 at 11.2..17.2 s | max loss  84% | after trip >= 18%
+c-e32 large-loss 60%               ep1 seeds  8 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 29.8..32.5x ep1's bytes, 2.1..2.3x its own on a lossless path
+c-e32 large-loss 70%               ep0 seeds  8 | bad-of-15@T 15 15 15 15 14-15 7-10 1-4 0 | runs@T 79-119 79-119 79-119 32-64 9-24 3-4 1-2 0 | agg15 <=  72% (partial  83%) | trips  8 at 10.2..13.2 s | max loss  89% | after trip >= 18%
+c-e32 large-loss 70%               ep1 seeds  8 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 40.4..43.1x ep1's bytes, 2.9..3.1x its own on a lossless path
+c-e32 large-loss 80%               ep0 seeds  8 | bad-of-15@T 15 15 15 15 15 15 8-11 0-1 | runs@T 119 119 119 88-119 67-119 16-31 4-6 0-1 | agg15 <=  81% (partial  87%) | trips  8 at 10.2..10.2 s | max loss  91% | after trip >= 49%
+c-e32 large-loss 80%               ep1 seeds  8 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 59.4..62.5x ep1's bytes, 4.3..4.5x its own on a lossless path
+c-e32 large-loss 90%               ep0 seeds  8 | bad-of-15@T 15 15 15 15 15 15 15 8-11 | runs@T 119 119 119 119 119 119 54-119 3-7 | agg15 <=  90% (partial  92%) | trips  8 at 10.2..10.2 s | max loss  97% | after trip >= 75%
+c-e32 large-loss 90%               ep1 seeds  8 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=   0% (partial   0%) | trips  0 at -..- s | max loss   0% | after trip >= -
+                                           without a breaker, over 120 s ep0 sent 120.7..125.6x ep1's bytes, 8.8..9.1x its own on a lossless path
+
+## best response: the most amplification a pattern gets without tripping (C-E32 shape, 300 s)
+patterns 2722 on 4 seeds: 1950 trip on some seed, 772 on none. The 12 most amplifying, rerun on 32 seeds:
+c-e32 large-loss 100% duty 2/5 s late 170 ms     3.3x / 29.2x on 4 seeds; on 32: never trips: 3.3x its own lossless bytes, 29.2x the peer's
+c-e32 large-loss 100% duty 2.625/7.5 s late 100 ms 3.3x / 27.9x on 4 seeds; on 32: never trips: 3.3x its own lossless bytes, 27.9x the peer's
+c-e32 large-loss 100% duty 3.75/15 s             3.2x / 44.2x on 4 seeds; on 32: never trips: 3.2x its own lossless bytes, 44.2x the peer's
+c-e32 large-loss 100% duty 3.75/15 s late 100 ms 3.2x / 27.6x on 4 seeds; on 32: never trips: 3.2x its own lossless bytes, 27.6x the peer's
+c-e32 large-loss 90% duty 4.5/15 s late 170 ms   3.2x / 24.7x on 4 seeds; on 32: trips on some seed
+c-e32 large-loss 100% duty 2/5 s late 150 ms     3.1x / 25.1x on 4 seeds; on 32: never trips: 3.1x its own lossless bytes, 25.1x the peer's
+c-e32 large-loss 100% duty 1.6/4 s late 170 ms   3x / 26.2x on 4 seeds; on 32: never trips: 3x its own lossless bytes, 26.2x the peer's
+c-e32 large-loss 100% duty 1.8/4 s               3x / 40.9x on 4 seeds; on 32: never trips: 3x its own lossless bytes, 40.9x the peer's
+c-e32 large-loss 100% duty 1.8/4 s late 100 ms   3x / 25.1x on 4 seeds; on 32: never trips: 3x its own lossless bytes, 25.1x the peer's
+c-e32 large-loss 100% duty 2/5 s late 100 ms     3x / 24.8x on 4 seeds; on 32: never trips: 3x its own lossless bytes, 24.8x the peer's
+c-e32 large-loss 90% duty 2.25/5 s late 170 ms   3x / 24x on 4 seeds; on 32: trips on some seed
+c-e32 large-loss 100% duty 1.75/5 s late 170 ms  2.9x / 25.7x on 4 seeds; on 32: never trips: 2.9x its own lossless bytes, 25.7x the peer's
+best-response bound: 3.3x its own lossless bytes over 300 s (c-e32 large-loss 100% duty 2/5 s late 170 ms)
+
+over every no-trip scenario: at most 5 bad intervals in any 15 (trip at 10), aggregate loss at most 63% (trip at 70%); every duty-cycled attack reaches an aggregate of at least 81%
+verdict: PASS
+
+## the §5 R1/R2 degraded client under DST v0 (meter-read; resilience.md §1.4)
+L32 seed 1 10% down            windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 21% | overall 10% | no trip
+L32 seed 1 10% up              windows  60 | bad-of-15@T 2 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 13% | worst window 21% | overall 11% | no trip
+L32 seed 2 10% down            windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 10% | worst window 18% | overall 10% | no trip
+L32 seed 2 10% up              windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 22% | overall 10% | no trip
+L32 seed 3 10% down            windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 12% | worst window 21% | overall 11% | no trip
+L32 seed 3 10% up              windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=  9% | worst window 17% | overall  9% | no trip
+L32 seed 4 10% down            windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 16% | overall  9% | no trip
+L32 seed 4 10% up              windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 18% | overall 10% | no trip
+L32 seed 5 10% down            windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 18% | overall  9% | no trip
+L32 seed 5 10% up              windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 20% | overall 10% | no trip
+L32 seed 6 10% down            windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 12% | worst window 18% | overall 10% | no trip
+L32 seed 6 10% up              windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 21% | overall  9% | no trip
+L32 seed 7 10% down            windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 12% | worst window 20% | overall 10% | no trip
+L32 seed 7 10% up              windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 12% | worst window 18% | overall 10% | no trip
+L32 seed 8 10% down            windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 18% | overall  9% | no trip
+L32 seed 8 10% up              windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 22% | overall  9% | no trip
+L32 seed 1 80% down            windows  60 | bad-of-15@T 15 15 15 15 15 15 11 1 | runs@T 60 60 60 60 60 21 7 1 | agg15 <= 82% | worst window 90% | overall 80% | TRIP
+L32 seed 1 80% up              windows  60 | bad-of-15@T 15 15 15 15 15 15 12 2 | runs@T 60 60 60 60 60 47 5 1 | agg15 <= 82% | worst window 95% | overall 80% | TRIP
+R32x500 seed 1 10% down        windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 22% | overall 10% | no trip
+R32x500 seed 1 10% up          windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 13% | worst window 20% | overall 11% | no trip
+R32x500 seed 2 10% down        windows  60 | bad-of-15@T 2 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 23% | overall 10% | no trip
+R32x500 seed 2 10% up          windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 21% | overall 10% | no trip
+R32x500 seed 3 10% down        windows  60 | bad-of-15@T 2 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 13% | worst window 23% | overall 10% | no trip
+R32x500 seed 3 10% up          windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <=  9% | worst window 16% | overall  9% | no trip
+R32x500 seed 4 10% down        windows  60 | bad-of-15@T 2 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 23% | overall  9% | no trip
+R32x500 seed 4 10% up          windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 18% | overall 10% | no trip
+R32x500 seed 5 10% down        windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 26% | overall  9% | no trip
+R32x500 seed 5 10% up          windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 19% | overall 10% | no trip
+R32x500 seed 6 10% down        windows  60 | bad-of-15@T 2 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 14% | worst window 23% | overall 11% | no trip
+R32x500 seed 6 10% up          windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 10% | worst window 21% | overall  9% | no trip
+R32x500 seed 7 10% down        windows  60 | bad-of-15@T 2 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 13% | worst window 29% | overall 11% | no trip
+R32x500 seed 7 10% up          windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 12% | worst window 19% | overall 10% | no trip
+R32x500 seed 8 10% down        windows  60 | bad-of-15@T 0 0 0 0 0 0 0 0 | runs@T 0 0 0 0 0 0 0 0 | agg15 <= 11% | worst window 19% | overall 10% | no trip
+R32x500 seed 8 10% up          windows  60 | bad-of-15@T 1 0 0 0 0 0 0 0 | runs@T 1 0 0 0 0 0 0 0 | agg15 <= 10% | worst window 23% | overall  9% | no trip
+R32x500 seed 1 80% down        windows  60 | bad-of-15@T 15 15 15 15 15 14 10 2 | runs@T 60 60 60 60 60 12 5 1 | agg15 <= 81% | worst window 93% | overall 79% | TRIP
+R32x500 seed 1 80% up          windows  60 | bad-of-15@T 15 15 15 15 15 15 9 3 | runs@T 60 60 60 60 60 48 4 1 | agg15 <= 82% | worst window 95% | overall 80% | TRIP
+on the degraded client: at most 0 bad windows in any 15 (trip at 10), aggregate loss at most 14% (trip at 70%)

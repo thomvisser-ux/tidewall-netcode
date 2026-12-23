@@ -1,0 +1,7 @@
+{"case":"one","in":{"bytes":"21000101050000","serverTick":10},"out":{"seqs":[0],"inputs":[5],"ackTick":-1,"viewTick256":0}}
+{"case":"max-seq","in":{"bytes":"21feffffff0f10810202040100","serverTick":10},"out":{"seqs":[4294967279,4294967280,4294967281,4294967282,4294967283,4294967284,4294967285,4294967286,4294967287,4294967288,4294967289,4294967290,4294967291,4294967292,4294967293,4294967294],"inputs":[2,2,2,2,2,2,2,2,4,4,4,4,4,4,4,4],"ackTick":0,"viewTick256":0},"note":"newestSeq 2^32 − 2"}
+{"case":"view-clamped","in":{"bytes":"210501010505ffffffff0f","serverTick":10},"out":{"seqs":[5],"inputs":[5],"ackTick":4,"viewTick256":2560},"note":"the view tick clamps to the server tick: 10 × 256"}
+{"case":"lenient-mask","in":{"bytes":"2101020305050000","serverTick":10},"out":{"seqs":[0,1],"inputs":[5,5],"ackTick":-1,"viewTick256":0},"note":"E9: a set bit on an unchanged item is accepted"}
+{"case":"count-above-seq","in":{"bytes":"21010301050000","serverTick":10},"out":"reject","note":"out of range: count 3 > newestSeq + 1"}
+{"case":"ack-beyond","in":{"bytes":"21000101050c00","serverTick":10},"out":"reject","note":"ack beyond tick: an acknowledgement past the server tick"}
+{"case":"trailing-before-ack","in":{"bytes":"2100010105330000","serverTick":10},"out":"reject","note":"trailing bytes: checked before the acknowledgement (TS order)"}

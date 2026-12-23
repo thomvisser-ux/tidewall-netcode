@@ -1,0 +1,21 @@
+[package]
+name = "netcore-lockstep"
+description = "The lockstep model: wire messages, the authoritative-timeline server and the client (docs/m2/CONTRACTS.md C15). no_std + alloc."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-base.workspace = true
+netcore-proto.workspace = true
+netcore-sim.workspace = true
+
+[features]
+# A read-only probe of the client's work bounds (Client::probe), for the sequence fuzz target
+# (review H), and the v2 server's commit records (M2-WP20's R2 projection), which keep every
+# input apart, past the pending bound and outside reservation(). Never enabled by a shipped build.
+test-hooks = []
+
+[lints]
+workspace = true

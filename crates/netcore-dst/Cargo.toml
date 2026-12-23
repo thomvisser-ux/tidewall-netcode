@@ -1,0 +1,32 @@
+[package]
+name = "netcore-dst"
+description = "Deterministic simulation testing: seeded nodes, network, streams, clocks and meter over C7 endpoints and the C13 seam (docs/m2/CONTRACTS.md C16). Test only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-base.workspace = true
+netcore-proto.workspace = true
+netcore-sim.workspace = true
+netcore-lockstep.workspace = true
+netcore-replication.workspace = true
+
+# The kit's wasm32 leg and the simId tool (docs/m2/CONTRACTS.md C14 › The kit; M2-WP17). T2, test only:
+# neither reaches the library, so neither reaches any crate's runtime graph.
+[dev-dependencies]
+sha2.workspace = true
+serde_json.workspace = true
+wit-parser = { version = "=0.263.0", default-features = false, features = ["std"] }
+wasmi = { version = "=2.0.6", default-features = false, features = ["std", "validate", "portable-dispatch"] }
+# The share pass forced on, measured by replication_tick_time (M2-WP19 fix round 4): tests only.
+netcore-replication = { workspace = true, features = ["test-hooks"] }
+# C19's shard, without its runtime: DST never builds tokio or a socket (M2-WP19).
+netcore-server = { path = "../netcore-server", default-features = false, features = ["test-hooks"] }
+# The counting allocator that pins reservation() (C15v2; M2-E17), lockstep's and replication's, as
+# netcore-proto's; a workspace dev-dependency already.
+dhat.workspace = true
+
+[lints]
+workspace = true

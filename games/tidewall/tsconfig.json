@@ -1,0 +1,10 @@
+{
+  "extends": "../../ts/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "typeRoots": ["../../ts/node_modules/@types"]
+  },
+  "include": ["*.ts"]
+}

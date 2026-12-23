@@ -1,0 +1,11 @@
+{"case":"runs-a","in":{"kind":"run","count":2,"bytes":"040a"},"out":"reject","note":"bit at the count"}
+{"case":"runs-b","in":{"kind":"run","count":0,"bytes":"01"},"out":"reject","note":"empty run, non-zero mask"}
+{"case":"runs-c","in":{"kind":"run","count":2,"bytes":"020a"},"out":"reject","note":"no bit 0"}
+{"case":"runs-d","in":{"kind":"row","count":2,"bytes":"0102"},"out":"reject","note":"first row not full"}
+{"case":"runs-e","in":{"kind":"run","count":2,"bytes":"030a0a"},"out":{"items":[5,5],"consumed":3},"note":"set bit on an unchanged item"}
+{"case":"runs-run","in":{"kind":"run","count":3,"bytes":"050a01"},"out":{"items":[5,5,-1],"consumed":3}}
+{"case":"runs-empty","in":{"kind":"run","count":0,"bytes":"00"},"out":{"items":[],"consumed":1}}
+{"case":"runs-row","in":{"kind":"row","count":2,"prev":[1,2],"bytes":"020e"},"out":{"items":[1,7],"consumed":2}}
+{"case":"runs-first-row","in":{"kind":"row","count":2,"bytes":"030204"},"out":{"items":[1,2],"consumed":3}}
+{"case":"runs-truncated","in":{"kind":"run","count":1,"bytes":"01"},"out":"reject"}
+{"case":"runs-count-33","in":{"kind":"run","count":33,"bytes":"01"},"out":"reject","note":"outside the C9 domain"}

@@ -1,0 +1,21 @@
+{
+  "schema": "netcore-c12-timing/1",
+  "machine": {
+    "commit": "99598bfd93c1f8d4ceb4342e77c8f3317d99e48a",
+    "tree": "clean",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28); host: x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "available_parallelism": "1",
+    "cpu": "Intel(R) Core(TM) i7-9800X CPU @ 3.80GHz",
+    "os": "Ubuntu 26.04.1 LTS, kernel 6.18.54.1-microsoft-standard-WSL2 (WSL2 guest)",
+    "power_plan": "unavailable: no cpufreq governor (WSL2 guest); the host's plan applies",
+    "core_pinning": "cpus allowed 2, nice 0"
+  },
+  "workloads": [
+    {"name": "decode_server", "iterations": 25000, "p50_ns": 3400, "p99_ns": 3900, "p999_ns": 19700, "mean_ns": 3194.2, "max_ns": 73600, "over_1ms": 0, "budget_p99_ns": 2000, "budget": "p99 <= 2000 ns: MISSED"},
+    {"name": "decode_client", "iterations": 25000, "p50_ns": 3400, "p99_ns": 4000, "p999_ns": 23300, "mean_ns": 3437.9, "max_ns": 184100, "over_1ms": 0, "budget_p99_ns": 2000, "budget": "p99 <= 2000 ns: MISSED"},
+    {"name": "seal", "iterations": 100000, "p50_ns": 2800, "p99_ns": 6600, "p999_ns": 19000, "mean_ns": 2928.7, "max_ns": 1607600, "over_1ms": 1, "budget_p99_ns": null, "budget": "none"},
+    {"name": "open", "iterations": 100000, "p50_ns": 2400, "p99_ns": 8100, "p999_ns": 18800, "mean_ns": 2707.8, "max_ns": 385200, "over_1ms": 0, "budget_p99_ns": null, "budget": "none"},
+    {"name": "timer", "iterations": 100000, "p50_ns": 0, "p99_ns": 100, "p999_ns": 100, "mean_ns": 30.2, "max_ns": 14300, "over_1ms": 0, "budget_p99_ns": null, "budget": "none"}
+  ]
+}

@@ -1,0 +1,137 @@
+// The WIT mirror of the sim interface (SPEC §4.2's extension point; docs/m2/CONTRACTS.md C14 › The
+// kit). It mirrors `netcore_sim::Simulation` and `netcore_sim::Authoritative`, method by method:
+// a test holds the two to the same names, arguments and results (netcore-dst, tests/wit_mirror.rs).
+// The Rust trait's codec objects become encode and decode functions over bytes, and its meter a
+// `charged` result, because neither crosses a component boundary as an object.
+package netcore:sim@0.2.0;
+
+interface types {
+    /// C14's `Tick`, 0..=2^32 - 2.
+    type tick = u32;
+    /// C14's `PlayerCount`, 1..=32.
+    type player-count = u8;
+    /// C14's `PlayerHandle`.
+    type player-handle = u32;
+    /// C14's `EntityId`.
+    type entity-id = u32;
+    /// SPEC 4.12's digest, 32 bytes.
+    type sim-digest = list<u8>;
+
+    /// C14's `SimError`, by its code.
+    enum sim-error {
+        fault,
+        input-count,
+        player-count,
+        slot,
+        tick-out-of-range,
+        param,
+        unknown-player,
+        field-count,
+        duplicate-entity-type,
+        overflow,
+        duplicate-player,
+        handle-out-of-range,
+        malformed-entity,
+        over-ceiling,
+    }
+
+    /// C14's `WireError`.
+    enum wire-error {
+        codec,
+        state-too-large,
+        inconsistent,
+    }
+
+    /// C14's `SliceError`.
+    enum slice-error {
+        slice-too-small,
+        cursor-mismatch,
+        finished,
+        codec,
+    }
+
+    /// C14's `Progress`.
+    enum progress {
+        more,
+        done,
+    }
+
+    /// C14's `FuelBand`.
+    record fuel-band {
+        min-fuel-per-wu: u32,
+        max-fuel-per-wu: u32,
+    }
+
+    /// C14's game bands, `GameFuelBand`.
+    record game-fuel-band {
+        step: fuel-band,
+        apply-input: fuel-band,
+    }
+
+    /// One entity, as `EntityRef`.
+    record entity {
+        id: entity-id,
+        kind: u32,
+        fields: list<s32>,
+    }
+
+    /// A schema's row: an entity type and its field count.
+    record schema-entry {
+        kind: u32,
+        field-count: u8,
+    }
+}
+
+/// `netcore_sim::Simulation`.
+interface simulation {
+    use types.{tick, player-count, sim-digest, sim-error, wire-error, slice-error, progress, fuel-band};
+
+    /// Inputs and states are their canonical encodings (C14's codecs), so `Eq` is byte equality.
+    type input = list<u8>;
+    type state = list<u8>;
+
+    neutral-input: func() -> input;
+    merge-inputs: func(older: input, newer: input) -> input;
+    create: func(seed: u32, players: player-count) -> result<state, sim-error>;
+    step: func(state: state, inputs: list<input>, tick: tick, limit: u64) -> result<tuple<state, u64>, sim-error>;
+    max-step-wu: func(players: player-count) -> u64;
+    max-state-mem-bytes: func() -> u64;
+    sim-id: func() -> sim-digest;
+    fuel-per-wu-band: func() -> option<fuel-band>;
+    // `StateCodec`.
+    max-len: func() -> u64;
+    decode: func(bytes: list<u8>) -> result<state, wire-error>;
+    min-slice-bytes: func() -> option<u32>;
+    encode-from: func(state: state, generation: u64, written: u64, max-bytes: u32) -> result<tuple<list<u8>, progress>, slice-error>;
+}
+
+/// `netcore_sim::Authoritative`.
+interface authoritative {
+    use types.{tick, player-handle, entity-id, sim-digest, sim-error, entity, schema-entry, game-fuel-band};
+
+    type input = list<u8>;
+
+    neutral-input: func() -> input;
+    schema: func() -> list<schema-entry>;
+    on-join: func(player: player-handle) -> result<_, sim-error>;
+    on-leave: func(player: player-handle) -> result<_, sim-error>;
+    apply-input: func(player: player-handle, input: input, tick: tick, view-tick-256: u64, repeated: bool, limit: u64) -> result<u64, sim-error>;
+    step: func(tick: tick, limit: u64) -> result<u64, sim-error>;
+    max-step-wu: func() -> u64;
+    max-apply-input-wu: func() -> u64;
+    max-state-mem-bytes: func(slots: u32) -> u64;
+    sim-id: func() -> sim-digest;
+    input-codec-id: func() -> string;
+    fuel-per-wu-band: func() -> option<game-fuel-band>;
+    entities: func() -> list<entity>;
+    max-handle: func() -> u32;
+    priority: func(player: player-handle, id: entity-id, entity: entity) -> result<u32, sim-error>;
+}
+
+world sim {
+    export simulation;
+}
+
+world game {
+    export authoritative;
+}

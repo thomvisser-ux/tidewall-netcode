@@ -1,0 +1,84 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/netcore-base",
+    "crates/netcore-proto",
+    "crates/netcore-vectors",
+    "crates/netcore-difftest",
+    "crates/netcore-interop",
+    "crates/netcore-sim",
+    "crates/netcore-lockstep",
+    "crates/netcore-replication",
+    "crates/netcore-async",
+    "crates/netcore-io",
+    "crates/netcore-server",
+    "crates/netcore-dst",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+# The crates do not inherit it yet: a model crate's Cargo.toml is in its simId digest (SPEC §4.12),
+# so the field lands with the next change that moves the simId anyway.
+license = "MIT OR Apache-2.0"
+
+# Every dependency has a row in docs/DEPENDENCIES.md (SPEC §4.9). WP12 adds one only by
+# CONTRACTS.md erratum, because this file and the lockfile are shared.
+[workspace.dependencies]
+netcore-base = { path = "crates/netcore-base" }
+netcore-proto = { path = "crates/netcore-proto" }
+netcore-difftest = { path = "crates/netcore-difftest" }
+netcore-sim = { path = "crates/netcore-sim" }
+netcore-lockstep = { path = "crates/netcore-lockstep" }
+netcore-replication = { path = "crates/netcore-replication" }
+netcore-async = { path = "crates/netcore-async" }
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["zeroize"] }
+zeroize = { version = "1.9.1", default-features = false }
+# Feature-only: chacha20poly1305's `zeroize` feature does not forward to these, so without
+# them the Poly1305 state and the leftover keystream block are never wiped (CONTRACTS.md
+# erratum C-E1).
+poly1305 = { version = "0.9.1", default-features = false, features = ["zeroize"] }
+cipher = { version = "0.5.2", default-features = false, features = ["zeroize"] }
+# netcore-proto ships it (the v2 key schedule) without the default features; netcore-vectors
+# asks for what it needs itself.
+sha2 = { version = "0.11.0", default-features = false }
+# HKDF-SHA256 (PROTOCOL v2 H.4); its re-exported `hmac` is the cookie MAC, so no direct `hmac`.
+hkdf = { version = "0.13.0", default-features = false }
+serde_json = "1.0.157"
+dhat = "0.3.3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)", "cfg(fuzzing)", "cfg(netcore_canary)", 'cfg(poly1305_backend, values("soft"))'] }
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+# Debug builds (dev, and test, which inherits dev) optimise the AEAD crates only: unoptimised
+# ChaCha20-Poly1305 dominated the debug test run (the alloc_conn warm-up alone took about 3 s).
+# Our own crates keep opt-level 0, so their debug assertions and overflow checks still run.
+# Name only crates in Cargo.lock: cargo warns about an unmatched package spec.
+[profile.dev.package.chacha20poly1305]
+opt-level = 3
+[profile.dev.package.chacha20]
+opt-level = 3
+[profile.dev.package.poly1305]
+opt-level = 3
+[profile.dev.package.universal-hash]
+opt-level = 3
+[profile.dev.package.cipher]
+opt-level = 3
+[profile.dev.package.aead]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+[profile.dev.package.hkdf]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3

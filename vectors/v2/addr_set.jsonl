@@ -1,0 +1,24 @@
+{"case":"as-a-1","in":{"bytes":"0104c0000201611e"},"out":{"addrSet":[{"family":4,"address":"c0000201","port":7777}]}}
+{"case":"as-a-2","in":{"bytes":"0104ffffffff0100"},"out":{"addrSet":[{"family":4,"address":"ffffffff","port":1}]},"note":"the broadcast address and port 1: H.2 refuses only the unspecified one"}
+{"case":"as-b-1","in":{"bytes":"010620010db8000000000000000000000001ffff"},"out":{"addrSet":[{"family":6,"address":"20010db8000000000000000000000001","port":65535}]},"note":"port 65535"}
+{"case":"as-b-2","in":{"bytes":"0106fec00101010101010101010101010101611e"},"out":{"addrSet":[{"family":6,"address":"fec00101010101010101010101010101","port":7777}]},"note":"fec0::/10 is not link-local"}
+{"case":"as-c","in":{"bytes":"0204c0000201611e0620010db8000000000000000000000001611e"},"out":{"addrSet":[{"family":4,"address":"c0000201","port":7777},{"family":6,"address":"20010db8000000000000000000000001","port":7777}]},"note":"both families, ascending, one port"}
+{"case":"as-d","in":{"bytes":"00"},"out":"reject","note":"a count of 0"}
+{"case":"as-e","in":{"bytes":"0304c000020101000620010db800000000000000000000000101000620010db80000000000000000000000010100"},"out":"reject","note":"a count of 3"}
+{"case":"as-f-1","in":{"bytes":"0105c00002010100"},"out":"reject","note":"family 5"}
+{"case":"as-f-2","in":{"bytes":"0100c00002010100"},"out":"reject","note":"family 0"}
+{"case":"as-g-1","in":{"bytes":"0204c0000201010004c00002020100"},"out":"reject","note":"a repeated family 4"}
+{"case":"as-g-2","in":{"bytes":"020620010db800000000000000000000000101000620010db80000000000000000000000020100"},"out":"reject","note":"a repeated family 6"}
+{"case":"as-h","in":{"bytes":"020620010db8000000000000000000000001010004c00002010100"},"out":"reject","note":"descending families"}
+{"case":"as-i","in":{"bytes":"0204c000020101000620010db80000000000000000000000010200"},"out":"reject","note":"unequal ports"}
+{"case":"as-j-1","in":{"bytes":"0104c00002010000"},"out":"reject","note":"port 0, family 4"}
+{"case":"as-j-2","in":{"bytes":"010620010db80000000000000000000000010000"},"out":"reject","note":"port 0, family 6"}
+{"case":"as-k-1","in":{"bytes":"0104000000000100"},"out":"reject","note":"the unspecified IPv4 address"}
+{"case":"as-k-2","in":{"bytes":"0106000000000000000000000000000000000100"},"out":"reject","note":"the unspecified IPv6 address"}
+{"case":"as-l","in":{"bytes":"010600000000000000000000ffffc00002010100"},"out":"reject","note":"an IPv4-mapped family 6"}
+{"case":"as-m-1","in":{"bytes":"0106fe8000000000000000000000000000010100"},"out":"reject","note":"a link-local family 6 (fe80::/10)"}
+{"case":"as-m-2","in":{"bytes":"0106febf00000000000000000000000000010100"},"out":"reject","note":"the top of fe80::/10"}
+{"case":"as-n","in":{"bytes":"0107fe800000000000000000000000000001010000000100"},"out":"reject","note":"family 7 never appears in an address set"}
+{"case":"as-o","in":{"bytes":"0104c0000201010000"},"out":"reject","note":"a trailing byte"}
+{"case":"as-p-1","in":{"bytes":"0104c00002"},"out":"reject","note":"truncated inside the address"}
+{"case":"as-p-2","in":{"bytes":""},"out":"reject","note":"empty"}

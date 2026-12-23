@@ -1,0 +1,14 @@
+{"case":"p-u8","in":{"kind":"u8","bytes":"ff"},"out":{"value":255,"consumed":1}}
+{"case":"p-u16","in":{"kind":"u16","bytes":"3412"},"out":{"value":4660,"consumed":2}}
+{"case":"p-u16-truncated","in":{"kind":"u16","bytes":"34"},"out":"reject"}
+{"case":"p-u32","in":{"kind":"u32","bytes":"78563412"},"out":{"value":305419896,"consumed":4}}
+{"case":"p-u64","in":{"kind":"u64","bytes":"0100000000000080"},"out":{"value":"9223372036854775809","consumed":8}}
+{"case":"p-i32","in":{"kind":"i32","bytes":"feffffff"},"out":{"value":-2,"consumed":4}}
+{"case":"p-bool-true","in":{"kind":"bool","bytes":"01"},"out":{"value":true,"consumed":1}}
+{"case":"p-bool-2","in":{"kind":"bool","bytes":"02"},"out":"reject"}
+{"case":"p-var-bytes","in":{"kind":"var_bytes","bytes":"03616263","max":4},"out":{"value":"616263","consumed":4}}
+{"case":"p-var-bytes-over-max","in":{"kind":"var_bytes","bytes":"03616263","max":2},"out":"reject"}
+{"case":"p-var-bytes-truncated","in":{"kind":"var_bytes","bytes":"036162","max":4},"out":"reject"}
+{"case":"p-tick-none","in":{"kind":"tick_plus_one","bytes":"00"},"out":{"value":-1,"consumed":1}}
+{"case":"p-tick-max","in":{"kind":"tick_plus_one","bytes":"ffffffff0f"},"out":{"value":4294967294,"consumed":5}}
+{"case":"p-tick-truncated","in":{"kind":"tick_plus_one","bytes":"80"},"out":"reject"}

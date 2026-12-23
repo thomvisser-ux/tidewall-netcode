@@ -1,0 +1,26 @@
+[package]
+name = "netcore-io"
+description = "The UDP driver over quinn-udp: per-core sockets, receive and send checks, pacing (docs/m2/CONTRACTS.md C18)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-base.workspace = true
+netcore-proto.workspace = true
+# The UDP edge (T1; docs/m2/PLAN.md §3.5): ECN, GSO, GRO and the DF options, without
+# hand-rolling the platform's socket calls. Pinned to the version the K9 spike probed;
+# a bump re-runs that probe first. No logging features.
+quinn-udp = { version = "=0.6.3", default-features = false }
+# The IPv6-only option has to be set before bind, which std cannot do (handshake.md §1.1). It is
+# already quinn-udp's own dependency; pinned to the version the spike locked.
+socket2 = { version = "=0.6.5", default-features = false }
+
+[features]
+# Test only: a pair can be told to report chosen send refusals (`PacedPair::inject_send_errors`),
+# for the ones no loopback reproduces (`WouldBlock`, `GsoDisabled`). netcore-server's tests use it.
+test-hooks = []
+
+[lints]
+workspace = true

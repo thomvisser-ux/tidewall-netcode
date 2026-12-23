@@ -1,0 +1,38 @@
+[package]
+name = "netcore-proto"
+description = "Wire v1, sealing, connect tokens, the replay window, the reliable endpoint and the sans-IO connection layer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Every test hook sits behind this one feature (CONTRACTS.md C4): C2's seeded entropy
+# source, C4's untimed `TimelyRequest` constructor, C6's initial-state constructor, null
+# scheduler and `ack_state`, and C7's reference policy and canonical-state accessor.
+# Only netcore-vectors, netcore-difftest and fuzz/ enable it.
+test-hooks = []
+
+[dependencies]
+netcore-base.workspace = true
+chacha20poly1305.workspace = true
+zeroize.workspace = true
+# Wire v2's key schedule and cookie MAC (docs/m2/PLAN.md §3.5; PROTOCOL v2 H.3, H.4).
+hkdf.workspace = true
+# `zeroize`: the HMAC and SHA-256 states that hold key material wipe on drop, as C-E1 does for
+# the AEAD (C4v2 › Key memory).
+sha2 = { workspace = true, features = ["zeroize"] }
+# Dependencies for their features: they turn on wiping inside chacha20poly1305's own state
+# (CONTRACTS.md erratum C-E1). netcore-proto calls neither. The one name in code is lib.rs's
+# compile-time assert, which reads the size of poly1305's state to check the backend.
+poly1305.workspace = true
+cipher.workspace = true
+
+[dev-dependencies]
+# The C6 parameter file is JSON (exit 9 scenarios, WP5).
+serde_json.workspace = true
+# The C12 allocation test (WP13).
+dhat.workspace = true
+
+[lints]
+workspace = true

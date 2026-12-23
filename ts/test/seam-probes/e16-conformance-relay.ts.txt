@@ -1,0 +1,5 @@
+// M2-WP21: a shipping module that relays the handshake oracle would carry the reference policy
+// and the test hooks it reaches. The guard refuses any import of src/conformance/ from outside it.
+import { handshakeTraceV2 } from '../conformance/oracle/handshake-v2.ts';
+
+export const relay = handshakeTraceV2;

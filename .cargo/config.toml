@@ -1,0 +1,18 @@
+# x86_64-unknown-none is a soft-float target with SIMD disabled (SPEC M1 exit 7). The
+# RustCrypto SIMD backends cannot compile there (LLVM aborts in poly1305's AVX2 backend),
+# so it uses their portable backends.
+[target.x86_64-unknown-none]
+rustflags = ["--cfg", 'poly1305_backend="soft"', "--cfg", 'chacha20_backend="soft"']
+
+# Every x86 and x86_64 build: Poly1305's portable backend, not its runtime-selected AVX2 one,
+# which costs about 1.1 us more per packet because its helpers are not inlined (budgets.md
+# §3.1). It is the crate's portable backend, the only one its NCC audit could have covered (its
+# README: the audit predates AVX2); poly1305 0.9.1 itself is a cargo-vet exemption. Same bytes;
+# constant-time on CPUs with constant-time multiply, and checked: no conditional jump in
+# compute_block or finalize on x86-64 release. `zeroize` wipes its state on drop as it does the
+# AVX2 state. ChaCha20 keeps its runtime-selected SIMD.
+# A RUSTFLAGS or CARGO_ENCODED_RUSTFLAGS variable replaces this table, and a working directory
+# outside this tree or a downstream workspace never reads it, so a compile-time assert in
+# crates/netcore-proto/src/lib.rs refuses the wrong backend.
+[target.'cfg(any(target_arch = "x86", target_arch = "x86_64"))']
+rustflags = ["--cfg", 'poly1305_backend="soft"']

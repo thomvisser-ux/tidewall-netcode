@@ -1,0 +1,4 @@
+// Review S-seam-2's declaration: no import, so nothing in it is judged. Planted as
+// src/net/zz-e17-js-relay-shim.d.ts.
+export declare const relay: unknown;
+export declare const hooks: unknown;

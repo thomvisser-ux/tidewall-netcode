@@ -1,0 +1,24 @@
+{"case":"fx-add-1-2","in":{"op":"add","a":1,"b":2},"out":{"r":3}}
+{"case":"fx-add-wraps","in":{"op":"add","a":2147483647,"b":1},"out":{"r":-2147483648}}
+{"case":"fx-from-int-1","in":{"op":"from_int","a":1},"out":{"r":65536}}
+{"case":"fx-to-int-floor","in":{"op":"to_int","a":-1},"out":{"r":-1}}
+{"case":"fx-div-by-0","in":{"op":"div","a":65536,"b":0},"out":"fault"}
+{"case":"fx-sqrt-neg","in":{"op":"sqrt","a":-1},"out":"fault"}
+{"case":"fx-clamp-inverted","in":{"op":"clamp","a":0,"b":2,"c":1},"out":"fault"}
+{"case":"fx-ts-only-2p31","in":{"op":"add","a":2147483648,"b":0},"out":"fault","ts_only":true}
+{"case":"fx-ts-only-fraction","in":{"op":"neg","a":0.5},"out":"fault","ts_only":true}
+{"case":"fx-ts-only-below-int-min","in":{"op":"clamp","a":0,"b":-2147483649,"c":0},"out":"fault","ts_only":true}
+{"case":"fx-sub-wraps","in":{"op":"sub","a":-2147483648,"b":1},"out":{"r":2147483647}}
+{"case":"fx-neg-int-min","in":{"op":"neg","a":-2147483648},"out":{"r":-2147483648}}
+{"case":"fx-mul-2-3","in":{"op":"mul","a":131072,"b":196608},"out":{"r":393216}}
+{"case":"fx-mul-trunc-toward-0","in":{"op":"mul","a":-1,"b":1},"out":{"r":0}}
+{"case":"fx-div-half","in":{"op":"div","a":65536,"b":131072},"out":{"r":32768}}
+{"case":"fx-div-trunc-toward-0","in":{"op":"div","a":-1,"b":131072},"out":{"r":0}}
+{"case":"fx-ratio-1-2","in":{"op":"ratio","a":1,"b":2},"out":{"r":32768}}
+{"case":"fx-sqrt-4","in":{"op":"sqrt","a":262144},"out":{"r":131072}}
+{"case":"fx-abs-int-min","in":{"op":"abs","a":-2147483648},"out":{"r":-2147483648}}
+{"case":"fx-clamp-high","in":{"op":"clamp","a":5,"b":0,"c":3},"out":{"r":3}}
+{"case":"fx-to-int-floor-2","in":{"op":"to_int","a":-65537},"out":{"r":-2}}
+{"case":"fx-from-int-wraps","in":{"op":"from_int","a":32768},"out":{"r":-2147483648}}
+{"case":"fx-ratio-by-0","in":{"op":"ratio","a":1,"b":0},"out":"fault"}
+{"case":"fx-ratio-by-65536","in":{"op":"ratio","a":1,"b":65536},"out":"fault","note":"fromInt(65536) wraps to 0"}

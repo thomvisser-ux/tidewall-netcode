@@ -1,0 +1,1130 @@
+[
+ {
+  "id": "C-b1 bad > not >=",
+  "file": "src/net/breaker.ts",
+  "from": "c.lost * 2 >= c.sent",
+  "to": "c.lost * 2 > c.sent"
+ },
+ {
+  "id": "C-b2 trip at 11",
+  "file": "src/net/breaker.ts",
+  "from": "export const TRIP_BAD = 10;",
+  "to": "export const TRIP_BAD = 11;"
+ },
+ {
+  "id": "C-b2b trip at 9",
+  "file": "src/net/breaker.ts",
+  "from": "export const TRIP_BAD = 10;",
+  "to": "export const TRIP_BAD = 9;"
+ },
+ {
+  "id": "C-b3 aggregate 60%",
+  "file": "src/net/breaker.ts",
+  "from": "lost * 10 >= sent * 7",
+  "to": "lost * 10 >= sent * 6"
+ },
+ {
+  "id": "C-b3b aggregate 80%",
+  "file": "src/net/breaker.ts",
+  "from": "lost * 10 >= sent * 7",
+  "to": "lost * 10 >= sent * 8"
+ },
+ {
+  "id": "C-b3c aggregate strict",
+  "file": "src/net/breaker.ts",
+  "from": "lost * 10 >= sent * 7",
+  "to": "lost * 10 > sent * 7"
+ },
+ {
+  "id": "C-b5 fourth trip closes",
+  "file": "src/net/breaker.ts",
+  "from": "export const MAX_TRIPS = 3;",
+  "to": "export const MAX_TRIPS = 4;"
+ },
+ {
+  "id": "C-b6 hold never doubles",
+  "file": "src/net/breaker.ts",
+  "from": "this.holdMs * 2 : FLOOR_HOLD_MS",
+  "to": "this.holdMs : FLOOR_HOLD_MS"
+ },
+ {
+  "id": "C-b6b hold never resets",
+  "file": "src/net/breaker.ts",
+  "from": "now - this.lastExitAt <= REPEAT_TRIP_WITHIN_MS ?",
+  "to": "now - this.lastExitAt <= 1e12 ?"
+ },
+ {
+  "id": "C-b7 floor close 70s",
+  "file": "src/net/breaker.ts",
+  "from": "export const FLOOR_CLOSE_MS = 60_000;",
+  "to": "export const FLOOR_CLOSE_MS = 70_000;"
+ },
+ {
+  "id": "C-b7b exit 2 good",
+  "file": "src/net/breaker.ts",
+  "from": "export const EXIT_GOOD_INTERVALS = 3;",
+  "to": "export const EXIT_GOOD_INTERVALS = 2;"
+ },
+ {
+  "id": "C-b7c hold 5s",
+  "file": "src/net/breaker.ts",
+  "from": "export const FLOOR_HOLD_MS = 10_000;",
+  "to": "export const FLOOR_HOLD_MS = 5_000;"
+ },
+ {
+  "id": "C-b8 no newest-wins on trip",
+  "file": "src/net/breaker.ts",
+  "from": "    this.core.newestWins = true;\n",
+  "to": "\n"
+ },
+ {
+  "id": "C-b8b newest-wins stays after exit",
+  "file": "src/net/breaker.ts",
+  "from": "    this.floorTimeMs += now - this.floorStart;\n    this.core.newestWins = false;",
+  "to": "    this.floorTimeMs += now - this.floorStart;"
+ },
+ {
+  "id": "C-b9 spurious <=",
+  "file": "src/net/breaker.ts",
+  "from": "low < rec.seq",
+  "to": "low <= rec.seq"
+ },
+ {
+  "id": "C-b10 grace 0",
+  "file": "src/net/breaker.ts",
+  "from": "const LOSS_GRACE_MS = 100;",
+  "to": "const LOSS_GRACE_MS = 0;"
+ },
+ {
+  "id": "C-b10b backed-off RTO in deadline",
+  "file": "src/net/breaker.ts",
+  "from": "now + baseRtoMs(this.inner.stats)",
+  "to": "now + this.inner.stats.rtoMs"
+ },
+ {
+  "id": "C-b11 aggregate before 15",
+  "file": "src/net/breaker.ts",
+  "from": "(this.mutant !== 'no_aggregate' && full && lost",
+  "to": "(this.mutant !== 'no_aggregate' && lost"
+ },
+ {
+  "id": "C-b12 late ack counts delivered",
+  "file": "src/net/breaker.ts",
+  "from": "rec.ackAt === null || rec.ackAt > rec.deadline",
+  "to": "rec.ackAt === null"
+ },
+ {
+  "id": "C-b15 bytes count no overhead",
+  "file": "src/net/breaker.ts",
+  "from": "bytes: w.plaintextBytes + this.overhead",
+  "to": "bytes: w.plaintextBytes"
+ },
+ {
+  "id": "C-b16 floor 50ms",
+  "file": "src/net/breaker.ts",
+  "from": "export const FLOOR_PACKET_MS = 100;",
+  "to": "export const FLOOR_PACKET_MS = 50;"
+ },
+ {
+  "id": "C-c1 m=0 not exempt",
+  "file": "src/net/conn-v2.ts",
+  "from": "this.recvPhaseValue >= 1 && !this.ackSentUnderM",
+  "to": "!this.ackSentUnderM"
+ },
+ {
+  "id": "C-c2 newest loosened",
+  "file": "src/net/conn-v2.ts",
+  "from": "newest: counter > H,",
+  "to": "newest: counter >= H - 1,"
+ },
+ {
+  "id": "C-c3 second phase without ack",
+  "file": "src/net/conn-v2.ts",
+  "from": "(this.sendPhaseValue === 0 || this.peerAckedPhase)",
+  "to": "true"
+ },
+ {
+  "id": "C-c4 failed verify not counted",
+  "file": "src/net/conn-v2.ts",
+  "from": "this.failedVerifications++;",
+  "to": ""
+ },
+ {
+  "id": "C-c5 phase0 old = old_phase",
+  "file": "src/net/conn-v2.ts",
+  "from": "if (this.recvPhaseValue === 0) return { ok: false, drop: 'phase' };",
+  "to": ""
+ },
+ {
+  "id": "C-s1 refund before step 7",
+  "file": "src/net/server-v2.ts",
+  "from": "    // Step 7, local: the inbound budget. Only a datagram that passes it refunds its verify charge (C7v2).\n",
+  "to": "    charge.refund();\n"
+ },
+ {
+  "id": "C-s2 no refund after step 7",
+  "file": "src/net/server-v2.ts",
+  "from": "    charge.refund();\n    // Step 8.",
+  "to": "    // Step 8."
+ },
+ {
+  "id": "C-s3 path no first claim",
+  "file": "src/net/server-v2.ts",
+  "from": "- (p.challengeSent ? 0 : PATH_FRAME_BYTES)",
+  "to": ""
+ },
+ {
+  "id": "C-s4 path 4x",
+  "file": "src/net/server-v2.ts",
+  "from": "const PATH_MULTIPLIER = 3;",
+  "to": "const PATH_MULTIPLIER = 4;"
+ },
+ {
+  "id": "C-s5 path response any source",
+  "file": "src/net/server-v2.ts",
+  "from": "p !== null && from === conn.path && p.outstanding",
+  "to": "p !== null && p.outstanding"
+ },
+ {
+  "id": "C-s6 record before refuse draw",
+  "file": "src/net/server-v2.ts",
+  "from": "    const serverRandom = new Uint8Array(32);\n    this.drawOrRefund(serverRandom, charges);\n    if (record !== null) record();",
+  "to": "    if (record !== null) record();\n    const serverRandom = new Uint8Array(32);\n    this.drawOrRefund(serverRandom, charges);"
+ },
+ {
+  "id": "C-s8 disconnect once",
+  "file": "src/net/server-v2.ts",
+  "from": "const DISCONNECT_REPEATS = 3;",
+  "to": "const DISCONNECT_REPEATS = 1;"
+ },
+ {
+  "id": "C-s9 move path on non-newest",
+  "file": "src/net/server-v2.ts",
+  "from": "if (opened.newest && from !== conn.path)",
+  "to": "if (from !== conn.path)"
+ },
+ {
+  "id": "C-s10 move path before step 7",
+  "file": "src/net/server-v2.ts",
+  "from": "    // Step 7, local: the inbound budget. Only a datagram that passes it refunds its verify charge (C7v2).\n",
+  "to": "    if (opened.newest && from !== conn.path) this.movePath(conn, from, data.length, now, validatedBefore);\n"
+ },
+ {
+  "id": "C-s11 no supersede close",
+  "file": "src/net/server-v2.ts",
+  "from": "    if (old !== undefined) this.closeConnection(old, { reason: 'superseded' }, 'local', true);\n    entry.consumed = true;",
+  "to": "    entry.consumed = true;"
+ },
+ {
+  "id": "C-s12 consumed entry not marked",
+  "file": "src/net/server-v2.ts",
+  "from": "    entry.consumed = true;\n",
+  "to": ""
+ },
+ {
+  "id": "C-s13 charge not refunded on CR",
+  "file": "src/net/server-v2.ts",
+  "from": "    charge.refund(); // an authenticated ChallengeResponse has no step 7 (C7v2)\n",
+  "to": ""
+ },
+ {
+  "id": "C-s14 back-path no recency",
+  "file": "src/net/server-v2.ts",
+  "from": "from === conn.lastValidated && now <= validatedBefore + this.timeoutMs",
+  "to": "from === conn.lastValidated"
+ },
+ {
+  "id": "C-s15 validation timeout stays",
+  "file": "src/net/server-v2.ts",
+  "from": "      conn.path = conn.lastValidated;\n      conn.unvalidated = null;\n      return;",
+  "to": "      return;"
+ },
+ {
+  "id": "C-s16 ecn not counted",
+  "file": "src/net/server-v2.ts",
+  "from": "    conn.lastReceiveAt = now;\n    conn.endpoint.core.noteEcn(ecn);",
+  "to": "    conn.lastReceiveAt = now;"
+ },
+ {
+  "id": "C-l1 client wrong_source off",
+  "file": "src/net/client-v2.ts",
+  "from": "else if (from !== this.serverAddress) d = this.ignore('wrong_source');",
+  "to": ""
+ },
+ {
+  "id": "C-l2 challenge size not checked",
+  "file": "src/net/client-v2.ts",
+  "from": "!isAllZero(plain) || data.length !== held.bytes.length",
+  "to": "!isAllZero(plain)"
+ },
+ {
+  "id": "C-l3 challenge budget off",
+  "file": "src/net/client-v2.ts",
+  "from": "const CHALLENGES_PER_INTERVAL = 2;",
+  "to": "const CHALLENGES_PER_INTERVAL = 1000;"
+ },
+ {
+  "id": "C-w1 role check off",
+  "file": "src/net/wire-v2.ts",
+  "from": "if ((receiver === 'server' && SERVER_ONLY.has(code)) || (receiver === 'client' && CLIENT_ONLY.has(code))) return { reason: 'close_malformed', code };",
+  "to": ""
+ },
+ {
+  "id": "C-w2 reconstruct boundary",
+  "file": "src/net/wire-v2.ts",
+  "from": "if (c + 32768 <= e) c += 65536;\n    else if (c > e + 32768 && c >= 65536) c -= 65536;\n    return c;",
+  "to": "if (c + 32768 < e) c += 65536;\n    else if (c > e + 32768 && c >= 65536) c -= 65536;\n    return c;"
+ },
+ {
+  "id": "C-w3 family 7 in token allowed",
+  "file": "src/net/wire-v2.ts",
+  "from": "!(family === 7 && sources)",
+  "to": "!(family === 7)"
+ },
+ {
+  "id": "C-r1 stale -33",
+  "file": "src/net/reliable-v2.ts",
+  "from": "d < -32 ||",
+  "to": "d < -33 ||"
+ },
+ {
+  "id": "C-r2 acks from non-newest",
+  "file": "src/net/reliable-v2.ts",
+  "from": "const acknowledged = ctx.newest ? this.processAcks(named, ackBits) : [];",
+  "to": "const acknowledged = this.processAcks(named, ackBits);"
+ },
+ {
+  "id": "C-r3 ping every 200",
+  "file": "src/net/reliable-v2.ts",
+  "from": "const KEEPALIVE_MS = 100;",
+  "to": "const KEEPALIVE_MS = 200;"
+ },
+ {
+  "id": "C-r4 reply after 32",
+  "file": "src/net/reliable-v2.ts",
+  "from": "const MAX_RECEIVED_BEFORE_REPLY = 16;",
+  "to": "const MAX_RECEIVED_BEFORE_REPLY = 32;"
+ },
+ {
+  "id": "C-r5 window fatal off-by-one",
+  "file": "src/net/reliable-v2.ts",
+  "from": "if (m.id >= next + window) return",
+  "to": "if (m.id > next + window) return"
+ },
+ {
+  "id": "C-r6 unreliable per-model 1165",
+  "file": "src/net/reliable-v2.ts",
+  "from": "const PER_MODEL_UNRELIABLE_QUEUE = 2 * 1165;",
+  "to": "const PER_MODEL_UNRELIABLE_QUEUE = 1165;"
+ },
+ {
+  "id": "C-p1 inbound charge min 0",
+  "file": "src/net/policy-v2.ts",
+  "from": "const INBOUND_MIN_CHARGE = 128;",
+  "to": "const INBOUND_MIN_CHARGE = 0;"
+ },
+ {
+  "id": "C-ls1 stale epoch keeps ack",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "    if (current) {\n      const ack",
+  "to": "    if (true) {\n      const ack"
+ },
+ {
+  "id": "C-ls2 window off by one",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "> MAX_LOCKSTEP_WINDOW) this.closeModel",
+  "to": ">= MAX_LOCKSTEP_WINDOW) this.closeModel"
+ },
+ {
+  "id": "C-rs2 tick window off by one",
+  "file": "src/replication/server-v2.ts",
+  "from": "> TICK_WINDOW) {",
+  "to": ">= TICK_WINDOW) {"
+ },
+ {
+  "id": "C-lw1 no canonical on Inputs",
+  "file": "src/lockstep/wire-v2.ts",
+  "from": "    canonical(bytes, encodeInputsV2(codec, m));\n",
+  "to": ""
+ },
+ {
+  "id": "C-lw2 no canonical on State",
+  "file": "src/lockstep/wire-v2.ts",
+  "from": "    canonical(bytes, encodeStateV2(sim, m));\n",
+  "to": ""
+ },
+ {
+  "id": "C-lw3 no canonical on Confirm",
+  "file": "src/lockstep/wire-v2.ts",
+  "from": "    canonical(bytes, encodeConfirmV2(codec, m));\n",
+  "to": ""
+ },
+ {
+  "id": "C-b4 window reset at exit",
+  "file": "src/net/breaker.ts",
+  "from": "    // M2-E7: the last 15 closed intervals slide across the floor; exit clears nothing.\n",
+  "to": "    this.window.length = 0;\n"
+ },
+ {
+  "id": "C-b13 closes before settled",
+  "file": "src/net/breaker.ts",
+  "from": "} else if (bin.records.some((rec) => rec.ackAt === null && now < rec.deadline)) break;",
+  "to": "}"
+ },
+ {
+  "id": "C-b14 S7 no precedence on floor",
+  "file": "src/net/breaker.ts",
+  "from": "if (early && !this.inner.owesS7(now)) return null;",
+  "to": "if (early) return null;"
+ },
+ {
+  "id": "E-forced moves the cadence",
+  "file": "src/net/breaker.ts",
+  "from": "if (!early) this.lastFloorSendAt = now;",
+  "to": "this.lastFloorSendAt = now;"
+ },
+ {
+  "id": "E-forced carries data",
+  "file": "src/net/breaker.ts",
+  "from": "early ? { ackOnly: true } : { holdFirst: true, newestOnly: true }",
+  "to": "{ holdFirst: true, newestOnly: true }"
+ },
+ {
+  "id": "E-floor sends first",
+  "file": "src/net/breaker.ts",
+  "from": "early ? { ackOnly: true } : { holdFirst: true, newestOnly: true }",
+  "to": "early ? { ackOnly: true } : {}"
+ },
+ {
+  "id": "G-floor packet takes the oldest",
+  "file": "src/net/breaker.ts",
+  "from": "{ holdFirst: true, newestOnly: true }",
+  "to": "{ holdFirst: true }"
+ },
+ {
+  "id": "E-forced starts a flush",
+  "file": "src/net/reliable-v2.ts",
+  "from": "const flushStarts = limits.ackOnly !== true && now >= this.nextFlushAt;",
+  "to": "const flushStarts = now >= this.nextFlushAt;"
+ },
+ {
+  "id": "K-spin",
+  "file": "src/net/breaker.ts",
+  "from": "if (stop - k > TRIP_WINDOW) {",
+  "to": "if (false) {"
+ },
+ {
+  "id": "C-l4 ephemeral survives",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.ephemeral', this.ephemeral);\n    this.ephemeral = null;\n    wipe('client.kTok', this.entry.kTok);\n    this.lastAuthenticatedAt = now;",
+  "to": "    this.ephemeral = null;\n    wipe('client.kTok', this.entry.kTok);\n    this.lastAuthenticatedAt = now;"
+ },
+ {
+  "id": "C-ephemeral wiped by a forgery",
+  "file": "src/net/client-v2.ts",
+  "from": "      wipe('client.secretsOnForged', secrets.c2s, secrets.s2c); // a forgery: the ephemeral stays, for the real Challenge\n",
+  "to": "      wipe('client.secretsOnForged', secrets.c2s, secrets.s2c, this.ephemeral);\n"
+ },
+ {
+  "id": "C-rs1 view future not bounded",
+  "file": "src/replication/server-v2.ts",
+  "from": "      this.counters.view_future++;\n      view = top;",
+  "to": "      this.counters.view_future++;\n      view = next.view;"
+ },
+ {
+  "id": "A-epoch before the send",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "    const sim = this.o.sim;\n    const lastInputs = this.history.get(this.head)",
+  "to": "    x.epoch = epoch;\n    const sim = this.o.sim;\n    const lastInputs = this.history.get(this.head)"
+ },
+ {
+  "id": "A-retry clock not set",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "      p.lastStateSentAt = now; // the retry clock; nothing else is committed\n",
+  "to": ""
+ },
+ {
+  "id": "A-join not atomic",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "    } catch (e) {\n      this.leave(clientId);\n      throw e;\n    } finally {",
+  "to": "    } catch (e) {\n      throw e;\n    } finally {"
+ },
+ {
+  "id": "B-first_m lowered by the previous phase",
+  "file": "src/net/conn-v2.ts",
+  "from": "} else if (same && counter < this.firstM) {",
+  "to": "} else if (counter < this.firstM) {"
+ },
+ {
+  "id": "D-cap ignores held ids",
+  "file": "src/replication/server-v2.ts",
+  "from": "if (record.has(id) || record.size < this.maxWorld) return true;",
+  "to": "if (record.size < this.maxWorld) return true;"
+ },
+ {
+  "id": "I-rotation after the draw path",
+  "file": "src/net/server-v2.ts",
+  "from": "      this.drawOrRefund(key, charges);\n      this.blobKeys.rotate(key, now);",
+  "to": "      this.blobKeys.rotate(key, now);"
+ },
+ {
+  "id": "S13-held not counted",
+  "file": "src/net/server-v2.ts",
+  "from": "      if (conn.endpoint.heldByBodyLimit) this.counters.path_budget++; // S13: not made, and counted\n",
+  "to": ""
+ },
+ {
+  "id": "M2-E6 state_unknown_conn not counted",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "        this.counters.state_unknown_conn++; // M2-E6: no state changes, and the leave follows\n",
+  "to": ""
+ },
+ {
+  "id": "M2-E6 state_too_large not counted",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "if (e.code === 'too_large') this.counters.state_too_large++;\n      else this.counters.state_deferred++;",
+  "to": "this.counters.state_deferred++;"
+ },
+ {
+  "id": "wipe server.tokenPlain",
+  "file": "src/net/server-v2.ts",
+  "from": "      wipe('server.tokenPlain', plain);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.kTok",
+  "file": "src/net/server-v2.ts",
+  "from": "      wipe('server.kTok', token.kTok);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.draw",
+  "file": "src/net/server-v2.ts",
+  "from": "    wipe('server.draw', drawn);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.secretOnBadShare",
+  "file": "src/net/server-v2.ts",
+  "from": "        wipe('server.secretOnBadShare', secret);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.secret",
+  "file": "src/net/server-v2.ts",
+  "from": "    wipe('server.secret', secret);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.dh",
+  "file": "src/net/server-v2.ts",
+  "from": "    wipe('server.dh', dh);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.attemptKeys",
+  "file": "src/net/server-v2.ts",
+  "from": "    wipe('server.attemptKeys', s2cKey, secrets.c2s, secrets.s2c);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.refuseKey",
+  "file": "src/net/server-v2.ts",
+  "from": "    wipe('server.refuseKey', key);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.blobPlain",
+  "file": "src/net/server-v2.ts",
+  "from": "      wipe('server.blobPlain', opened);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.blobSecrets",
+  "file": "src/net/server-v2.ts",
+  "from": "      wipe('server.blobSecrets', blob.c2sSecret, blob.s2cSecret);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.c2sKey",
+  "file": "src/net/server-v2.ts",
+  "from": "    wipe('server.c2sKey', c2sKey);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe server.initKeys",
+  "file": "src/net/server-v2.ts",
+  "from": "      wipe('server.initKeys', keys);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn close at the server",
+  "file": "src/net/server-v2.ts",
+  "from": "    conn.state.wipe();\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.draw",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.draw', drawn);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.dh",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.dh', dh);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.s2cKey",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.s2cKey', s2cKey);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.secretsOnForged",
+  "file": "src/net/client-v2.ts",
+  "from": "      wipe('client.secretsOnForged', secrets.c2s, secrets.s2c); // a forgery: the ephemeral stays, for the real Challenge\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.secretsOnMalformed",
+  "file": "src/net/client-v2.ts",
+  "from": "      wipe('client.secretsOnMalformed', secrets.c2s, secrets.s2c);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.ephemeral",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.ephemeral', this.ephemeral);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.kTok",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.kTok', this.entry.kTok);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.secrets",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.secrets', secrets.c2s, secrets.s2c);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.refuseKey",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.refuseKey', key);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.finishEphemeral",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.finishEphemeral', this.ephemeral);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe client.finishKTok",
+  "file": "src/net/client-v2.ts",
+  "from": "    wipe('client.finishKTok', this.entry.kTok);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn close at the client",
+  "file": "src/net/client-v2.ts",
+  "from": "    this.sealed?.wipe();\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn.retiredSend",
+  "file": "src/net/conn-v2.ts",
+  "from": "      wipe('conn.retiredSend', retired, retiredKey);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn.olderPrevious",
+  "file": "src/net/conn-v2.ts",
+  "from": "      wipe('conn.olderPrevious', this.recvPrevious);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn.retiredReceive",
+  "file": "src/net/conn-v2.ts",
+  "from": "      wipe('conn.retiredReceive', retired);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn.expiredPrevious",
+  "file": "src/net/conn-v2.ts",
+  "from": "      wipe('conn.expiredPrevious', this.recvPrevious);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn.close",
+  "file": "src/net/conn-v2.ts",
+  "from": "    wipe('conn.close', this.sendSecret, this.sendKey, this.recvSecretNext, this.recvCurrent, this.recvNext);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe conn.closePrevious",
+  "file": "src/net/conn-v2.ts",
+  "from": "    wipe('conn.closePrevious', this.recvPrevious);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.digest",
+  "file": "src/security/keys-v2.ts",
+  "from": "  wipe('keys.digest', digest);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.ikmPrk",
+  "file": "src/security/keys-v2.ts",
+  "from": "  wipe('keys.ikmPrk', ikm, prk);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.prk0",
+  "file": "src/security/keys-v2.ts",
+  "from": "  wipe('keys.prk0', prk0);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.pkcs8Raw",
+  "file": "src/security/keys-v2.ts",
+  "from": "  wipe('keys.pkcs8Raw', raw);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.der",
+  "file": "src/security/keys-v2.ts",
+  "from": "  wipe('keys.der', der);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.cookiePrev",
+  "file": "src/security/keys-v2.ts",
+  "from": "    wipe('keys.cookiePrev', this.prev?.key);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.blobPlain",
+  "file": "src/security/keys-v2.ts",
+  "from": "  wipe('keys.blobPlain', plain);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.blobPrev",
+  "file": "src/security/keys-v2.ts",
+  "from": "    wipe('keys.blobPrev', this.prev?.key);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe token.issuerPlain",
+  "file": "src/security/token-v2.ts",
+  "from": "  wipe('token.issuerPlain', plaintext);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe token.issueDraw",
+  "file": "src/security/token-v2.ts",
+  "from": "    wipe('token.issueDraw', raw);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe crypto.openBody",
+  "file": "src/security/crypto.ts",
+  "from": "    wipe('crypto.openBody', body, tail); // what was opened, the AEAD's own copy: what `out` returns is the caller's\n",
+  "to": ""
+ },
+ {
+  "id": "wipe itself",
+  "file": "src/security/wipe.ts",
+  "from": "    b.fill(0);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V2 update guard",
+  "file": "src/net/server-v2.ts",
+  "from": "      if (this.byId.get(conn.id) !== conn) continue; // an onClose earlier in this loop closed it: its keys are zero\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V2 lockstep paused guard",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "      if (this.byClient.get(p.clientId) !== p) continue; // an onModelClose earlier in this loop left it\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V2 lockstep window guard",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "      if (this.byClient.get(p.clientId) !== p) continue;\n      const x = this.extra(p.clientId);\n      if (this.head - (x.confirmedApplied",
+  "to": "      const x = this.extra(p.clientId);\n      if (this.head - (x.confirmedApplied"
+ },
+ {
+  "id": "W12-V2 confirm guard, retry",
+  "file": "src/lockstep/server.ts",
+  "from": "      if (this.byClient.get(p.clientId) !== p) return; // v2's sendState can close the player\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V2 confirm guard, behind history",
+  "file": "src/lockstep/server.ts",
+  "from": "      if (this.byClient.get(p.clientId) !== p) return;\n      from = this.head + 1;\n",
+  "to": "      from = this.head + 1;\n"
+ },
+ {
+  "id": "W12-V2 replication guard",
+  "file": "src/replication/server-v2.ts",
+  "from": "      if (x === undefined) continue;\n      if (this.tick - (x.ackApplied",
+  "to": "      if (x === undefined) { this.onModelClose(clientId, { reason: 'exhausted', which: 4 }); continue; }\n      if (this.tick - (x.ackApplied"
+ },
+ {
+  "id": "W12-V5 skip stops at the close",
+  "file": "src/net/breaker.ts",
+  "from": "            this.onIntervalClosed({ sent: 0, lost: 0 }, now);\n            if (this.closed) return;\n",
+  "to": "            this.onIntervalClosed({ sent: 0, lost: 0 }, now);\n"
+ },
+ {
+  "id": "W12-V10a gate wide",
+  "file": "src/net/server-v2.ts",
+  "from": "if (b0 >= PacketTypeV2.DataPhase0 && b0 <= PacketTypeV2.DisconnectPhase1) return this.receiveShort(",
+  "to": "if (b0 >= PacketTypeV2.DataPhase0 && b0 <= 0x4f) return this.receiveShort("
+ },
+ {
+  "id": "W12-V10b older epoch drops inputs",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "    if (!current) this.counters.stale_epoch++;\n",
+  "to": "    if (!current) { this.counters.stale_epoch++; return; }\n"
+ },
+ {
+  "id": "W12-V10c lockstep refusalsOf",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "    return this.extras?.get(clientId)?.unreliableRefused ?? 0;\n",
+  "to": "    return 0;\n"
+ },
+ {
+  "id": "W12-V10d Breaker in the barrel",
+  "file": "src/v2.ts",
+  "from": "export { baseRtoMs, type BreakerStats } from './net/breaker.ts';",
+  "to": "export { Breaker, baseRtoMs, type BreakerStats } from './net/breaker.ts';"
+ },
+ {
+  "id": "W12-V10d a plain testKeys",
+  "file": "src/net/server-v2.ts",
+  "from": "    this.hooks = testHooksOf(options);\n",
+  "to": "    this.hooks = { ...testHooksOf(options), keys: (options as any).testKeys };\n"
+ },
+ {
+  "id": "W12-V12 reference policy in the barrel",
+  "file": "src/v2.ts",
+  "from": "export * from './net/policy-v2.ts';",
+  "to": "export * from './net/policy-v2.ts';\nexport * from './net/reference-policy-v2.ts';"
+ },
+ {
+  "id": "W12-V12 null scheduler in the barrel",
+  "file": "src/v2.ts",
+  "from": "export * from './net/reliable-v2.ts';",
+  "to": "export * from './net/reliable-v2.ts';\nexport * from './net/null-scheduler-v2.ts';"
+ },
+ {
+  "id": "W12-V16 a global scope refused",
+  "file": "src/net/wire-v2.ts",
+  "from": "  return { family: 6, bytes: v6, port }; // H.2: the scope ID only for link-local\n",
+  "to": "  if (scopeText !== null) return bad();\n  return { family: 6, bytes: v6, port };\n"
+ },
+ {
+  "id": "W12-V17 retryAfterMs at the seam",
+  "file": "src/net/policy-v2.ts",
+  "from": "    if (a.reason === 'rejoin_backoff') checkNumber(a.retryAfterMs, 'retryAfterMs', { min: 0, max: 0xffffffff, integer: true });\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V17 policy unjudged",
+  "file": "src/net/server-v2.ts",
+  "from": "    checkServerPolicy(this.policy);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V17 config at the response unjudged",
+  "file": "src/net/server-v2.ts",
+  "from": "this.admissionHook(() => checkConnectionConfig(this.o.admission.connectionConfig(blob.allocationId)));",
+  "to": "this.admissionHook(() => this.o.admission.connectionConfig(blob.allocationId));"
+ },
+ {
+  "id": "W12-V17 config at the request unjudged",
+  "file": "src/net/server-v2.ts",
+  "from": "this.admissionHook(() => checkConnectionConfig(this.o.admission.connectionConfig(token.allocationId)));",
+  "to": "this.admissionHook(() => this.o.admission.connectionConfig(token.allocationId));"
+ },
+ {
+  "id": "W12-V17 server close unjudged",
+  "file": "src/net/server-v2.ts",
+  "from": "    checkCloseFields(reason);\n    this.closeConnection(",
+  "to": "    this.closeConnection("
+ },
+ {
+  "id": "W12-V17 client close unjudged",
+  "file": "src/net/client-v2.ts",
+  "from": "    checkCloseFields(reason);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V17 lockstep options unjudged",
+  "file": "src/lockstep/server-v2.ts",
+  "from": "    super(checkedOptions(options));\n",
+  "to": "    super(options);\n"
+ },
+ {
+  "id": "W12-V17 replication options unjudged",
+  "file": "src/replication/server-v2.ts",
+  "from": "    super(checkedOptions(options));\n",
+  "to": "    super(options);\n"
+ },
+ {
+  "id": "W12-V18 a refused Snapshot counted",
+  "file": "src/replication/server.ts",
+  "from": "    if (!this.lastSendAccepted(c, tick)) return; // v2's link counts a refusal and returns\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V18 refusal not noted",
+  "file": "src/replication/server-v2.ts",
+  "from": "              x.lastSendRefused = true;\n",
+  "to": ""
+ },
+ {
+  "id": "W12-V18 deferred counted twice",
+  "file": "src/replication/server.ts",
+  "from": "      if (!this.admitsUpdate(record, item.id)) {\n        continue;\n",
+  "to": "      if (!this.admitsUpdate(record, item.id)) {\n        c.stats.entitiesDeferred++;\n        continue;\n"
+ },
+ {
+  "id": "W12-R2-4 a hook throws through",
+  "file": "src/net/server-v2.ts",
+  "from": "      if (e instanceof ConfigError) return null;\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R2-4 anything else swallowed",
+  "file": "src/net/server-v2.ts",
+  "from": "      if (e instanceof ConfigError) return null;\n      throw e;\n",
+  "to": "      return null;\n"
+ },
+ {
+  "id": "W12-R2-8 a literal policy accepted",
+  "file": "src/net/server-v2.ts",
+  "from": "    if (given !== undefined && 'kind' in given && !isMintedPolicy(given)) throw new ConfigError('policy', 'not_for_production', 'a policy object must come from productionPolicyV2 or the test seam');\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R2-8 a public null scheduler",
+  "file": "src/net/reliable-v2.ts",
+  "from": "    if ((o as { scheduler?: unknown }).scheduler === 'null') throw new ConfigError('scheduler', 'not_for_production', 'the null scheduler needs the test seam');\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R2-9 the caller’s key held",
+  "file": "src/net/server-v2.ts",
+  "from": "this.epochKeys.set(k.keyId, { ...k, key: new Uint8Array(k.key) }); // its own copy, zeroed at erasure",
+  "to": "this.epochKeys.set(k.keyId, k);"
+ },
+ {
+  "id": "wipe server.epochKey",
+  "file": "src/net/server-v2.ts",
+  "from": "        wipe('server.epochKey', k.key);\n",
+  "to": ""
+ },
+ {
+  "id": "wipe keys.blobDecodeSecrets",
+  "file": "src/security/keys-v2.ts",
+  "from": "    wipe('keys.blobDecodeSecrets', c2sSecret, s2cSecret); // it is refused: nothing will ever wipe these copies\n",
+  "to": ""
+ },
+ {
+  "id": "wipe token.decodeKTok",
+  "file": "src/security/token-v2.ts",
+  "from": "    wipe('token.decodeKTok', kTok); // it is refused: nothing will ever wipe this copy\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R2-14 full counted before the send",
+  "file": "src/replication/server.ts",
+  "from": "    if (!this.lastSendAccepted(c, tick)) return; // v2's link counts a refusal and returns\n    this.snapshotAccepted(c, tick, written);\n    if (baselineTick < 0) c.stats.fullSnapshots++;\n",
+  "to": "    if (baselineTick < 0) c.stats.fullSnapshots++;\n    if (!this.lastSendAccepted(c, tick)) return; // v2's link counts a refusal and returns\n    this.snapshotAccepted(c, tick, written);\n"
+ },
+ {
+  "id": "W12-R2-15 issuer draws first",
+  "file": "src/security/token-v2.ts",
+  "from": "  checkTokenFields({ userData: o.userData ?? new Uint8Array(0), allocationId: o.allocationId, playerId: o.playerId, simId: o.simId });\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R3-3 mint does not freeze",
+  "file": "src/net/test-hooks-v2.ts",
+  "from": "  deepFreeze(policy);\n  MINTED.add(policy);\n",
+  "to": "  MINTED.add(policy);\n"
+ },
+ {
+  "id": "W12-R3-3 options not copied",
+  "file": "src/net/policy-v2.ts",
+  "from": "cookie: typeof given.cookie === 'object' ? { ...given.cookie } : given.cookie, openLimiter: { ...given.openLimiter } });",
+  "to": "});"
+ },
+ {
+  "id": "W12-R3-4 a reader keeps the Buffer",
+  "file": "src/core/bytes.ts",
+  "from": "    this.buf = Object.getPrototypeOf(buf) === Uint8Array.prototype ? buf : new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);\n",
+  "to": "    this.buf = buf;\n"
+ },
+ {
+  "id": "W12-R3-4 epoch key a Buffer view",
+  "file": "src/net/server-v2.ts",
+  "from": "{ ...k, key: new Uint8Array(k.key) }",
+  "to": "{ ...k, key: k.key.slice() }"
+ },
+ {
+  "id": "W12-R3-4 send secret a Buffer view",
+  "file": "src/net/conn-v2.ts",
+  "from": "this.sendSecret = new Uint8Array(o.sendSecret);",
+  "to": "this.sendSecret = o.sendSecret.slice();"
+ },
+ {
+  "id": "W12-R3-4 cookie key a Buffer view",
+  "file": "src/security/keys-v2.ts",
+  "from": "this.cur = { ...first, key: new Uint8Array(first.key) };",
+  "to": "this.cur = { ...first, key: first.key.slice() };"
+ },
+ {
+  "id": "W12-R3-4 blob key a Buffer view",
+  "file": "src/security/keys-v2.ts",
+  "from": "this.cur = { counter: 0n, ...first, key: new Uint8Array(first.key) };",
+  "to": "this.cur = { counter: 0n, ...first, key: first.key.slice() };"
+ },
+ {
+  "id": "W12-R3-4 unreliable a Buffer view",
+  "file": "src/net/reliable-v2.ts",
+  "from": "this.unreliable.set(ticket, new Uint8Array(payload));",
+  "to": "this.unreliable.set(ticket, payload.slice());"
+ },
+ {
+  "id": "W12-R3-4 reliable a Buffer view",
+  "file": "src/net/reliable-v2.ts",
+  "from": "const copy = new Uint8Array(payload);",
+  "to": "const copy = payload.slice();"
+ },
+ {
+  "id": "W12-R3-5 Admit unjudged",
+  "file": "src/net/server-v2.ts",
+  "from": "return checkAdmit(this.o.admission.atRequest(token.allocationId, token.simId, token.playerId));",
+  "to": "return this.o.admission.atRequest(token.allocationId, token.simId, token.playerId);"
+ },
+ {
+  "id": "W12-R3-5 verdict fails open",
+  "file": "src/net/server-v2.ts",
+  "from": "this.admissionHook(() => checkVerdict(this.o.admission.atResponse(blob.allocationId, blob.playerId)));",
+  "to": "this.o.admission.atResponse(blob.allocationId, blob.playerId);"
+ },
+ {
+  "id": "W12-R3-5 config shape unjudged",
+  "file": "src/net/policy-v2.ts",
+  "from": "  if (!isObject(c)) refuseShape('connectionConfig', c);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R3-5 reliableRate shape unjudged",
+  "file": "src/net/policy-v2.ts",
+  "from": "  if (c.reliableRate !== undefined && !isObject(c.reliableRate)) refuseShape('reliableRate', c.reliableRate);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R3-5 handshakeBudget shape unjudged",
+  "file": "src/net/policy-v2.ts",
+  "from": "  if (c.handshakeBudget !== undefined && !isObject(c.handshakeBudget)) refuseShape('handshakeBudget', c.handshakeBudget);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R3-9 config before the core cap",
+  "file": "src/net/server-v2.ts",
+  "from": "      if (this.entries.size - dead.length >= this.policy.coreTokenCap) return this.ignoreFreeing(dead, 'core_tokens');\n    }\n    const config = this.admissionHook(() => checkConnectionConfig(this.o.admission.connectionConfig(token.allocationId)));\n    if (config === null) return this.ignoreFreeing(dead, 'admission_fault');\n",
+  "to": "    }\n    const config = this.admissionHook(() => checkConnectionConfig(this.o.admission.connectionConfig(token.allocationId)));\n    if (config === null) return this.ignoreFreeing(dead, 'admission_fault');\n    if (entry === undefined && this.entries.size - dead.length >= this.policy.coreTokenCap) return this.ignoreFreeing(dead, 'core_tokens');\n"
+ },
+ {
+  "id": "W12-R3-10 cookie unjudged",
+  "file": "src/net/policy-v2.ts",
+  "from": "  if (given.cookie !== 'never' && given.cookie !== 'always' && !(isObject(given.cookie) && !Array.isArray(given.cookie))) refuseShape('cookie', given.cookie);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R3-11 encode error untyped",
+  "file": "src/net/wire-v2.ts",
+  "from": "    if (e instanceof EncodeError) throw new WireErrorV2('address_set', e.message);\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R3-11 shape unjudged",
+  "file": "src/net/wire-v2.ts",
+  "from": "  if (!Array.isArray(set) || set.some((a: unknown) => a === null || typeof a !== 'object' || !((a as Addr).bytes instanceof Uint8Array))) throw new WireErrorV2('address_set', 'not a list of addresses');\n",
+  "to": ""
+ },
+ {
+  "id": "wipe token.clientTokenKeys",
+  "file": "src/security/token-v2.ts",
+  "from": "    wipe('token.clientTokenKeys', ...read); // it is refused: nothing will ever wipe these copies\n",
+  "to": ""
+ },
+ {
+  "id": "W12-R3-13 the entry being read",
+  "file": "src/security/token-v2.ts",
+  "from": "      read.push(kTok);\n      for (const prior of entries) {",
+  "to": "      for (const prior of entries) {"
+ },
+ {
+  "id": "M2-E16-D cookie send always immediate",
+  "file": "src/net/client-v2.ts",
+  "from": "    if (!this.cookieSendUsed) {\n",
+  "to": "    if (true) {\n"
+ },
+ {
+  "id": "M2-E16-D cookie send never latched",
+  "file": "src/net/client-v2.ts",
+  "from": "      this.cookieSendUsed = true;\n",
+  "to": ""
+ },
+ {
+  "id": "M2-E14 refund before step 9",
+  "file": "src/net/server-v2.ts",
+  "from": "    const verdict = this.admissionHook(() => checkVerdict(this.o.admission.atResponse(blob.allocationId, blob.playerId)));\n",
+  "to": "    charge.refund();\n    const verdict = this.admissionHook(() => checkVerdict(this.o.admission.atResponse(blob.allocationId, blob.playerId)));\n"
+ },
+ {
+  "id": "V1-1 CID bucket charges the prefixes too",
+  "file": "src/net/policy-v2.ts",
+  "from": "      if (this.bucket(k, now).take(now, bytes)) return { keys: [k], bytes, shared: false };\n",
+  "to": "      this.bucket(k, now).take(now, bytes);\n"
+ },
+ {
+  "id": "V1-5 no verify pool",
+  "file": "src/net/server-v2.ts",
+  "from": "(conn.verify.take(now) ?? this.policy.verifyPool(data.length, now))",
+  "to": "conn.verify.take(now)"
+ },
+ {
+  "id": "V1-4 an erased entry accepted",
+  "file": "src/net/client-v2.ts",
+  "from": "    if (isAllZero(this.entry.kTok)) throw new ConfigError('entry', 'entry_key_erased',",
+  "to": "    if (false) throw new ConfigError('entry', 'entry_key_erased',"
+ },
+ {
+  "id": "R-2 construction does not check the entry",
+  "file": "src/net/client-v2.ts",
+  "from": "    this.checkEntryKey();\n    if (o.flushIntervalMs",
+  "to": "    if (o.flushIntervalMs"
+ },
+ {
+  "id": "R-2 connect does not check the entry",
+  "file": "src/net/client-v2.ts",
+  "from": "cannot connect from state ${this.stateValue}`);\n    this.checkEntryKey();",
+  "to": "cannot connect from state ${this.stateValue}`);"
+ }
+]

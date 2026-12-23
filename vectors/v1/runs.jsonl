@@ -1,0 +1,38 @@
+{"case":"runs-a-1","in":{"kind":"run","count":2,"bytes":"050204"},"out":"reject","note":"a run mask bit at the count"}
+{"case":"runs-a-2","in":{"kind":"run","count":3,"bytes":"810102"},"out":"reject","note":"a run mask bit above the count"}
+{"case":"runs-a-3","in":{"kind":"row","count":2,"prev":[1,2],"bytes":"0406"},"out":"reject","note":"a row mask bit at the count"}
+{"case":"runs-a-4","in":{"kind":"row","count":0,"prev":[],"bytes":"0106"},"out":"reject","note":"a row of no items with bit 0 set"}
+{"case":"runs-b","in":{"kind":"run","count":0,"bytes":"0106"},"out":"reject","note":"an empty run with a non-zero mask"}
+{"case":"runs-c-1","in":{"kind":"run","count":2,"bytes":"020e"},"out":"reject","note":"a non-empty run without bit 0"}
+{"case":"runs-c-2","in":{"kind":"run","count":1,"bytes":"00"},"out":"reject","note":"a one-item run with mask 0"}
+{"case":"runs-d-1","in":{"kind":"row","count":2,"bytes":"0108"},"out":"reject","note":"a first row (no prev) not full"}
+{"case":"runs-d-2","in":{"kind":"row","count":32,"bytes":"ffffffff0700020406080a0c0e10121416181a1c1e20222426282a2c2e30323436383a3c"},"out":"reject","note":"a first row of 32 missing bit 31"}
+{"case":"runs-e-1","in":{"kind":"run","count":3,"bytes":"070a0a0c"},"out":{"items":[5,5,6],"consumed":4},"note":"bit 1 is set on an item equal to item 0: decoded; a canonical re-encoding clears it"}
+{"case":"runs-e-2","in":{"kind":"row","count":2,"prev":[8,9],"bytes":"031014"},"out":{"items":[8,10],"consumed":3},"note":"bit 0 is set on an item equal to prev[0]: decoded; a canonical re-encoding clears it"}
+{"case":"run-empty","in":{"kind":"run","count":0,"bytes":"00"},"out":{"items":[],"consumed":1}}
+{"case":"run-one","in":{"kind":"run","count":1,"bytes":"0101"},"out":{"items":[-1],"consumed":2}}
+{"case":"run-repeats","in":{"kind":"run","count":5,"bytes":"090608"},"out":{"items":[3,3,3,4,4],"consumed":3},"note":"items 1, 2 and 4 repeat their predecessors"}
+{"case":"run-all-change","in":{"kind":"run","count":4,"bytes":"0ffeffffff0fffffffff0f0001"},"out":{"items":[2147483647,-2147483648,0,-1],"consumed":13}}
+{"case":"run-32-full","in":{"kind":"run","count":32,"bytes":"ffffffff0f1f1d1b19171513110f0d0b090705030100020406080a0c0e10121416181a1c1e"},"out":{"items":[-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"consumed":37}}
+{"case":"run-32-sparse","in":{"kind":"run","count":32,"bytes":"81808080080204"},"out":{"items":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],"consumed":7},"note":"bit 31 set: the last item changes"}
+{"case":"run-trailing","in":{"kind":"run","count":2,"bytes":"0112ff"},"out":{"items":[9,9],"consumed":2},"note":"consumed stops after the run"}
+{"case":"row-first-full","in":{"kind":"row","count":3,"bytes":"07020406"},"out":{"items":[1,2,3],"consumed":4}}
+{"case":"row-first-empty","in":{"kind":"row","count":0,"bytes":"00"},"out":{"items":[],"consumed":1},"note":"a first row of no items is full with mask 0"}
+{"case":"row-first-32","in":{"kind":"row","count":32,"bytes":"ffffffff0f00d00fa01ff02ec03e904ee05db06d807dd08c01a09c01f0ab01c0bb0190cb01e0da01b0ea0180fa01d08902a09902f0a802c0b80290c802e0d702b0e70280f702d08603a09603f0a503c0b50390c503e0d403b0e403"},"out":{"items":[0,1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,11000,12000,13000,14000,15000,16000,17000,18000,19000,20000,21000,22000,23000,24000,25000,26000,27000,28000,29000,30000,31000],"consumed":91}}
+{"case":"row-unchanged","in":{"kind":"row","count":3,"prev":[4,5,6],"bytes":"00"},"out":{"items":[4,5,6],"consumed":1}}
+{"case":"row-partial","in":{"kind":"row","count":3,"prev":[4,5,6],"bytes":"0263"},"out":{"items":[4,-50,6],"consumed":2}}
+{"case":"row-32-last","in":{"kind":"row","count":32,"prev":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"bytes":"80808080089a01"},"out":{"items":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,77],"consumed":7}}
+{"case":"runs-ts-encoded-run","in":{"kind":"run","count":8,"bytes":"a901060dfeffffff0fffffffff0f"},"out":{"items":[3,3,3,-7,-7,2147483647,2147483647,-2147483648],"consumed":14},"note":"encodeRun output"}
+{"case":"runs-ts-encoded-row","in":{"kind":"row","count":4,"prev":[1,2,3,4],"bytes":"0a1207"},"out":{"items":[1,9,3,-4],"consumed":3},"note":"encodeRow output"}
+{"case":"runs-ts-encoded-first-row","in":{"kind":"row","count":4,"bytes":"0f02120607"},"out":{"items":[1,9,3,-4],"consumed":5},"note":"encodeRow output with no prev"}
+{"case":"row-first-31","in":{"kind":"row","count":31,"bytes":"ffffffff070001030507090b0d0f11131517191b1d1f21232527292b2d2f31333537393b"},"out":{"items":[0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-19,-20,-21,-22,-23,-24,-25,-26,-27,-28,-29,-30],"consumed":36}}
+{"case":"run-31-bit-30","in":{"kind":"run","count":31,"bytes":"8180808004080a"},"out":{"items":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],"consumed":7}}
+{"case":"run-reject-31-bit-31","in":{"kind":"run","count":31,"bytes":"8180808008080a"},"out":"reject","note":"a mask bit at the count of 31"}
+{"case":"run-reject-trunc-mask","in":{"kind":"run","count":1,"bytes":""},"out":"reject","note":"truncated"}
+{"case":"run-reject-trunc-item","in":{"kind":"run","count":2,"bytes":"0302"},"out":"reject","note":"truncated"}
+{"case":"run-reject-noncanon-mask","in":{"kind":"run","count":1,"bytes":"810002"},"out":"reject","note":"non-canonical varint"}
+{"case":"run-reject-noncanon-item","in":{"kind":"run","count":1,"bytes":"018200"},"out":"reject","note":"non-canonical varint"}
+{"case":"run-reject-mask-out-of-range","in":{"kind":"run","count":32,"bytes":"ffffffff10"},"out":"reject","note":"out of range"}
+{"case":"row-reject-trunc","in":{"kind":"row","count":2,"bytes":"0302"},"out":"reject","note":"truncated"}
+{"case":"row-reject-item-out-of-range","in":{"kind":"row","count":1,"bytes":"01ffffffff7f"},"out":"reject","note":"out of range"}
+{"case":"row-reject-noncanon-mask","in":{"kind":"row","count":1,"prev":[0],"bytes":"8000"},"out":"reject","note":"non-canonical varint"}

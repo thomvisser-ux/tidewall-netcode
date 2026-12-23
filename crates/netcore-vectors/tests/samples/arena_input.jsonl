@@ -1,0 +1,4 @@
+{"case":"byte-00","in":{"bytes":"00"},"out":{"dx":-1,"dy":-1,"boost":false,"consumed":1}}
+{"case":"byte-03","in":{"bytes":"03"},"out":"reject","note":"out of range: an axis field of 3"}
+{"case":"byte-15","in":{"bytes":"15"},"out":{"dx":0,"dy":0,"boost":true,"consumed":1}}
+{"case":"empty","in":{"bytes":""},"out":"reject","note":"truncated"}

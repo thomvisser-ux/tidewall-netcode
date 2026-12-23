@@ -1,0 +1,3 @@
+# Corpus inputs are raw bytes: never normalize line endings or diff them as text.
+corpus/** binary
+seeds/** binary

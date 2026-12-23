@@ -1,0 +1,4 @@
+{"case":"repeats","in":{"bytes":"110b0b062906040500"},"out":{"confirmedTick":10,"startTick":11,"inputs":[6,6,6,4,4,5]}}
+{"case":"hash","in":{"bytes":"111e1e020105011eefbeadde"},"out":{"confirmedTick":29,"startTick":30,"inputs":[5,5],"hashTick":30,"hash":3735928559}}
+{"case":"lenient-mask","in":{"bytes":"1100000203060600"},"out":{"confirmedTick":-1,"startTick":0,"inputs":[6,6]},"note":"E9: a set bit on an unchanged item is accepted"}
+{"case":"count-33","in":{"bytes":"11000021"},"out":"reject","note":"over a field maximum: 33 inputs"}

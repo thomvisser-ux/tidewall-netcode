@@ -1,0 +1,54 @@
+# The determinism bans of the model crates (SPEC §4.2 › Determinism profile;
+# docs/m2/CONTRACTS.md C14; docs/settings-checklist.md item 43, `sim-bans`). Clippy reads
+# the clippy.toml in the crate's own directory, so each model crate carries this file, and
+# the copies are identical (item 43 checks it). `cargo clippy -D warnings` makes every
+# use of a banned item an error.
+#
+# A path that names a crate outside the build graph carries `allow-invalid = true`, so the
+# entry stays armed for the day the crate arrives. Every other path must resolve, but clippy
+# does not enforce that. An unresolved path under std:: (these crates are no_std, so std is
+# outside their graph) or in an unknown crate is completely silent; one under core:: or
+# alloc:: draws a warning that -D warnings leaves a warning (measured with clippy 1.99.0,
+# 2026-10-25). tools/ci/sim-bans-canary.sh is what fails the gate: it plants a use of every
+# entry that must resolve and requires clippy to report it.
+
+disallowed-types = [
+  # No floats: Q16.16 fixed point only (PROTOCOL §Determinism specification).
+  { path = "f32", reason = "SPEC §4.2: no floats in a model crate; use netcore_base::fixed::Fx" },
+  { path = "f64", reason = "SPEC §4.2: no floats in a model crate; use netcore_base::fixed::Fx" },
+  # No clock or time types: time enters as C2's `Time`, from the caller.
+  { path = "core::time::Duration", reason = "SPEC §4.2: no time types in a model crate; time is C2's Time, passed in" },
+  { path = "std::time::Instant", reason = "SPEC §4.2: no clock types in a model crate; time is C2's Time, passed in" },
+  { path = "std::time::SystemTime", reason = "SPEC §4.2: no clock types in a model crate; time is C2's Time, passed in" },
+  # No hash-ordered collections, whatever their seed: their iteration order depends on the
+  # target (hashbrown's probe group is 16 wide on x86_64, 8 on aarch64 and wasm32).
+  { path = "std::collections::HashMap", reason = "SPEC §4.2: hash-ordered; use BTreeMap or Vec" },
+  { path = "std::collections::HashSet", reason = "SPEC §4.2: hash-ordered; use BTreeSet or Vec" },
+  { path = "std::hash::RandomState", reason = "SPEC §4.2: a seeded hasher is per-process randomness" },
+  { path = "std::hash::DefaultHasher", reason = "SPEC §4.2: SipHash with an unstable algorithm; hash with netcore_base::hash" },
+  { path = "hashbrown::HashMap", reason = "SPEC §4.2: hash-ordered; use BTreeMap or Vec", allow-invalid = true },
+  { path = "hashbrown::HashSet", reason = "SPEC §4.2: hash-ordered; use BTreeSet or Vec", allow-invalid = true },
+  { path = "hashbrown::HashTable", reason = "SPEC §4.2: hash-ordered; use BTreeMap or Vec", allow-invalid = true },
+  { path = "rustc_hash::FxHashMap", reason = "SPEC §4.2: hash-ordered; use BTreeMap or Vec", allow-invalid = true },
+  { path = "rustc_hash::FxHashSet", reason = "SPEC §4.2: hash-ordered; use BTreeSet or Vec", allow-invalid = true },
+  { path = "ahash::AHashMap", reason = "SPEC §4.2: hash-ordered; use BTreeMap or Vec", allow-invalid = true },
+  { path = "ahash::AHashSet", reason = "SPEC §4.2: hash-ordered; use BTreeSet or Vec", allow-invalid = true },
+  { path = "ahash::RandomState", reason = "SPEC §4.2: a seeded hasher is per-process randomness", allow-invalid = true },
+]
+
+disallowed-methods = [
+  # Clocks, read anywhere.
+  { path = "std::time::Instant::now", reason = "SPEC §4.2: no clocks in a model crate; time is C2's Time, passed in" },
+  { path = "std::time::SystemTime::now", reason = "SPEC §4.2: no clocks in a model crate; time is C2's Time, passed in" },
+  # Randomness and the environment: a model crate's only entropy is its own seeded RNG
+  # (netcore_base::rng), and nothing it computes may depend on the host.
+  { path = "std::hash::RandomState::new", reason = "SPEC §4.2: per-process randomness; use netcore_base::rng" },
+  { path = "std::env::var", reason = "SPEC §4.2: the result would depend on the host" },
+  { path = "std::env::var_os", reason = "SPEC §4.2: the result would depend on the host" },
+  { path = "std::thread::spawn", reason = "SPEC §4.2: scheduling order is not deterministic" },
+  { path = "getrandom::getrandom", reason = "SPEC §4.2: OS entropy; use netcore_base::rng", allow-invalid = true },
+  { path = "getrandom::fill", reason = "SPEC §4.2: OS entropy; use netcore_base::rng", allow-invalid = true },
+  { path = "rand::random", reason = "SPEC §4.2: OS entropy; use netcore_base::rng", allow-invalid = true },
+  { path = "rand::thread_rng", reason = "SPEC §4.2: OS entropy; use netcore_base::rng", allow-invalid = true },
+  { path = "rand::rng", reason = "SPEC §4.2: OS entropy; use netcore_base::rng", allow-invalid = true },
+]

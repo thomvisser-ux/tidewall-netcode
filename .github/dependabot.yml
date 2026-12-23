@@ -1,0 +1,32 @@
+# Dependabot (SPEC §4.9; coding preferences). Every update waits out the 7-day release-age
+# cooldown. A version bump keeps its docs/DEPENDENCIES.md row in step, or the supply-chain
+# job fails.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directories: ["/", "/fuzz"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+  # "npm" is Dependabot's ecosystem for pnpm too; it updates ts/pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /ts
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # @types/node tracks the Node major the repo runs on (24, the current LTS); a later
+    # major would type APIs that Node 24 lacks. Move it with the engines field.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5

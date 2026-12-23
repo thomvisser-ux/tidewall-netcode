@@ -1,0 +1,4 @@
+{"case":"sim-1-1-0","in":{"bytes":"dbe590648c1e0a9613c3cf80c93cc60a00003a00000033000100000a0000003200000000000000000000"},"out":{"rng":[1687217627,2517245580,2161099539,180763849],"coinX":3801088,"coinY":3342336,"players":[{"x":655360,"y":3276800,"vx":0,"vy":0,"score":0}],"consumed":42}}
+{"case":"zero-players","in":{"bytes":"01000000020000000300000004000000000000000000000000"},"out":{"rng":[1,2,3,4],"coinX":0,"coinY":0,"players":[],"consumed":25},"note":"varUMax(32) accepts a count of 0"}
+{"case":"truncated-24","in":{"bytes":"b1c31c6fc98722b4dceff1a41f2d8fe00000000000005700"},"out":"reject","note":"truncated: 24 of 59 bytes"}
+{"case":"count-33","in":{"bytes":"b1c31c6fc98722b4dceff1a41f2d8fe0000000000000570021"},"out":"reject","note":"over a field maximum: 32 players"}

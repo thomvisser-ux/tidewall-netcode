@@ -1,0 +1,29 @@
+[package]
+name = "netcore-vectors"
+description = "Conformance-vector loader and runner (CONTRACTS.md C8). Test only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-proto = { workspace = true, features = ["test-hooks"] }
+
+[dev-dependencies]
+# The trace engine has one home (CONTRACTS.md C9); the runner reaches it from here.
+netcore-difftest.workspace = true
+# The arena categories' Rust side (CONTRACTS.md erratum C-E33, M2-WP1).
+netcore-sim.workspace = true
+# The lockstep categories' Rust side (CONTRACTS.md erratum C-E34, M2-WP2).
+netcore-lockstep.workspace = true
+# The replication categories' Rust side (CONTRACTS.md erratum C-E35, M2-WP3).
+netcore-replication.workspace = true
+# The async categories' Rust side (async-log.md §6, M2-WP25).
+netcore-async.workspace = true
+# Manifest digests, and the Rust side of the kernel digests (WP2).
+sha2.workspace = true
+# The C8 JSON, through the `Value` API only, with no derive.
+serde_json.workspace = true
+
+[lints]
+workspace = true

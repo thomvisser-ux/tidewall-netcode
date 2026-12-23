@@ -1,0 +1,26 @@
+{"case":"default","in":{"bytes":"203c0200"},"out":{"tickRate":60,"snapshotEveryTicks":2},"note":"TS defaults, before the first tick"}
+{"case":"later","in":{"bytes":"201e032a"},"out":{"tickRate":30,"snapshotEveryTicks":3}}
+{"case":"min","in":{"bytes":"20010100"},"out":{"tickRate":1,"snapshotEveryTicks":1}}
+{"case":"max","in":{"bytes":"20e807ffffffff0fffffffff0f"},"out":{"tickRate":1000,"snapshotEveryTicks":4294967295},"note":"the longest Welcome: serverTick + 1 is 2^32 − 1"}
+{"case":"server-tick-any","in":{"bytes":"203c028080808008"},"out":{"tickRate":60,"snapshotEveryTicks":2},"note":"serverTick + 1 is read and discarded"}
+{"case":"empty","in":{"bytes":""},"out":"reject","note":"truncated: an empty message"}
+{"case":"type-00","in":{"bytes":"003c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"type-10","in":{"bytes":"103c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"type-12","in":{"bytes":"123c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"type-21","in":{"bytes":"213c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"type-23","in":{"bytes":"233c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"type-2f","in":{"bytes":"2f3c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"type-30","in":{"bytes":"303c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"type-ff","in":{"bytes":"ff3c0200"},"out":"reject","note":"unexpected type: no Welcome or Snapshot"}
+{"case":"truncated-1","in":{"bytes":"20"},"out":"reject","note":"truncated: 1 of 4 bytes"}
+{"case":"truncated-2","in":{"bytes":"203c"},"out":"reject","note":"truncated: 2 of 4 bytes"}
+{"case":"truncated-3","in":{"bytes":"203c02"},"out":"reject","note":"truncated: 3 of 4 bytes"}
+{"case":"non-canonical-tick-rate","in":{"bytes":"20bc000200"},"out":"reject","note":"non-canonical varint: tickRate"}
+{"case":"non-canonical-every","in":{"bytes":"203c82800000"},"out":"reject","note":"non-canonical varint: snapshotEveryTicks"}
+{"case":"non-canonical-server-tick","in":{"bytes":"203c028000"},"out":"reject","note":"non-canonical varint: serverTick + 1"}
+{"case":"varu-overflow","in":{"bytes":"203c02ffffffff10"},"out":"reject","note":"out of range: a fifth varU byte above 0x0f"}
+{"case":"tick-rate-0","in":{"bytes":"20000200"},"out":"reject","note":"out of range: tickRate 0"}
+{"case":"tick-rate-1001","in":{"bytes":"20e9070200"},"out":"reject","note":"out of range: tickRate 1001"}
+{"case":"every-0","in":{"bytes":"203c0000"},"out":"reject","note":"out of range: snapshotEveryTicks 0"}
+{"case":"trailing","in":{"bytes":"203c020000"},"out":"reject","note":"trailing bytes: one byte after the Welcome"}
+{"case":"trailing-before-range","in":{"bytes":"2000000007"},"out":"reject","note":"trailing bytes: read before the ranges (TS order)"}

@@ -1,0 +1,32 @@
+{"case":"empty-run","in":{"bytes":"110000000000"},"out":{"confirmedTick":-1,"startTick":0,"inputs":[]}}
+{"case":"one","in":{"bytes":"11000001010600"},"out":{"confirmedTick":-1,"startTick":0,"inputs":[6]}}
+{"case":"repeats","in":{"bytes":"110b0b062906040500"},"out":{"confirmedTick":10,"startTick":11,"inputs":[6,6,6,4,4,5]}}
+{"case":"thirty-two","in":{"bytes":"11010120e398c6b10c060506050605060506050605060500"},"out":{"confirmedTick":0,"startTick":1,"inputs":[6,5,5,5,5,6,5,5,5,5,6,5,5,5,5,6,5,5,5,5,6,5,5,5,5,6,5,5,5,5,6,5]}}
+{"case":"hash","in":{"bytes":"111e1e020105011eefbeadde"},"out":{"confirmedTick":29,"startTick":30,"inputs":[5,5],"hashTick":30,"hash":3735928559}}
+{"case":"hash-tick-max","in":{"bytes":"110606000001ffffffff0f00000000"},"out":{"confirmedTick":5,"startTick":6,"inputs":[],"hashTick":4294967295,"hash":0},"note":"hashTick is raw: any varU"}
+{"case":"start-max","in":{"bytes":"11ffffffff0fffffffff0f02011100"},"out":{"confirmedTick":4294967294,"startTick":4294967295,"inputs":[17,17]},"note":"startTick is raw: any varU"}
+{"case":"lenient-mask","in":{"bytes":"1100000203060600"},"out":{"confirmedTick":-1,"startTick":0,"inputs":[6,6]},"note":"E9: a set bit on an unchanged item is accepted"}
+{"case":"empty","in":{"bytes":""},"out":"reject","note":"truncated: no type byte"}
+{"case":"type-10","in":{"bytes":"100000000000"},"out":"reject","note":"out of range: a type the server does not accept"}
+{"case":"type-12","in":{"bytes":"120000000000"},"out":"reject","note":"out of range: a type the server does not accept"}
+{"case":"type-21","in":{"bytes":"210000000000"},"out":"reject","note":"out of range: a type the server does not accept"}
+{"case":"type-30","in":{"bytes":"300000000000"},"out":"reject","note":"out of range: a type the server does not accept"}
+{"case":"type-ff","in":{"bytes":"ff0000000000"},"out":"reject","note":"out of range: a type the server does not accept"}
+{"case":"count-33","in":{"bytes":"11000021"},"out":"reject","note":"over a field maximum: 33 inputs"}
+{"case":"mask-above-count","in":{"bytes":"1100000103060600"},"out":"reject","note":"out of range: a run bit at or above the count"}
+{"case":"run-without-bit-0","in":{"bytes":"11000002020600"},"out":"reject","note":"out of range: a non-empty run without bit 0"}
+{"case":"empty-run-with-mask","in":{"bytes":"110000000100"},"out":"reject","note":"out of range: an empty run with a non-zero mask"}
+{"case":"input-out-of-range","in":{"bytes":"11000001012000"},"out":"reject","note":"out of range: an arena input with bit 5 set"}
+{"case":"has-hash-2","in":{"bytes":"110000000002"},"out":"reject","note":"out of range: hasHash 2"}
+{"case":"start-non-canonical","in":{"bytes":"1100838000000000"},"out":"reject","note":"non-canonical varint: startTick 3 padded"}
+{"case":"ack-overflow","in":{"bytes":"11ffffffff1f00000000"},"out":"reject","note":"out of range: a fifth varint byte above 0x0f"}
+{"case":"truncated-1","in":{"bytes":"11"},"out":"reject","note":"truncated: 1 of 12 bytes"}
+{"case":"truncated-2","in":{"bytes":"111e"},"out":"reject","note":"truncated: 2 of 12 bytes"}
+{"case":"truncated-3","in":{"bytes":"111e1e"},"out":"reject","note":"truncated: 3 of 12 bytes"}
+{"case":"truncated-4","in":{"bytes":"111e1e01"},"out":"reject","note":"truncated: 4 of 12 bytes"}
+{"case":"truncated-5","in":{"bytes":"111e1e0101"},"out":"reject","note":"truncated: 5 of 12 bytes"}
+{"case":"truncated-6","in":{"bytes":"111e1e010105"},"out":"reject","note":"truncated: 6 of 12 bytes"}
+{"case":"truncated-7","in":{"bytes":"111e1e01010501"},"out":"reject","note":"truncated: 7 of 12 bytes"}
+{"case":"truncated-8","in":{"bytes":"111e1e010105011e"},"out":"reject","note":"truncated: 8 of 12 bytes"}
+{"case":"truncated-11","in":{"bytes":"111e1e010105011e070000"},"out":"reject","note":"truncated: 11 of 12 bytes"}
+{"case":"trailing","in":{"bytes":"111e1e010105011e0700000000"},"out":"reject","note":"trailing bytes: one byte after the message"}

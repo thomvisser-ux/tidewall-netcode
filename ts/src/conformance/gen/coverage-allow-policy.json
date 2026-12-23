@@ -1,0 +1,36 @@
+{
+  "class": "local-policy-or-timer",
+  "description": "C8's named class: local-policy steps (budgets, limiters, capacity) and timers. Vectors run them non-binding under the C7 reference policy and carry no time, so no vector reaches them; the WP-T regression tests cover them. Each entry names an in-scope branch by file and anchor: source text that occurs exactly once in the file (any whitespace run matches any whitespace run) and holds the first non-blank character of exactly one uncovered branch. Anchors, not line numbers, so an edit elsewhere in the file moves nothing.",
+  "entries": [
+    {
+      "file": "src/net/server.ts",
+      "anchor": "this.policy.takeHandshake(from, now); if (charge === null) {",
+      "reason": "ConnectRequest step 4 (local): the handshake budget. The reference policy never refuses (C7); test/dos.test.ts and test/policy.test.ts cover the limiter."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (!this.policy.admitsHandshake(this.byId.size, this.pending.size)) {",
+      "reason": "ConnectRequest step 10 (local): capacity. The reference policy always admits (C7); test/policy.test.ts covers the caps."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "p.verify.take(now); if (charge === null) {",
+      "reason": "ChallengeResponse step 1 (local): the handshake state's verify budget. The reference policy never refuses (C7); test/dos.test.ts covers the budget."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (!this.policy.admitsConnection(this.byId.size)) {",
+      "reason": "ChallengeResponse step 5 (local): capacity. The reference policy always admits (C7); test/policy.test.ts covers it."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "gate.take(now); if (charge === null) {",
+      "reason": "Data step 1 (local): the connection's verify budget, or for an implausible counter the server-wide implausible-counter pool (C-E12). The reference policy never refuses (C7); test/spoof-flood.test.ts and test/dos.test.ts cover the budgets."
+    },
+    {
+      "file": "src/net/server.ts",
+      "anchor": "if (!conn.postAuth.take(now)) {",
+      "reason": "Data step 5 (local): the post-authentication rate limit. The reference policy never refuses (C7); test/dos.test.ts covers it."
+    }
+  ]
+}

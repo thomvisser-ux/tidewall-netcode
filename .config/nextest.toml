@@ -1,0 +1,12 @@
+# The gates' bound on one test's time (M2-WP19 fix round 2, review IJKL-4): a test that hangs is
+# terminated and fails, rather than hanging tools/check.sh, the pre-push hook or a CI job. The
+# slowest test runs about 3 minutes on the development PC (t8_a_flip, below); the rest at most
+# about 100 s, so 5 minutes is a hang, not a slow machine.
+
+[profile.default]
+slow-timeout = { period = "60s", terminate-after = 5 }
+
+# netcore-proto's C7v2 T8 sweep flips every bit of every handshake message: about 195 s here.
+[[profile.default.overrides]]
+filter = "test(=conn::v2::tests::t8_a_flip_in_each_handshake_message_never_connects)"
+slow-timeout = { period = "120s", terminate-after = 5 }

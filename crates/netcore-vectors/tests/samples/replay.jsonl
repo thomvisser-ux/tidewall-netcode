@@ -1,0 +1,2 @@
+{"case":"replay-c","in":{"ops":[{"op":"check","counter":"5"},{"op":"check","counter":"5"},{"op":"commit","counter":"5"},{"op":"commit","counter":"5"}]},"out":{"results":[true,true,true,false]}}
+{"case":"replay-limit","in":{"ops":[{"op":"commit","counter":"9007199254740991"},{"op":"check","counter":"9007199254740992"},{"op":"check","counter":"9007199254740991"}]},"out":{"results":[true,false,false]}}

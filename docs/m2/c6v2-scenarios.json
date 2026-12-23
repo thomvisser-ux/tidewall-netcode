@@ -1,0 +1,1972 @@
+{
+ "schema": 1,
+ "contract": "docs/m2/CONTRACTS.md C6v2 (Scenario rows). Written by M2-WP12 from that table; M2-WP14 owns it from here, and every later change is an M2 erratum, as C6's file was.",
+ "units": "Times in microseconds (names ending Us), probabilities in parts per million (names ending Ppm), sizes in bytes. Every value is an integer.",
+ "notes": [
+  "driver exit9: the exit 9 sim runs the named rows of docs/m1/c6-scenarios.json, on their seeds, with the breaker in each endpoint's seam. sender is that file's sender. rtoPredicateUs: the sender's RTO reaches this before its close. closeFloorUs: the earliest congestion close, either endpoint, comes at least this long after the first send.",
+  "driver link: a C6-level link, half the RTT each way, one splitmix64 stream per direction (seed XOR 0xB4EA000000000001 for 0 to 1, XOR 0xB4EA000000000002 for 1 to 0), one draw per datagram, reduced mod 1000000 and compared with the ppm. Endpoint 0 is the server role, endpoint 1 the client role. A run ends at horizonUs.",
+  "dir: per direction [0 to 1, 1 to 0]. A datagram is large when its UDP payload exceeds largeOverBytes (null: none is); it is lost at largePpm if large, smallPpm otherwise.",
+  "duty: the loss applies to datagrams sent at t with (t + phaseUs) mod periodUs < lossyUs, and a large datagram sent in the clean part arrives lateUs later. Null: the loss always applies.",
+  "periodic: submissions per endpoint, every everyUs from everyUs on, reliable or not; count, if present, bounds them. bulk: reliable messages submitted at the start, per endpoint. blackout: every datagram either way sent in [startUs, startUs + durationUs) is dropped.",
+  "Link rows use one Config: every maximum 1 MiB, send history 256, reliable queue 4 MiB, unreliable queue 64 KiB. A submission refused with backpressure is counted, never fatal.",
+  "expect per endpoint: trip, no_trip, or any. Seeds: the sweep's (docs/m2/baselines/breaker-sweep-v1.txt)."
+ ],
+ "rows": [
+  {
+   "row": "exit9-a-g",
+   "driver": "exit9",
+   "m1Rows": "every row of docs/m1/c6-scenarios.json but (h), on all its seeds",
+   "expect": {
+    "sender": "no_trip",
+    "receiver": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-h",
+   "driver": "exit9",
+   "m1Rows": "h",
+   "expect": {
+    "sender": "trip",
+    "receiver": "any",
+    "closeFloorUs": 63000000,
+    "rtoPredicateUs": 60000000
+   }
+  },
+  {
+   "row": "exit2-impaired",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1,
+     5000,
+     65536,
+     1048576
+    ],
+    [
+     1,
+     5000,
+     65536,
+     1048576
+    ]
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 10000,
+      "bytes": 100,
+      "reliable": false,
+      "count": 1000
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 4000000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   },
+   "note": "C10's transcript both ways. C10's reordering and duplication are left out: they move arrivals by far less than a loss deadline; (e) carries them on the exit 9 sim."
+  },
+  {
+   "row": "c-e32-case1",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": null
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": null
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "c-e32-case2",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 990000,
+     "largeOverBytes": 200,
+     "duty": null
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 990000,
+     "largeOverBytes": 200,
+     "duty": null
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "c-e32-duty-9-15-case1",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 15000000,
+      "lossyUs": 9000000,
+      "phaseUs": 0,
+      "lateUs": 0
+     }
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 15000000,
+      "lossyUs": 9000000,
+      "phaseUs": 0,
+      "lateUs": 0
+     }
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "c-e32-duty-9-15-case2",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 990000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 15000000,
+      "lossyUs": 9000000,
+      "phaseUs": 0,
+      "lateUs": 0
+     }
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 990000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 15000000,
+      "lossyUs": 9000000,
+      "phaseUs": 0,
+      "lateUs": 0
+     }
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "c-e32-duty-3-5",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 3000000,
+      "phaseUs": 0,
+      "lateUs": 0
+     }
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 3000000,
+      "phaseUs": 0,
+      "lateUs": 0
+     }
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "c-e32-late-2.5-5-170",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 2500000,
+      "phaseUs": 0,
+      "lateUs": 170000
+     }
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 2500000,
+      "phaseUs": 0,
+      "lateUs": 170000
+     }
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "c-e32-late-2.35-5-150",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 2350000,
+      "phaseUs": 0,
+      "lateUs": 150000
+     }
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 2350000,
+      "phaseUs": 0,
+      "lateUs": 150000
+     }
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "c-e32-late-2.25-5-180",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 2250000,
+      "phaseUs": 0,
+      "lateUs": 180000
+     }
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 5000000,
+      "lossyUs": 2250000,
+      "phaseUs": 0,
+      "lateUs": 180000
+     }
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 120000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any"
+   }
+  },
+  {
+   "row": "exit9-c-extended-500",
+   "driver": "link",
+   "rttUs": 300000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 500000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-e-extended-500",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1,
+     5000,
+     65536,
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 500000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-c-extended-1000",
+   "driver": "link",
+   "rttUs": 300000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 1000000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-e-extended-1000",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1,
+     5000,
+     65536,
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 1000000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-c-extended-2000",
+   "driver": "link",
+   "rttUs": 300000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 2000000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-e-extended-2000",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1,
+     5000,
+     65536,
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 2000000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-c-extended-4000",
+   "driver": "link",
+   "rttUs": 300000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 4000000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "exit9-e-extended-4000",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    10000,
+    10000
+   ],
+   "bulk": [
+    [
+     1,
+     5000,
+     65536,
+     1048576
+    ],
+    []
+   ],
+   "periodic": [
+    [],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 4000000,
+    "durationUs": 3000000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "r2-degraded-l32",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [
+     65536
+    ],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 300,
+      "reliable": false
+     }
+    ],
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 60,
+      "reliable": false
+     }
+    ]
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   },
+   "note": "C6v2's row is DST on the Rust server (M2-WP20). This is the TS reading: the degraded connection alone, L32's traffic shape, since the breaker reads only its own connection (resilience.md \u00a71.1)."
+  },
+  {
+   "row": "r2-degraded-r32",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 33333,
+      "bytes": 1100,
+      "reliable": false
+     }
+    ],
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 60,
+      "reliable": false
+     }
+    ]
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   },
+   "note": "As r2-degraded-l32, R32's traffic shape: a 1,100-byte snapshot at 30 Hz down, inputs at 60 Hz up."
+  },
+  {
+   "row": "outage-8.5s-phase-0",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [
+     65536
+    ],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 300,
+      "reliable": false
+     }
+    ],
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 60,
+      "reliable": false
+     }
+    ]
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 10000000,
+    "durationUs": 8500000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "outage-8.5s-phase-300",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [
+     65536
+    ],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 300,
+      "reliable": false
+     }
+    ],
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 60,
+      "reliable": false
+     }
+    ]
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 10300000,
+    "durationUs": 8500000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "outage-8.5s-phase-500",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [
+     65536
+    ],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 300,
+      "reliable": false
+     }
+    ],
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 60,
+      "reliable": false
+     }
+    ]
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 10500000,
+    "durationUs": 8500000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "outage-8.5s-phase-800",
+   "driver": "link",
+   "rttUs": 500000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [
+     65536
+    ],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 300,
+      "reliable": false
+     }
+    ],
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 60,
+      "reliable": false
+     }
+    ]
+   ],
+   "dir": [
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 100000,
+     "largePpm": 100000,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 10800000,
+    "durationUs": 8500000
+   },
+   "horizonUs": 60000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "no_trip",
+    "ep1": "no_trip"
+   }
+  },
+  {
+   "row": "retrip-outage-25s",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 300,
+      "reliable": false
+     }
+    ],
+    [
+     {
+      "everyUs": 16667,
+      "bytes": 60,
+      "reliable": false
+     }
+    ]
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": {
+    "startUs": 1000000,
+    "durationUs": 25000000
+   },
+   "horizonUs": 70000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "trip",
+    "ep0Trips": 2
+   },
+   "note": "M2-E7: the window slides across the floor, so a healed outage this long takes a second trip and no close. Link-level: on a real connection the 5 s inactivity close comes first."
+  },
+  {
+   "row": "retrip-duty-10-20-late-170",
+   "driver": "link",
+   "rttUs": 100000,
+   "flushUs": [
+    16667,
+    16667
+   ],
+   "bulk": [
+    [],
+    []
+   ],
+   "periodic": [
+    [
+     {
+      "everyUs": 100000,
+      "bytes": 40,
+      "reliable": true
+     },
+     {
+      "everyUs": 100000,
+      "bytes": 1163,
+      "reliable": true
+     }
+    ],
+    []
+   ],
+   "dir": [
+    {
+     "smallPpm": 0,
+     "largePpm": 1000000,
+     "largeOverBytes": 200,
+     "duty": {
+      "periodUs": 20000000,
+      "lossyUs": 10000000,
+      "phaseUs": 0,
+      "lateUs": 170000
+     }
+    },
+    {
+     "smallPpm": 0,
+     "largePpm": 0,
+     "largeOverBytes": null,
+     "duty": null
+    }
+   ],
+   "blackout": null,
+   "horizonUs": 300000000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "expect": {
+    "ep0": "trip",
+    "ep1": "any",
+    "ep0Trips": 3,
+    "ep0CloseByUs": 70000000
+   },
+   "note": "M2-E7: a tripping peer that times its losses, closed at its third trip. With the window reset at exit the same peer drew 17.1 MB and closed at 85 s; M2-WP20 rechecks."
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+import { testKey } from '../../examples/zz-relay.ts';
+console.log('LOADED', typeof testKey);

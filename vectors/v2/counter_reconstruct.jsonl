@@ -1,0 +1,16 @@
+{"case":"rc-a-1","in":{"highest":"229375","low":0},"out":{"counter":"262144"},"note":"c + 2^15 = e: moves up by 2^16"}
+{"case":"rc-a-2","in":{"highest":"229375","low":1},"out":{"counter":"196609"},"note":"c + 2^15 = e + 1: stays"}
+{"case":"rc-b-1","in":{"highest":"229375","low":65535},"out":{"counter":"262143"},"note":"c = e + 2^15 − 1 above e mod 2^16: stays below"}
+{"case":"rc-b-2","in":{"highest":"196608","low":32769},"out":{"counter":"229377"},"note":"c = e + 2^15: stays"}
+{"case":"rc-b-3","in":{"highest":"196608","low":32770},"out":{"counter":"163842"},"note":"c = e + 2^15 + 1: moves down by 2^16"}
+{"case":"rc-c-1","in":{"highest":"131070","low":0},"out":{"counter":"131072"},"note":"the 2^16 wrap forward"}
+{"case":"rc-c-2","in":{"highest":"2882404336","low":16},"out":{"counter":"2882404368"},"note":"the 2^16 wrap forward, high in the range"}
+{"case":"rc-d-1","in":{"highest":"131077","low":65534},"out":{"counter":"131070"},"note":"back across the wrap"}
+{"case":"rc-d-2","in":{"highest":"2882404356","low":65520},"out":{"counter":"2882404336"},"note":"back across the wrap, high in the range"}
+{"case":"rc-e-1","in":{"highest":"0","low":65535},"out":{"counter":"65535"},"note":"near 0 the lower alias does not exist: stays above e + 2^15"}
+{"case":"rc-e-2","in":{"highest":"0","low":1},"out":{"counter":"1"},"note":"from the first committed counter"}
+{"case":"rc-f-1","in":{"highest":"9007199254740990","low":65535},"out":{"counter":"9007199254740991"},"note":"2^53 − 1, the last counter"}
+{"case":"rc-f-2","in":{"highest":"9007199254740990","low":0},"out":"reject","note":"a result of 2^53: IGNORE (counter)"}
+{"case":"rc-f-3","in":{"highest":"9007199254740991","low":1},"out":"reject","note":"H at 2^53 − 1: every result is past the limit"}
+{"case":"rc-g-1","in":{"highest":"4503599627370501","low":3},"out":{"counter":"4503599627370499"},"note":"past 2^52, where the reference switches arithmetic"}
+{"case":"rc-g-2","in":{"highest":"4503599627370495","low":0},"out":{"counter":"4503599627370496"},"note":"H at 2^52 − 1, the last on the Number path: the result crosses 2^52"}

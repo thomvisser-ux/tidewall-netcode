@@ -1,0 +1,37 @@
+[package]
+name = "netcore-server"
+description = "The server: a sans-IO shard, admission, the local allocation agent and the runtime glue (docs/m2/CONTRACTS.md C19)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-base.workspace = true
+netcore-proto.workspace = true
+netcore-sim.workspace = true
+netcore-lockstep.workspace = true
+netcore-replication.workspace = true
+# The runtime glue (C19 › The runtime; SPEC §4.7), behind `runtime`: netcore-dst builds the shard
+# without it, so DST never builds tokio or a socket. tokio: T1 (SPEC §4.9), the current-thread
+# runtime and its timer only.
+netcore-io = { path = "../netcore-io", optional = true }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt", "time"], optional = true }
+
+[dev-dependencies]
+# The unit tests read the endpoint's used-token entries (C7v2's canonical state) to check R13 at
+# every instant (Done (8)); the library and netcore-dst build without the hooks.
+netcore-proto = { workspace = true, features = ["test-hooks"] }
+# The runtime tests inject the send refusals no loopback produces (`WouldBlock`; fix round 1, C).
+netcore-io = { path = "../netcore-io", features = ["test-hooks"] }
+
+[features]
+# The runtime glue (a tokio runtime per core and the io driver); netcore-dst drives the shard
+# without it (C19).
+default = ["runtime"]
+runtime = ["dep:netcore-io", "dep:tokio"]
+# The commit records DST's R2 projection reads (C15v2; test only).
+test-hooks = ["netcore-lockstep/test-hooks"]
+
+[lints]
+workspace = true

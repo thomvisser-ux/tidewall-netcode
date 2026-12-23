@@ -1,0 +1,563 @@
+# Outside the workspace, with its own lockfile (CONTRACTS.md crate graph). One target per
+# CONTRACTS.md C9 target, and per C9v2 target (docs/m2/CONTRACTS.md). Owned by WP10; WP0 pre-creates the targets as stubs.
+[package]
+name = "netcore-fuzz"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+netcore-proto = { path = "../crates/netcore-proto", features = ["test-hooks"] }
+netcore-difftest = { path = "../crates/netcore-difftest" }
+# M2-WP1's codec targets (sim_arena_*); a workspace crate, no new third-party dependency.
+netcore-sim = { path = "../crates/netcore-sim" }
+# M2-WP2's lockstep targets (lockstep_*); a workspace crate, no new third-party dependency.
+# test-hooks: lockstep_sequence reads the client's work bounds (review H).
+netcore-lockstep = { path = "../crates/netcore-lockstep", features = ["test-hooks"] }
+# M2-WP3's replication targets (replication_*); a workspace crate, no new third-party dependency.
+netcore-replication = { path = "../crates/netcore-replication" }
+# M2-WP25's target (async_log); a workspace crate, no new third-party dependency.
+netcore-async = { path = "../crates/netcore-async" }
+
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)", "cfg(netcore_canary)"] }
+
+# The workspace denies these too; fuzz/ sits outside it (coding preferences).
+[lints.clippy]
+todo = "deny"
+unimplemented = "deny"
+
+# C9 0x01
+[[bin]]
+name = "varu"
+path = "fuzz_targets/varu.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x02
+[[bin]]
+name = "vari"
+path = "fuzz_targets/vari.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x03
+[[bin]]
+name = "primitives"
+path = "fuzz_targets/primitives.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x04
+[[bin]]
+name = "runs"
+path = "fuzz_targets/runs.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x05
+[[bin]]
+name = "rows"
+path = "fuzz_targets/rows.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x06
+[[bin]]
+name = "sealed_header"
+path = "fuzz_targets/sealed_header.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x07
+[[bin]]
+name = "connect_request"
+path = "fuzz_targets/connect_request.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x08
+[[bin]]
+name = "token_plaintext"
+path = "fuzz_targets/token_plaintext.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x09
+[[bin]]
+name = "token_open_random"
+path = "fuzz_targets/token_open_random.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x0A
+[[bin]]
+name = "client_token"
+path = "fuzz_targets/client_token.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x0B
+[[bin]]
+name = "reliable_packet_decode"
+path = "fuzz_targets/reliable_packet_decode.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x0C
+[[bin]]
+name = "replay_ops"
+path = "fuzz_targets/replay_ops.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x0D
+[[bin]]
+name = "reliable_receiver_trace"
+path = "fuzz_targets/reliable_receiver_trace.rs"
+test = false
+doc = false
+bench = false
+
+# C9 0x0E
+[[bin]]
+name = "conn_trace"
+path = "fuzz_targets/conn_trace.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x0F (M2-WP21)
+[[bin]]
+name = "keyschedule"
+path = "fuzz_targets/keyschedule.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x10 (M2-WP21)
+[[bin]]
+name = "cookie"
+path = "fuzz_targets/cookie.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x11 (M2-WP21)
+[[bin]]
+name = "token_v2"
+path = "fuzz_targets/token_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x12 (M2-WP21)
+[[bin]]
+name = "connect_request_v2"
+path = "fuzz_targets/connect_request_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x13 (M2-WP21)
+[[bin]]
+name = "cookie_reply"
+path = "fuzz_targets/cookie_reply.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x14 (M2-WP21)
+[[bin]]
+name = "challenge"
+path = "fuzz_targets/challenge.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x15 (M2-WP21)
+[[bin]]
+name = "challenge_response"
+path = "fuzz_targets/challenge_response.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x16 (M2-WP21)
+[[bin]]
+name = "refuse"
+path = "fuzz_targets/refuse.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x17 (M2-WP21)
+[[bin]]
+name = "refuse_plaintext"
+path = "fuzz_targets/refuse_plaintext.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x19 (M2-WP21)
+[[bin]]
+name = "blob"
+path = "fuzz_targets/blob.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x1A (M2-WP21)
+[[bin]]
+name = "addr_set"
+path = "fuzz_targets/addr_set.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x1B (M2-WP21)
+[[bin]]
+name = "client_token_v2"
+path = "fuzz_targets/client_token_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x1C (M2-WP21)
+[[bin]]
+name = "short_header"
+path = "fuzz_targets/short_header.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x1D (M2-WP21)
+[[bin]]
+name = "counter_reconstruct"
+path = "fuzz_targets/counter_reconstruct.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x1E (M2-WP21)
+[[bin]]
+name = "reliable_packet_v2"
+path = "fuzz_targets/reliable_packet_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x1F (M2-WP21)
+[[bin]]
+name = "disconnect"
+path = "fuzz_targets/disconnect.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x20 (M2-WP21)
+[[bin]]
+name = "lockstep_state_v2"
+path = "fuzz_targets/lockstep_state_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x21 (M2-WP21)
+[[bin]]
+name = "lockstep_inputs_v2"
+path = "fuzz_targets/lockstep_inputs_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x22 (M2-WP21)
+[[bin]]
+name = "lockstep_confirm_v2"
+path = "fuzz_targets/lockstep_confirm_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x23 (M2-WP21)
+[[bin]]
+name = "replication_welcome_v2"
+path = "fuzz_targets/replication_welcome_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x24 (M2-WP21)
+[[bin]]
+name = "replication_input_v2"
+path = "fuzz_targets/replication_input_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x25 (M2-WP21)
+[[bin]]
+name = "replication_snapshot_v2"
+path = "fuzz_targets/replication_snapshot_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x26 (M2-WP21)
+[[bin]]
+name = "replication_apply_v2"
+path = "fuzz_targets/replication_apply_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x27 (M2-WP21)
+[[bin]]
+name = "receiver_trace_v2"
+path = "fuzz_targets/receiver_trace_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x28 (M2-WP21)
+[[bin]]
+name = "handshake_trace_v2"
+path = "fuzz_targets/handshake_trace_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x29 (M2-WP21)
+[[bin]]
+name = "key_phase_trace_v2"
+path = "fuzz_targets/key_phase_trace_v2.rs"
+test = false
+doc = false
+bench = false
+
+# C9v2 0x2A (M2-WP21)
+[[bin]]
+name = "migration_trace_v2"
+path = "fuzz_targets/migration_trace_v2.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP1: the arena input codec (docs/m2/CONTRACTS.md C14; not a C9 target)
+[[bin]]
+name = "sim_arena_input"
+path = "fuzz_targets/sim_arena_input.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP1: the arena state codec (docs/m2/CONTRACTS.md C14; not a C9 target)
+[[bin]]
+name = "sim_arena_state"
+path = "fuzz_targets/sim_arena_state.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP15: the v2 lockstep server's Inputs handling (docs/m2/CONTRACTS.md C15v2; not a C9 target)
+[[bin]]
+name = "lockstep_v2_inputs"
+path = "fuzz_targets/lockstep_v2_inputs.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP17: tictactoe's input codec (docs/m2/CONTRACTS.md C14; not a C9 target)
+[[bin]]
+name = "sim_tictactoe_input"
+path = "fuzz_targets/sim_tictactoe_input.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP15: a v2 lockstep client's State handling (docs/m2/CONTRACTS.md C15v2; not a C9 target)
+[[bin]]
+name = "lockstep_v2_state"
+path = "fuzz_targets/lockstep_v2_state.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP15: a v2 lockstep client's Confirm handling (docs/m2/CONTRACTS.md C15v2; not a C9 target)
+[[bin]]
+name = "lockstep_v2_confirm"
+path = "fuzz_targets/lockstep_v2_confirm.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP15: sequences of calls on one v2 lockstep session (docs/m2/CONTRACTS.md C15v2; not a C9 target)
+[[bin]]
+name = "lockstep_v2_sequence"
+path = "fuzz_targets/lockstep_v2_sequence.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP17: tictactoe's state codec and step (docs/m2/CONTRACTS.md C14; not a C9 target)
+[[bin]]
+name = "sim_tictactoe_state"
+path = "fuzz_targets/sim_tictactoe_state.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP2: the lockstep server's Inputs handling (docs/m2/CONTRACTS.md C15; not a C9 target)
+[[bin]]
+name = "lockstep_inputs"
+path = "fuzz_targets/lockstep_inputs.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP2: a lockstep client's State handling (docs/m2/CONTRACTS.md C15; not a C9 target)
+[[bin]]
+name = "lockstep_state"
+path = "fuzz_targets/lockstep_state.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP2: a lockstep client's Confirm handling (docs/m2/CONTRACTS.md C15; not a C9 target)
+[[bin]]
+name = "lockstep_confirm"
+path = "fuzz_targets/lockstep_confirm.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP2 review H: sequences of server messages on one lockstep client (C15; not a C9 target)
+[[bin]]
+name = "lockstep_sequence"
+path = "fuzz_targets/lockstep_sequence.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP16: the v2 replication server's Input path (docs/m2/CONTRACTS.md C15v2; not a C9 target)
+[[bin]]
+name = "replication_v2_input"
+path = "fuzz_targets/replication_v2_input.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP16: the v2 replication client's Welcome and Snapshot path (docs/m2/CONTRACTS.md C15v2; not a C9 target)
+[[bin]]
+name = "replication_v2_snapshot"
+path = "fuzz_targets/replication_v2_snapshot.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP3: the replication server's Input decoder (docs/m2/CONTRACTS.md C15; not a C9 target)
+[[bin]]
+name = "replication_input"
+path = "fuzz_targets/replication_input.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP3: the replication client's Snapshot decode-and-apply (docs/m2/CONTRACTS.md C15; not a C9 target)
+[[bin]]
+name = "replication_snapshot"
+path = "fuzz_targets/replication_snapshot.rs"
+test = false
+doc = false
+bench = false
+
+# M2-WP13: the wire v2 decoders (C3v2), not differential.
+[[bin]]
+name = "v2_connect_request"
+path = "fuzz_targets/v2_connect_request.rs"
+test = false
+
+[[bin]]
+name = "v2_cookie_reply"
+path = "fuzz_targets/v2_cookie_reply.rs"
+test = false
+
+[[bin]]
+name = "v2_challenge"
+path = "fuzz_targets/v2_challenge.rs"
+test = false
+
+[[bin]]
+name = "v2_challenge_response"
+path = "fuzz_targets/v2_challenge_response.rs"
+test = false
+
+[[bin]]
+name = "v2_refuse"
+path = "fuzz_targets/v2_refuse.rs"
+test = false
+
+[[bin]]
+name = "v2_token_plaintext"
+path = "fuzz_targets/v2_token_plaintext.rs"
+test = false
+
+[[bin]]
+name = "v2_client_token"
+path = "fuzz_targets/v2_client_token.rs"
+test = false
+
+[[bin]]
+name = "v2_blob_plaintext"
+path = "fuzz_targets/v2_blob_plaintext.rs"
+test = false
+
+[[bin]]
+name = "v2_short_header"
+path = "fuzz_targets/v2_short_header.rs"
+test = false
+
+[[bin]]
+name = "v2_disconnect"
+path = "fuzz_targets/v2_disconnect.rs"
+test = false
+
+[[bin]]
+name = "v2_addr_set"
+path = "fuzz_targets/v2_addr_set.rs"
+test = false
+
+[[bin]]
+name = "v2_open_blob"
+path = "fuzz_targets/v2_open_blob.rs"
+test = false
+
+[[bin]]
+name = "v2_reliable_plaintext"
+path = "fuzz_targets/v2_reliable_plaintext.rs"
+test = false
+
+[[bin]]
+name = "async_log"
+path = "fuzz_targets/async_log.rs"
+test = false

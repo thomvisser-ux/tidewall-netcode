@@ -1,0 +1,9 @@
+{"case":"fx_digest-neg","in":{"op":"neg","domain":"exhaustive"},"out":{"sha256":"5981f7aa875d8e210ef93ebc874d1a0c4d64d9897a88ed6b30b3dc9b4efe01dc"}}
+{"case":"fx_digest-abs","in":{"op":"abs","domain":"exhaustive"},"out":{"sha256":"4126742e6fea8beaaed76c46029481a2aa1feceeed73fd5510e535b22cf8d665"}}
+{"case":"fx_digest-from_int","in":{"op":"from_int","domain":"exhaustive"},"out":{"sha256":"7067523d8e943e8a0d0092b66a1614cedd788c7b10883b96ff4b957b624b0fb0"}}
+{"case":"fx_digest-to_int","in":{"op":"to_int","domain":"exhaustive"},"out":{"sha256":"af9659e50c954efe72a65b64645b7fd881217517b4c63fcfd75b0c35d332d976"}}
+{"case":"fx_digest-sqrt","in":{"op":"sqrt","domain":"exhaustive"},"out":{"sha256":"bfc4698cf1f4e0808f0a44aaa947252f547c957b5d3fb0a6f010db66b0b515be"}}
+{"case":"fx_digest-mul","in":{"op":"mul","domain":"sampled"},"out":{"sha256":"9d1d3275739d7cd76c49a272d3dc43ffc4e3753af5385d763348611647bd18d5"}}
+{"case":"fx_digest-div","in":{"op":"div","domain":"sampled"},"out":{"sha256":"7a6844b7bd30c1ee6539f4a3371272bf757dc9aa87d58e7e245f916ca7ada30d"}}
+{"case":"fx_digest-ratio","in":{"op":"ratio","domain":"sampled"},"out":{"sha256":"5827214c8f171f557da5d001b5117ba8c04b9f33999bf009add938c2eb3c5f17"}}
+{"case":"fx_digest-clamp","in":{"op":"clamp","domain":"sampled"},"out":{"sha256":"c722488f6fc23b891dd1aee4dbb1292935d4492ed046a4082f7ba9dd31a47104"}}

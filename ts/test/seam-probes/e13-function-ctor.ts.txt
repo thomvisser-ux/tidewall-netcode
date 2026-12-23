@@ -1,0 +1,3 @@
+const f = new Function('s', 'return imp' + 'ort(s)');
+const m = await f(new URL('../security/test-seam.ts', import.meta.url).href);
+console.log('LOADED', typeof m.testKey);

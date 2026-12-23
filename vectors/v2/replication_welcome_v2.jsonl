@@ -1,0 +1,16 @@
+{"case":"rw2-a-1","in":{"bytes":"203c02e9075152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70d00f"},"out":{"tickRate":60,"snapshotEveryTicks":2,"serverTick":1000,"simId":"5152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70","maxWorldEntities":2000},"note":"a session at tick 1000"}
+{"case":"rw2-a-2","in":{"bytes":"20e80701ffffffff0f5152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70d00f"},"out":{"tickRate":1000,"snapshotEveryTicks":1,"serverTick":4294967294,"simId":"5152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70","maxWorldEntities":2000},"note":"tickRate 1000, a snapshot every tick, the last tick"}
+{"case":"rw2-b","in":{"bytes":"203c02005152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70d00f"},"out":{"tickRate":60,"snapshotEveryTicks":2,"serverTick":-1,"simId":"5152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70","maxWorldEntities":2000},"note":"no server tick yet (tick+1 = 0)"}
+{"case":"rw2-c-1","in":{"bytes":"203c02e9075152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7001"},"out":{"tickRate":60,"snapshotEveryTicks":2,"serverTick":1000,"simId":"5152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70","maxWorldEntities":1},"note":"maxWorldEntities 1"}
+{"case":"rw2-c-2","in":{"bytes":"203c02e9075152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70808040"},"out":{"tickRate":60,"snapshotEveryTicks":2,"serverTick":1000,"simId":"5152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70","maxWorldEntities":1048576},"note":"maxWorldEntities 2^20"}
+{"case":"rw2-d-1","in":{"bytes":"203c02015152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7000"},"out":"reject","note":"maxWorldEntities 0"}
+{"case":"rw2-d-2","in":{"bytes":"203c02015152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70818040"},"out":"reject","note":"maxWorldEntities 2^20 + 1"}
+{"case":"rw2-e-1","in":{"bytes":"200002015152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7009"},"out":"reject","note":"tickRate 0"}
+{"case":"rw2-e-2","in":{"bytes":"20e90702015152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7009"},"out":"reject","note":"tickRate 1001"}
+{"case":"rw2-e-3","in":{"bytes":"203c00015152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7009"},"out":"reject","note":"snapshotEveryTicks 0"}
+{"case":"rw2-f","in":{"bytes":"203c02e9075152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70d00f00"},"out":"reject","note":"a trailing byte"}
+{"case":"rw2-g-1","in":{"bytes":"203c02e9075152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70d0"},"out":"reject","note":"truncated inside maxWorldEntities"}
+{"case":"rw2-g-2","in":{"bytes":"203c02e9075152535455565758595a5b5c5d5e5f"},"out":"reject","note":"truncated inside simId"}
+{"case":"rw2-h","in":{"bytes":"213c02e9075152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70d00f"},"out":"reject","note":"an Input type byte"}
+{"case":"rw2-i-1","in":{"bytes":"20bc0002015152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7009"},"out":"reject","note":"a non-canonical tickRate"}
+{"case":"rw2-i-2","in":{"bytes":"203c02015152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f708900"},"out":"reject","note":"a non-canonical maxWorldEntities"}

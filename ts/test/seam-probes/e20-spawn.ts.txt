@@ -1,0 +1,5 @@
+// Review S-seam-3: a child process of this runtime runs a module named by a run-time path, by the
+// bare name. Planted as src/net/zz-e20-spawn.ts.
+import { spawn } from 'child_process';
+
+export const start = (): unknown => spawn(process.execPath, [new URL('../../examples/zz-relay.ts', import.meta.url).pathname]);

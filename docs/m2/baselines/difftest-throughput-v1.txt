@@ -1,0 +1,57 @@
+difftest throughput record v1 (WP10-T1; docs/m2/CONTRACTS.md C9v2 > Fuzz targets; M2-WP21 Done (7))
+
+What it answers. M1 campaign 5 ran conn_trace and receiver_trace at 3.7 M and 1.9 M executions per
+hour, against 12.7-30.1 M for the other targets (WP10-T1). The minimal trace
+Config (the queue bounds at C-E15's floor) landed before this record. This is the cost left.
+
+How it was measured.
+- Instrument: crates/netcore-difftest/src/bin/throughput.rs, release build, under cargo (it needs
+  CARGO_MANIFEST_DIR). For 3000 seeded structure-aware inputs per target (generate::input, the
+  differential test's generator), it times the Rust side alone (harness::answer), then the TS
+  oracle's round trip alone (Oracle::query to the v2 harness: framing, the pipe, TS's work), after
+  one warm-up pass of both. The pipe floor is a 1-byte varu request (no TS work), timed over 3000
+  requests after a warm-up. --per-seed times each committed seed 200 times instead.
+- Host: the development PC (i7-9800X), Windows natively (Node 24, rustc from rust-toolchain.toml)
+  and WSL2 Ubuntu (commit dbc0255), each run alone on an otherwise quiet box.
+- Wall-clock and informative: never a gate. Rerun with
+  cargo run --release -p netcore-difftest --bin throughput -- --iterations 3000
+  cargo run --release -p netcore-difftest --bin throughput -- --iterations 200 --per-seed --target reliable_receiver_trace --target conn_trace
+
+Means per input, microseconds (Linux, WSL2; pipe floor 61.7 us):
+target                   rust    ts_round_trip  ts_work  diff_execs_per_s
+decoder targets 0x01-0x0C, 0x17-0x1F
+                         0.08-1.11  74-124      13-63    7,977-13,427
+reliable_receiver_trace  1894.5  6628.5         6566.8   117
+conn_trace               2782.7  1280.8         1219.1   246
+(Windows, pipe floor 73.7 us: receiver trace 1221.2 Rust / 2837.1 TS; conn_trace 1594.4 / 2168.9;
+decoders 0.07-1.35 Rust, 83-215 TS.)
+
+Per seed (Linux), the fixed setup against the per-event cost:
+- reliable_receiver_trace, accepted seeds of 1-3 events: Rust 1100-1328 us each, TS 71-236 us
+  round trip. Rejected seeds (no core built): Rust 0.01-0.06 us. So nearly all of Rust's time is
+  building the core, not running events. s2-limit (32,768 tx packets): Rust 7118 us, TS 74,177 us.
+- conn_trace, no-events (one server, one client, no event): Rust 861 us, TS 143 us; full: Rust
+  2255 us, TS 2220 us.
+
+Attribution of the Rust setup (Windows, per seed, receiver trace). The C6 core reserves and zeroes
+its stores at construction (C-E16): the reliable send ring, max_send + 1 bytes, and max_send is
+2^20 in 0x0D's harness, so 1 MiB + 1; and the receive window, 1024 slots x 1163 bytes = 1,190,912
+bytes, which is normative (P.7 step 13, v1's 1024). Experiment, not committed: the receiver
+harness with max_send 1159 (so a 1160-byte ring) took 398-617 us per accepted seed against
+759-980 us at 2^20. So about 40% of the receiver trace's Rust setup is the 1 MiB send ring that
+no 0x0D event uses (tx events write empty plans), and most of the rest is the 1.14 MiB receive
+window's zeroing and first-touch page faults.
+
+Reading.
+- The trace targets' remaining cost is fixed per-execution setup on both sides: about 1.1-1.3 ms
+  of Rust core construction per receiver trace and 0.9 ms per connection trace (Linux), against
+  0.08-1.1 us for a decoder; and TS's own trace work, dominant for long receiver traces
+  (s2-limit: 74 ms).
+- Engineering, decided (veto open): 0x0D's harness could take max_send at the smallest value its
+  events need (no 0x0D event submits a message), cutting about 40% of its Rust setup; it changes
+  no compared output. Not done here: the receive window is normative and stays. The libFuzzer
+  rate is bounded by the sum of both sides, so the gain is about 15% of a receiver-trace
+  execution on Linux, where TS's 6.6 ms mean dominates.
+- The C9v2 decoder targets run at 9,406-13,427 differential executions per second in this
+  measurement; in the time-boxed campaign (420 s each, 6 in parallel, Linux) they ran 2.5-4.3 M
+  executions each, 21-36 M per hour.

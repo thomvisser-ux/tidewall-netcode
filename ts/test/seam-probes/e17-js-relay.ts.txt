@@ -1,0 +1,6 @@
+// Review S-seam-2: a .ts importer, a .d.ts the checker resolves the import to, and a .js relay the
+// compiler never loads but the runtime runs. Planted as src/net/zz-e17-js-relay.ts.
+import { hooks, relay } from './zz-e17-js-relay-shim.js';
+
+export const r = relay;
+export const h = hooks;

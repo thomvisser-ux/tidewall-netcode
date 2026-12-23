@@ -1,0 +1,15 @@
+[package]
+name = "netcore-async"
+description = "The async log: records, the replica's chain checks and the server's append (docs/m2/CONTRACTS.md C15 > Async). no_std + alloc."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-base.workspace = true
+# AL.4's digests (async-log.md A7): no key and no MAC, so nothing else.
+sha2.workspace = true
+
+[lints]
+workspace = true

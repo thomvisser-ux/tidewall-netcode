@@ -1,0 +1,2 @@
+const x = 2
+  * Number(1); import { testKey } from '../security/test-seam.ts'; console.log('LOADED', typeof testKey, x);

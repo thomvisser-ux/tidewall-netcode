@@ -1,0 +1,26 @@
+[package]
+name = "netcore-replication"
+description = "The replication model: wire messages, the snapshot server and the client (docs/m2/CONTRACTS.md C15). no_std + alloc."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Two test hooks, off in every shipped build (M2-WP19 fix round 4): `ReplicationServerV2::
+# read_shares_always`, so the retained limit's share pass can be measured on a session far from its
+# limit, and `read_shares_never`, so every estimate is 0 and the limit must hold regardless. Only
+# netcore-dst's tests enable it.
+test-hooks = []
+
+[dependencies]
+netcore-base.workspace = true
+netcore-proto.workspace = true
+netcore-sim.workspace = true
+
+[dev-dependencies]
+# The v2 vectors are JSON (tests/wire_v2_vectors.rs), as netcore-proto's.
+serde_json.workspace = true
+
+[lints]
+workspace = true

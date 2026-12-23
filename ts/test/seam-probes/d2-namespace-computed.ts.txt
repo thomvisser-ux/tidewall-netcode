@@ -1,0 +1,3 @@
+import * as seam from '../security/test-seam.ts';
+const E = (seam as any)['Seeded' + 'TestEntropy'];
+console.log('LOADED', typeof E);

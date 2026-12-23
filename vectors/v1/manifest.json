@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "protocolId": 1297088513,
+  "provenance": {
+    "commit": "a1f95150da60dabedd0e06feeb56b47740a40342",
+    "node": "v24.18.0"
+  },
+  "categories": {
+    "varint": {
+      "file": "varint.jsonl",
+      "class": "W",
+      "count": 66,
+      "min_count": 64,
+      "sha256": "ad403ed002c5feb52200ef5c0498428bdc343de7836fe2eb82f94cd5936f9d19"
+    },
+    "primitives": {
+      "file": "primitives.jsonl",
+      "class": "W",
+      "count": 65,
+      "min_count": 64,
+      "sha256": "6b196b3a49c60a06aaf5385eaef8b034e1d967e29b83032ad1faf3f79d8da296"
+    },
+    "aead": {
+      "file": "aead.jsonl",
+      "class": "W",
+      "count": 12,
+      "min_count": 8,
+      "sha256": "725833fb914c4a265947d09d37b2ae3a362c8f47b4abe422d3ebfa0a6b9b05cc"
+    },
+    "seq_diff": {
+      "file": "seq_diff.jsonl",
+      "class": "W",
+      "count": 36,
+      "min_count": 32,
+      "sha256": "041d6399575c00510f2eb16040d72aa5081843ccd965964984a6836691acd375"
+    },
+    "sealed_header": {
+      "file": "sealed_header.jsonl",
+      "class": "W",
+      "count": 26,
+      "min_count": 24,
+      "sha256": "378376b7d717a534c13d710e28a98a1d17ea0e59d00966cadfa1317faaa23910"
+    },
+    "seal_packet": {
+      "file": "seal_packet.jsonl",
+      "class": "W",
+      "count": 10,
+      "min_count": 8,
+      "sha256": "2ed18d99f32e93f9bfdab31c6c256139f487571527c4868d20a5fc9aca2b8930"
+    },
+    "connect_request": {
+      "file": "connect_request.jsonl",
+      "class": "W",
+      "count": 26,
+      "min_count": 24,
+      "sha256": "3e83516598678c08d53dc67cdd3e372702b12b21b1a3b44da2e0d60fcbe76825"
+    },
+    "token": {
+      "file": "token.jsonl",
+      "class": "W",
+      "count": 42,
+      "min_count": 32,
+      "sha256": "4b26c1efa43c2ce76fb177bad37240d3c7179817c9803d0ab14f41d1ad2bc4df"
+    },
+    "client_token": {
+      "file": "client_token.jsonl",
+      "class": "W",
+      "count": 19,
+      "min_count": 16,
+      "sha256": "19564478c40416a420e04fdb6ecb1636cc225eb7c1ebe9d3d5b63128dd936c82"
+    },
+    "reliable_packet": {
+      "file": "reliable_packet.jsonl",
+      "class": "W",
+      "count": 34,
+      "min_count": 32,
+      "sha256": "878a488453ad3a786303f75b9596b8244906c5885a45711c4f17f987448de1dc"
+    },
+    "runs": {
+      "file": "runs.jsonl",
+      "class": "W",
+      "count": 38,
+      "min_count": 32,
+      "sha256": "f02a4b34ecf0e1f0af276458036e73ad0c96b3547e6c1deb4895af79634d614e"
+    },
+    "fx": {
+      "file": "fx.jsonl",
+      "class": "W",
+      "count": 4640,
+      "min_count": 4575,
+      "sha256": "9f359c6580914aa5d56f840a0bde70de08d5172b85b4a59841785044cd90b8f0"
+    },
+    "fx_digest": {
+      "file": "fx_digest.jsonl",
+      "class": "W",
+      "count": 9,
+      "min_count": 9,
+      "sha256": "c122a76c4c735b1584b27d9cff94b03e1b6e91a0a1d42c89932249078bcf1c3e"
+    },
+    "rng": {
+      "file": "rng.jsonl",
+      "class": "W",
+      "count": 38,
+      "min_count": 28,
+      "sha256": "9c5d2f79b145fb378049c3403997e1586ee4372d8f084fbf8bd7157832badc95"
+    },
+    "fnv": {
+      "file": "fnv.jsonl",
+      "class": "W",
+      "count": 17,
+      "min_count": 16,
+      "sha256": "bbc9943ae995c1754e480d559bd00bcbcc9d25fb997cc455c94aa643565ca491"
+    },
+    "replay": {
+      "file": "replay.jsonl",
+      "class": "S",
+      "count": 17,
+      "min_count": 16,
+      "sha256": "97b039f3de565d036526c419dcd2fbe503ced91ffdb347efd6cf03fba994b92b"
+    },
+    "receiver_trace": {
+      "file": "receiver_trace.jsonl",
+      "class": "S",
+      "count": 71,
+      "min_count": 48,
+      "sha256": "9695986401a13d1cefcf66e48f2b077a59f6542bcd5db9dbb8e50902edc02e2a"
+    },
+    "handshake_trace": {
+      "file": "handshake_trace.jsonl",
+      "class": "S",
+      "count": 52,
+      "min_count": 30,
+      "sha256": "3410d233d6614fa8ab980d04ca29aae42cc544e69cc783619fc8fb5b5edbb57f"
+    },
+    "arena_input": {
+      "file": "arena_input.jsonl",
+      "class": "W",
+      "count": 259,
+      "min_count": 257,
+      "sha256": "2830b519d03d60602ea7734460e00e18d7f5f776f4a2dd9498649ef0647f7a99"
+    },
+    "arena_state": {
+      "file": "arena_state.jsonl",
+      "class": "W",
+      "count": 29,
+      "min_count": 24,
+      "sha256": "8b3cb00de0112c8131eb12e90b1e9cc671c40591a9c5783e9066d274b9c7e0c3"
+    },
+    "arena_hash": {
+      "file": "arena_hash.jsonl",
+      "class": "S",
+      "count": 50,
+      "min_count": 32,
+      "sha256": "7946587aaf5b9a31b89550cdb0771b14e315cd060413240a31ce49f8cc81e3c7"
+    },
+    "arena_world": {
+      "file": "arena_world.jsonl",
+      "class": "S",
+      "count": 8,
+      "min_count": 8,
+      "sha256": "36aab43fd88356b1ba5d1f2e0444bad6ce9d29dc3e9e51e9747ccbad6c02032a"
+    },
+    "lockstep_state": {
+      "file": "lockstep_state.jsonl",
+      "class": "W",
+      "count": 41,
+      "min_count": 32,
+      "sha256": "65d549cc8e46ec00cb8c567d6ad9f36b66e0ed063a98f9cdfad059af48e7f575"
+    },
+    "lockstep_inputs": {
+      "file": "lockstep_inputs.jsonl",
+      "class": "W",
+      "count": 32,
+      "min_count": 32,
+      "sha256": "05ee4af594746bb0d9f5182664c764020954069d952ac4fc14d630ec3b5ca0e6"
+    },
+    "lockstep_confirm": {
+      "file": "lockstep_confirm.jsonl",
+      "class": "W",
+      "count": 32,
+      "min_count": 32,
+      "sha256": "4ebd00e38fd9a845ed5144e8666bfb4cf428981f354895583b30a9c89e47af59"
+    },
+    "lockstep_commit": {
+      "file": "lockstep_commit.jsonl",
+      "class": "S",
+      "count": 18,
+      "min_count": 16,
+      "sha256": "c064e10f88307df8d4b51c8cc09056766a312d2003307221b7086146bd001794"
+    },
+    "replication_welcome": {
+      "file": "replication_welcome.jsonl",
+      "class": "W",
+      "count": 26,
+      "min_count": 16,
+      "sha256": "424fb12252d82d49a91fc870eb28f6a954dc15e673e277966b2bff258e457943"
+    },
+    "replication_input": {
+      "file": "replication_input.jsonl",
+      "class": "W",
+      "count": 42,
+      "min_count": 32,
+      "sha256": "eb2ec8dd8dc572c605c94905f77d3dcff43883104d1eead8bb125248f0c6557a"
+    },
+    "replication_snapshot": {
+      "file": "replication_snapshot.jsonl",
+      "class": "W",
+      "count": 50,
+      "min_count": 32,
+      "sha256": "a51fa404d282138ecb3bedc449a00064462004a0630c310259a97e11de414e03"
+    },
+    "replication_apply": {
+      "file": "replication_apply.jsonl",
+      "class": "S",
+      "count": 13,
+      "min_count": 8,
+      "sha256": "9468831a2601bf3ae9f14eaf649c2389577bd423a5c3c90ca08d000fa9dcc30e"
+    },
+    "replication_server": {
+      "file": "replication_server.jsonl",
+      "class": "S",
+      "count": 13,
+      "min_count": 8,
+      "sha256": "24eec899f5cda246040df5bbc4c0d4b8df5dd8002e3f95c9e0fdc871d0b1b124"
+    }
+  }
+}

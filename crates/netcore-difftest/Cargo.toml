@@ -1,0 +1,18 @@
+[package]
+name = "netcore-difftest"
+description = "Differential oracle client, corpus replay, and the one Rust trace engine (CONTRACTS.md C9). Test only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+netcore-proto = { workspace = true, features = ["test-hooks"] }
+# The C9v2 model-message targets (0x20-0x26) over the reference sims; workspace crates, no
+# new third-party dependency.
+netcore-sim.workspace = true
+netcore-lockstep.workspace = true
+netcore-replication.workspace = true
+
+[lints]
+workspace = true
