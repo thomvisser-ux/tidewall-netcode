@@ -772,6 +772,9 @@ fn a_repository_of_another_owner_is_read() {
         simid::git_command()
             .current_dir(&m.root)
             .env("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+            // A machine may trust every owner, as GitHub's runners do; the control needs git's own rule.
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
             .args(trusted)
             .args(["ls-files", "-z"])
             .output()
