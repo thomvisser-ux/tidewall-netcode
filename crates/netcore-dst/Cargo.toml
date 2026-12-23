@@ -18,7 +18,7 @@ netcore-replication.workspace = true
 [dev-dependencies]
 sha2.workspace = true
 serde_json.workspace = true
-wit-parser = { version = "=0.263.0", default-features = false, features = ["std"] }
+wit-parser = { version = "=0.264.0", default-features = false, features = ["std"] }
 wasmi = { version = "=2.0.6", default-features = false, features = ["std", "validate", "portable-dispatch"] }
 # The share pass forced on, measured by replication_tick_time (M2-WP19 fix round 4): tests only.
 netcore-replication = { workspace = true, features = ["test-hooks"] }
