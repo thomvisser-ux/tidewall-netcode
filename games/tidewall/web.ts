@@ -9,7 +9,7 @@ import { viewOf } from './view.ts';
 /** The player's own screen: a page on loopback, fed by the local client. Nothing here faces the network. */
 
 /** The page's modules, served under their own names with the types stripped. */
-const SCRIPTS = ['app.ts', 'render.ts', 'trigger.ts'];
+const SCRIPTS = ['app.ts', 'cues.ts', 'render.ts', 'sound.ts', 'trigger.ts'];
 const MAX_BODY = 256;
 const FRAME_MS = 50;
 const HEADERS = {

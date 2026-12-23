@@ -14,7 +14,7 @@ import { H, W, tideSim, type TideInput, type TideState } from './sim.ts';
 const RECONNECT_MS = 1000;
 const MAX_QUEUED_PRESSES = 16;
 
-export const PRESSES = ['act', 'rotate', 'mortar'] as const;
+export const PRESSES = ['act', 'rotate', 'mortar', 'again', 'pause'] as const;
 export type Press = (typeof PRESSES)[number];
 export interface Command { x: number; y: number; press?: Press }
 
@@ -49,7 +49,7 @@ export class Player {
   private readonly address: string;
   /** Encoded, because an attempt wipes the keys of the token it decodes. */
   private readonly tokens: Uint8Array[];
-  private readonly input: TideInput = { human: true, x: W >> 1, y: H >> 1, act: 0, rotate: 0, mortar: 0 };
+  private readonly input: TideInput = { human: true, x: W >> 1, y: H >> 1, act: 0, rotate: 0, mortar: 0, again: 0, pause: 0 };
   private cursor = { x: W >> 1, y: H >> 1 };
   private readonly queue: Required<Command>[] = [];
   private retryAt: number | undefined;
@@ -170,13 +170,13 @@ export class Player {
   private sample(): TideInput {
     if (!this.synced) {
       // Another copy of the program may have played this seat: its counters go on from there.
-      const { act, rotate, mortar } = this.game!.confirmedState!.players[this.game!.slot]!;
-      Object.assign(this.input, { act, rotate, mortar });
+      const { act, rotate, mortar, again, pause } = this.game!.confirmedState!.players[this.game!.slot]!;
+      Object.assign(this.input, { act, rotate, mortar, again, pause });
       this.synced = true;
     }
     const next = this.queue.shift();
     Object.assign(this.input, next === undefined ? this.cursor : { x: next.x, y: next.y });
-    if (next !== undefined) this.input[next.press] = (this.input[next.press] + 1) & (next.press === 'rotate' ? 3 : 15);
+    if (next !== undefined) this.input[next.press] = (this.input[next.press] + 1) & (next.press === 'act' || next.press === 'mortar' ? 15 : 3);
     return { ...this.input };
   }
 

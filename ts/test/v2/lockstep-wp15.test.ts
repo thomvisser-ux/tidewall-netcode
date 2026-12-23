@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { ConfigError } from '../../src/core/config.ts';
 import type { MessageLink } from '../../src/core/types.ts';
 import { LockstepClient } from '../../src/lockstep/client.ts';
 import { LockstepClientV2 } from '../../src/lockstep/client-v2.ts';
@@ -776,5 +777,36 @@ describe('M2-E52: a resync State far from the client is refused before a step', 
       c.receive(at(StateReason.Start, 4_000_000_000), 3);
       assert.equal(c.confirmedTick, 4_000_000_000);
     }
+  });
+});
+
+describe('M2-E54: join at a named slot', () => {
+  const server = (): LockstepServerV2<ArenaState, ArenaInput> => new LockstepServerV2({ sim: arenaSim, playerCount: 3, tickRate: 100, seed: 1, now: () => 0, simId, onFloor: () => false, onModelClose: () => {} });
+
+  test('players who return in the other order get their own slots', () => {
+    const s = server();
+    assert.deepEqual([s.join(1, sink, 0), s.join(2, sink, 1), s.join(3, sink, 2)], [0, 1, 2]);
+    s.leave(1);
+    s.leave(2);
+    assert.deepEqual([s.join(2, sink, 1), s.join(1, sink, 0)], [1, 0]);
+  });
+
+  test('a taken slot is null and changes nothing; the lowest free one is still the default', () => {
+    const s = server();
+    s.join(1, sink, 1);
+    assert.equal(s.join(2, sink, 1), null);
+    assert.equal(s.join(1, sink, 2), 1, 'a client that is in keeps its slot');
+    assert.deepEqual([s.join(2, sink), s.join(3, sink), s.join(4, sink)], [0, 2, null]);
+  });
+
+  test('a slot outside the session is a ConfigError', () => {
+    for (const at of [-1, 3, 0.5, NaN]) assert.throws(() => server().join(1, sink, at), ConfigError, String(at));
+  });
+
+  test('a State the link refuses leaves the named slot free', () => {
+    const s = server();
+    const refusing: MessageLink = { sendReliable: () => { throw new SendErrorV2('too_large', 'no'); }, sendUnreliable: () => {} };
+    assert.throws(() => s.join(1, refusing, 2), SendErrorV2);
+    assert.equal(s.join(2, sink, 2), 2);
   });
 });

@@ -1,7 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { ProtocolError } from '../../ts/src/core/bytes.ts';
-import type { MessageLink } from '../../ts/src/core/types.ts';
 import { LockstepServerV2 } from '../../ts/src/lockstep/server-v2.ts';
 import type { Admission } from '../../ts/src/net/policy-v2.ts';
 import { NetServerV2, type ConnIdV2 } from '../../ts/src/net/server-v2.ts';
@@ -22,25 +21,6 @@ const INVITE_TTL_MS = 4 * 3_600_000;
 /** The rules' identity: builds whose sim.ts differs refuse each other instead of desyncing. */
 export const SIM_ID = new Uint8Array(createHash('sha256').update(readFileSync(new URL('./sim.ts', import.meta.url), 'utf8').replaceAll('\r\n', '\n')).digest());
 
-/**
- * netcore gives a joiner the lowest free slot, so two players who drop and return in the other
- * order would swap territories. Here client n always sits at slot n − 1.
- */
-class SeatedServer extends LockstepServerV2<TideState, TideInput> {
-  override join(clientId: number, link: MessageLink): number | null {
-    const seat = clientId - 1;
-    if (this.slots[seat] !== undefined) return null;
-    const free = this.slots.map((p, i) => (p === undefined && i !== seat ? i : -1)).filter((i) => i >= 0);
-    // The lookup needs only a value that is not undefined; no code runs between here and the reset but join.
-    for (const i of free) this.slots[i] = { clientId: -1 } as never;
-    try {
-      return super.join(clientId, link);
-    } finally {
-      for (const i of free) this.slots[i] = undefined;
-    }
-  }
-}
-
 export interface HostOptions {
   socket: DatagramSocket;
   /** The address players connect to, ip:port. */
@@ -54,7 +34,7 @@ export interface HostOptions {
 
 export class Host {
   readonly net: NetServerV2;
-  readonly game: SeatedServer;
+  readonly game: LockstepServerV2<TideState, TideInput>;
   private readonly o: HostOptions;
   private readonly epoch: IssuerEpochKey = { keyId: 1, key: new Uint8Array(randomBytes(32)), seals: 0 };
   private readonly allocation = new Uint8Array(randomBytes(16));
@@ -83,7 +63,7 @@ export class Host {
       policyEntropy: o.entropy,
       maxTtlMs: INVITE_TTL_MS,
     });
-    this.game = new SeatedServer({
+    this.game = new LockstepServerV2<TideState, TideInput>({
       sim: tideSim,
       playerCount: o.seats,
       tickRate: TICK_RATE,
@@ -98,7 +78,7 @@ export class Host {
       const client = player[0]! + 1;
       clients.set(conn, client);
       this.conns.set(client, conn);
-      this.game.join(client, this.net.link(conn));
+      this.game.join(client, this.net.link(conn), player[0]!); // the invite names the seat
     };
     this.net.onClose = (conn) => {
       const client = clients.get(conn);

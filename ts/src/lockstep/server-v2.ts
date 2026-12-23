@@ -358,11 +358,11 @@ export class LockstepServerV2<S, I> extends LockstepServer<S, I> {
    * v1's join with a counting link. Atomic: a refused State throws its SendErrorV2 (C15's
    * `Link(SendError)`) and leaves no slot.
    */
-  override join(clientId: number, link: MessageLink): number | null {
-    if (this.byClient.has(clientId)) return super.join(clientId, link);
+  override join(clientId: number, link: MessageLink, at?: number): number | null {
+    if (this.byClient.has(clientId)) return super.join(clientId, link, at);
     this.joining = clientId;
     try {
-      return super.join(clientId, this.countingLink(clientId, link));
+      return super.join(clientId, this.countingLink(clientId, link), at);
     } catch (e) {
       this.leave(clientId);
       throw e;

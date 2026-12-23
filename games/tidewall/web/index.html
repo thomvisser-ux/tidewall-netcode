@@ -19,6 +19,10 @@
   #players { display: flex; flex-wrap: wrap; gap: 8px 22px; }
   #players div { display: flex; gap: 9px; align-items: baseline; padding-bottom: 2px; border-bottom: 3px solid var(--team); }
   #players b { font: 600 21px "Palatino Linotype", Palatino, serif; color: var(--team); font-variant-numeric: tabular-nums; }
+  #buttons { display: flex; gap: 8px; }
+  button { font: inherit; color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
+  button:hover, button.on { color: var(--ink); }
+  button:disabled { opacity: .4; cursor: default; }
   #net { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
@@ -26,7 +30,7 @@
 <header><h1 id="phase">Tidewall</h1><span id="hint" role="status"></span><span id="clock"></span></header>
 <div id="bar"><div id="fill"></div></div>
 <canvas id="board" width="1100" height="700" aria-label="Game board"></canvas>
-<footer><div id="players"></div><div id="net"></div></footer>
+<footer><div id="players"></div><div id="buttons"><button id="again" type="button">New match (N)</button><button id="pause" type="button">Pause (P)</button><button id="sound" type="button"></button></div><div id="net"></div></footer>
 <script type="module" src="/app.ts"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { ByteReader, ByteWriter, ProtocolError } from '../core/bytes.ts';
+import { checkNumber } from '../core/config.ts';
 import { fnv1a32 } from '../core/hash.ts';
 import { TickBuffer } from '../core/ring.ts';
 import { encodeRow } from '../core/runs.ts';
@@ -123,11 +124,16 @@ export class LockstepServer<S, I> {
     return this.byClient.get(clientId)?.stats;
   }
 
-  /** Returns the assigned slot, or null if full. Sends the current state to the joiner. */
-  join(clientId: number, link: MessageLink): number | null {
+  /**
+   * Returns the assigned slot, or null if there is none. Sends the current state to the joiner.
+   * `at` names the slot, for a game whose players own theirs, and null then means it is taken;
+   * without it the joiner gets the lowest free one, which a returning player may not have held.
+   */
+  join(clientId: number, link: MessageLink, at?: number): number | null {
+    if (at !== undefined) checkNumber(at, 'at', { min: 0, max: this.slots.length - 1, integer: true });
     if (this.byClient.has(clientId)) return this.byClient.get(clientId)!.slot;
-    const slot = this.slots.indexOf(undefined);
-    if (slot < 0) return null;
+    const slot = at ?? this.slots.indexOf(undefined);
+    if (slot < 0 || this.slots[slot] !== undefined) return null;
     const p: Player<I> = {
       clientId,
       slot,

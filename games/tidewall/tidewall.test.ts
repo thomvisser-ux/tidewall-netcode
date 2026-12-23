@@ -9,11 +9,13 @@ import { encodeStateV2 } from '../../ts/src/lockstep/wire-v2.ts';
 import { Host, MAX_STATE_BYTES, SIM_ID } from './host.ts';
 import { Player } from './player.ts';
 import { Cell, H, MAX_MORTARS, PHASE_TICKS, Phase, W, at, canPlace, fullTide, pieceCells, territories, tideSim, type TideInput, type TideState } from './sim.ts';
+import { Cues, isNewMatch, seaLevel } from './web/cues.ts';
 import { REPEAT_MS, Trigger } from './web/trigger.ts';
+import { viewOf } from './view.ts';
 import { parseCommand } from './web.ts';
 
 const bot = tideSim.neutralInput;
-const seated: TideInput = { human: true, x: 1, y: 1, act: 0, rotate: 0, mortar: 0 };
+const seated: TideInput = { human: true, x: 1, y: 1, act: 0, rotate: 0, mortar: 0, again: 0, pause: 0 };
 
 function bytesOf(s: TideState): Uint8Array {
   const w = new ByteWriter();
@@ -162,7 +164,7 @@ test('hostile states: a state the decoder accepts can be played on and sent agai
     for (let k = 1 + rand(2); k > 0; k--) bytes[bytes.length - 1 - rand(rand(2) === 0 ? 200 : bytes.length)] = rand(256);
     try {
       const s = tideSim.deserialize(new ByteReader(bytes));
-      for (let t = 0; t < 12; t++) tideSim.step(s, s.players.map(() => ({ ...seated, act: t & 15, mortar: t & 15 })), t);
+      for (let t = 0; t < 12; t++) tideSim.step(s, s.players.map(() => ({ ...seated, act: t & 15, mortar: t & 15, again: (t >> 1) & 3, pause: (t >> 2) & 3 })), t);
       tideSim.deserialize(new ByteReader(bytesOf(s)));
       played++;
     } catch (e) {
@@ -208,6 +210,127 @@ test('a held button repeats only while a mortar is loaded, and stops on release'
   assert.equal(shots(2000, 2025, true), 1); // reloaded: fires at once
   t.release();
   assert.equal(shots(2025, 4000, true), 0);
+});
+
+test('a whole match is heard: every kind of cue, once per event', () => {
+  const s = tideSim.create(9, 2);
+  const look = () => viewOf({ status: '', attempts: 1, game: { state: structuredClone(s), stats: {}, slot: 0, localTick: 0 } } as unknown as Player).game!;
+  const owner = (x: number): number => (x >= 24 ? 1 : 0);
+  const cues = new Cues();
+  const heard = new Map<string, number>();
+  let shots = 0;
+  assert.deepEqual(cues.next(look(), 0, owner, 0), []);
+  const input = readyAfterSeat(s);
+  for (let tick = 1; s.phase !== Phase.Over || s.left > 100; tick++) {
+    const before = s.shells.length;
+    tideSim.step(s, [tick < 40 ? input : bot, bot], tick);
+    if (s.phase === Phase.Barrage) shots += Math.max(0, s.shells.length - before);
+    for (const c of cues.next(look(), 0, owner, tick * 50)) {
+      heard.set(c.kind, (heard.get(c.kind) ?? 0) + 1);
+      assert.ok(Math.abs(c.pan) <= 1);
+    }
+    assert.ok(tick < 20_000);
+  }
+  for (const kind of ['build', 'mortar', 'fire', 'blast', 'drowned']) assert.ok((heard.get(kind) ?? 0) > 0, `${kind} was never heard`);
+  assert.deepEqual(['phase-build', 'phase-barrage', 'phase-tide'].map((k) => heard.get(k)), [5, 5, 5]);
+  assert.equal((heard.get('scored') ?? 0) + (heard.get('scoreless') ?? 0), 5);
+  assert.equal((heard.get('won') ?? 0) + (heard.get('lost') ?? 0), 1);
+  assert.equal(heard.get('tick'), 5 * 3 * 5);
+  assert.ok(heard.get('fire')! >= shots * 0.8, `${heard.get('fire')} heard of ${shots}`);
+});
+
+test('a prediction undone and redone is heard once, and the tide is louder than low water', () => {
+  const s = tideSim.create(9, 2);
+  const input = readyAfterSeat(s);
+  const tick = until(s, Phase.Barrage, input);
+  const look = () => viewOf({ status: '', attempts: 1, game: { state: structuredClone(s), stats: {}, slot: 0, localTick: tick } } as unknown as Player).game!;
+  const cues = new Cues();
+  const quiet = look();
+  s.shells.push({ owner: 0, fx: 5, fy: 5, tx: 30, ty: 9, left: 9, total: 20 });
+  const shot = look();
+  const kinds = [quiet, shot, quiet, shot].map((g, i) => cues.next(g, 0, () => 1, i * 50).map((c) => c.kind));
+  assert.deepEqual(kinds, [[], ['fire'], [], []]);
+  assert.ok(seaLevel({ ...quiet, phase: Phase.Tide, water: '1'.repeat(W * H) }) > seaLevel(quiet));
+});
+
+test('a paused match stands still, spends no press, and goes on where it stopped', () => {
+  const s = tideSim.create(9, 2);
+  const ready = readyAfterSeat(s);
+  let tick = until(s, Phase.Barrage, ready);
+  tideSim.step(s, [{ ...ready, x: 30, y: 9, act: 2 }, bot], tick++);
+  assert.equal(s.shells.length > 0, true);
+  const stop = { ...ready, x: 30, y: 9, act: 2, pause: 1 };
+  tideSim.step(s, [stop, bot], tick++);
+  const board = (): unknown => structuredClone([s.rng, s.phase, s.left, s.cells, s.water, s.mortars, s.shells, s.blasts]);
+  const before = board();
+  for (let i = 0; i < 1000; i++) tideSim.step(s, [{ ...stop, act: 2 + Math.min(i, 6) }, bot], tick++);
+  assert.deepEqual(board(), before);
+  const shells = s.shells.length;
+  tideSim.step(s, [{ ...stop, act: 8, pause: 2 }, bot], tick++);
+  assert.equal(s.paused, false);
+  assert.ok(s.shells.length <= shells, 'a press made while stopped fired later');
+  assert.notDeepEqual(board(), before);
+});
+
+test('a new match needs everyone who is playing, and can be asked for at any time', () => {
+  for (const phase of [Phase.Build, Phase.Barrage, Phase.Tide, Phase.Result, Phase.Over]) {
+    const s = tideSim.create(9, 4);
+    const go = (a: TideInput, b: TideInput): void => tideSim.step(s, [a, b, bot, bot], tick++);
+    let tick = 0;
+    go(seated, seated);
+    const a = { ...seated, act: 1 };
+    while (s.phase !== phase) go(a, a);
+    go(a, a);
+    go({ ...a, again: 1 }, a);
+    assert.equal(s.phase, phase);
+    assert.deepEqual(s.players.map((p) => p.wantsNew), [true, false, false, false]);
+    go({ ...a, again: 2 }, a); // taken back
+    go({ ...a, again: 2 }, { ...a, again: 1 });
+    assert.equal(s.phase, phase);
+    if (phase !== Phase.Over) go({ ...a, again: 2, pause: 1 }, { ...a, again: 1 });
+    go({ ...a, again: 3 }, { ...a, again: 1 });
+    assert.deepEqual([s.phase, s.left, s.round, s.paused], [Phase.Build, PHASE_TICKS[Phase.Build], 1, false]);
+    assert.ok(s.players.every((p) => p.score === 0 && !p.wantsNew));
+    assert.deepEqual(s.players.map((p) => p.human), [true, true, false, false]);
+    for (let i = 0; i < 20; i++) go({ ...a, again: 3 }, { ...a, again: 1 });
+    assert.equal(s.left, PHASE_TICKS[Phase.Build] - 20, 'the same presses started another match');
+  }
+});
+
+test('a player who drops out has not agreed to a new match', () => {
+  const s = tideSim.create(9, 2);
+  tideSim.step(s, [seated, seated], 0);
+  const a = { ...seated, act: 1 };
+  for (let t = 1; t < 50; t++) tideSim.step(s, [a, a], t);
+  tideSim.step(s, [{ ...a, again: 1 }, a], 50);
+  const left = s.left;
+  for (let t = 0; t < 10; t++) tideSim.step(s, [{ ...a, again: 1 }, bot], 51 + t);
+  assert.equal(s.left, left - 10);
+});
+
+test('the page tells a new match from the old one played on, and hears no building in it', () => {
+  const s = tideSim.create(9, 2);
+  const input = readyAfterSeat(s);
+  const look = () => viewOf({ status: '', attempts: 1, game: { state: structuredClone(s), stats: {}, slot: 0, localTick: 0 } } as unknown as Player).game!;
+  let last = look();
+  let tick = 1;
+  for (; s.phase !== Phase.Over; tick++) {
+    tideSim.step(s, [input, bot], tick);
+    const game = look();
+    assert.ok(!isNewMatch(last, game), `tick ${tick}`);
+    last = game;
+  }
+  const cues = new Cues();
+  cues.next(last, 0, () => 0, 0);
+  tideSim.step(s, [{ ...input, again: 1 }, bot], tick++);
+  assert.ok(isNewMatch(last, look()));
+  assert.deepEqual(cues.next(look(), 0, () => 0, 1000).map((c) => c.kind), ['phase-build']);
+  for (let i = 0; i < 200; i++) tideSim.step(s, [{ ...input, again: 1 }, bot], tick++);
+  const old = look();
+  tideSim.step(s, [{ ...input, again: 2 }, bot], tick++);
+  tideSim.step(s, [{ ...input, again: 3 }, bot], tick++);
+  assert.ok(isNewMatch(old, look()));
+  assert.ok(!isNewMatch({ ...old, phase: Phase.Barrage, seconds: 15 }, { ...old, seconds: 1 }), 'a step back over a phase end');
 });
 
 const SERVER = '10.0.0.1:5000';
@@ -256,6 +379,32 @@ test('over the network: a bad link plays the same match, and the good one never 
   const [a, b] = players.map((p) => p.game!);
   assert.equal(a!.confirmedTick, b!.confirmedTick);
   assert.equal(hashState(tideSim, a!.confirmedState!), hashState(tideSim, b!.confirmedState!));
+});
+
+test('over a bad link, both players pause, go on and start again together', async () => {
+  const { host, players, run } = match(2, [{ latencyMs: 15 }, { latencyMs: 120, jitterMs: 30, loss: 0.1 }]);
+  const [p1, p2] = players as [Player, Player];
+  await Promise.all(players.map((p) => p.connect()));
+  await run(3000);
+  for (const p of players) p.command({ x: 5, y: 5, press: 'act' });
+  await run(3000);
+  const s = (): TideState => host.game.authoritativeState;
+  p2.command({ x: 5, y: 5, press: 'pause' });
+  await run(1500);
+  const { left } = s();
+  await run(5000);
+  assert.deepEqual([s().paused, s().left], [true, left]);
+  p1.command({ x: 5, y: 5, press: 'pause' });
+  await run(1500);
+  assert.ok(!s().paused && s().left < left);
+  await run(3000);
+  p1.command({ x: 5, y: 5, press: 'again' });
+  await run(1500);
+  const before = s().left;
+  p2.command({ x: 5, y: 5, press: 'again' });
+  await run(1500);
+  assert.ok(s().phase === Phase.Build && s().left > before);
+  for (const i of [1, 2]) assert.equal(host.game.playerStats(i)!.desyncs, 0);
 });
 
 test('players who drop and return in the other order get their own seats back', async () => {

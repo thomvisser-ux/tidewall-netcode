@@ -1,3 +1,4 @@
+import { isNewMatch } from './cues.ts';
 import type { View } from '../view.ts';
 
 /**
@@ -221,10 +222,12 @@ export class Renderer {
       this.phaseAt = now;
       return;
     }
-    if (last.phase !== game.phase) {
+    const fresh = isNewMatch(last, game);
+    if (last.phase !== game.phase || fresh) {
       this.phaseAt = now;
       if (game.phase === 0 || game.phase === 1) this.scorches = [];
     }
+    if (fresh) return; // the new board was not built just now
     for (let i = 0; i < W * H; i++) {
       const [x, y] = [(i % W) + 0.5, Math.floor(i / W) + 0.5];
       if (game.cells[i] === '2' && last.cells[i] !== '2') {
@@ -721,7 +724,17 @@ export class Renderer {
         this.caption(`+${p.gain}`, x + w / 2, y + h * 0.22 - Math.min(1, age) * 14, 46, COLOURS[i]!, 1);
       });
     }
-    if (age < 1 && game.phase !== 0 && game.phase !== 4) this.caption(PHASES[game.phase]!, BW / 2, BH / 2, 74, '#fff1d0', Math.min(1, age * 8, (1 - age) * 3));
+    if (game.phase === 5) {
+      const best = Math.max(...game.players.map((p) => p.score));
+      game.players.forEach((p, i) => {
+        const [x, y, w, h] = banks(game.players.length)[i]!;
+        this.caption(String(p.score), x + w / 2, y + h * 0.45, p.score === best ? 92 : 60, COLOURS[i]!, 1);
+        if (p.score === best) this.caption('Winner', x + w / 2, y + h * 0.45 - 74, 32, '#fff1d0', 1);
+      });
+      return;
+    }
+    if (game.paused) this.caption('Paused', BW / 2, BH / 2, 74, '#fff1d0', 1);
+    else if (age < 1 && game.phase !== 0 && game.phase !== 4) this.caption(PHASES[game.phase]!, BW / 2, BH / 2, 74, '#fff1d0', Math.min(1, age * 8, (1 - age) * 3));
   }
 
   private caption(text: string, x: number, y: number, size: number, colour: string, alpha: number): void {

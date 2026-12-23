@@ -9,6 +9,7 @@ export interface View {
   game: null | {
     tick: number;
     phase: number;
+    paused: boolean;
     seconds: number;
     phaseSeconds: number;
     round: number;
@@ -36,6 +37,7 @@ export function viewOf(p: Player): View {
     game: s === undefined ? null : {
       tick: p.game!.localTick,
       phase: s.phase,
+      paused: s.paused,
       seconds: Math.ceil(s.left / TICK_RATE),
       phaseSeconds: PHASE_TICKS[s.phase] / TICK_RATE,
       round: s.round,

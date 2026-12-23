@@ -52,10 +52,12 @@ export interface TideInput {
   human: boolean;
   x: number;
   y: number;
-  /** Press counters, mod 16 (rotate: mod 4): a repeated or merged input never repeats a press. */
+  /** Press counters, mod 16 (rotate, again and pause: mod 4): a repeated or merged input never repeats a press. */
   act: number;
   rotate: number;
   mortar: number;
+  again: number;
+  pause: number;
 }
 
 export interface TidePlayer {
@@ -66,6 +68,10 @@ export interface TidePlayer {
   act: number;
   rotate: number;
   mortar: number;
+  again: number;
+  pause: number;
+  /** Asks for a new match; a second press takes it back. */
+  wantsNew: boolean;
   piece: number;
   next: number;
   turn: number;
@@ -84,6 +90,8 @@ export interface TideState {
   rng: RngState;
   phase: Phase;
   left: number;
+  /** Nothing moves and no clock runs. Anyone playing can stop a match, and anyone can resume it. */
+  paused: boolean;
   round: number;
   cells: Uint8Array;
   /** 1 where the tide stands on a cell that is not sea. */
@@ -167,7 +175,7 @@ function drawPiece(s: TideState): number {
 }
 
 function newPlayer(s: TideState): TidePlayer {
-  return { human: false, ready: false, x: 0, y: 0, act: 0, rotate: 0, mortar: 0, piece: drawPiece(s), next: drawPiece(s), turn: 0, stock: 1, score: 0, gain: 0, lit: 0 };
+  return { human: false, ready: false, x: 0, y: 0, act: 0, rotate: 0, mortar: 0, again: 0, pause: 0, wantsNew: false, piece: drawPiece(s), next: drawPiece(s), turn: 0, stock: 1, score: 0, gain: 0, lit: 0 };
 }
 
 /** The ring a lantern starts in, and the one bots keep. */
@@ -178,7 +186,7 @@ function ring([lx, ly]: readonly [number, number]): [number, number][] {
 }
 
 function create(seed: number, seats: number): TideState {
-  const s: TideState = { rng: rngSeed(seed), phase: Phase.Lobby, left: 0, round: 1, cells: new Uint8Array(W * H), water: new Uint8Array(W * H), players: [], mortars: [], shells: [], blasts: [] };
+  const s: TideState = { rng: rngSeed(seed), phase: Phase.Lobby, left: 0, paused: false, round: 1, cells: new Uint8Array(W * H), water: new Uint8Array(W * H), players: [], mortars: [], shells: [], blasts: [] };
   territories(seats).forEach((t, owner) => {
     for (let y = t.y0; y <= t.y1; y++) for (let x = t.x0; x <= t.x1; x++) s.cells[at(x, y)] = Cell.Mud;
     for (const [x, y] of t.lanterns) s.cells[at(x, y)] = Cell.Lantern;
@@ -277,20 +285,28 @@ function stepBot(s: TideState, slot: number, tick: number): void {
   }
 }
 
-function stepHuman(s: TideState, slot: number, input: TideInput): void {
+/** Returns whether this player just asked for a new match. */
+function stepHuman(s: TideState, slot: number, input: TideInput): boolean {
   const p = s.players[slot]!;
   p.x = input.x;
   p.y = input.y;
   if (!p.human) {
     // Taking the seat: the counters start wherever this client's are.
     p.human = true;
-    [p.act, p.rotate, p.mortar] = [input.act, input.rotate, input.mortar];
-    return;
+    takeCounters(p, input);
+    return false;
+  }
+  const asked = s.phase !== Phase.Lobby && ((input.again - p.again) & 1) === 1;
+  if (asked) p.wantsNew = !p.wantsNew;
+  if (s.phase !== Phase.Lobby && s.phase !== Phase.Over && ((input.pause - p.pause) & 1) === 1) s.paused = !s.paused;
+  if (s.paused) {
+    takeCounters(p, input); // a press made while stopped is spent, not saved up
+    return asked && p.wantsNew;
   }
   const acts = (input.act - p.act) & 15;
   p.turn = (p.turn + input.rotate - p.rotate) & 3;
   const mortars = (input.mortar - p.mortar) & 15;
-  [p.act, p.rotate, p.mortar] = [input.act, input.rotate, input.mortar];
+  takeCounters(p, input);
   const building = s.phase === Phase.Build || s.phase === Phase.Tide;
   if (building && mortars > 0) placeMortar(s, slot, p.x, p.y);
   for (let i = 0; i < acts; i++) {
@@ -298,6 +314,11 @@ function stepHuman(s: TideState, slot: number, input: TideInput): void {
     else if (building) placePiece(s, slot);
     else if (s.phase === Phase.Barrage) fire(s, slot, p.x, p.y);
   }
+  return asked && p.wantsNew;
+}
+
+function takeCounters(p: TidePlayer, { act, rotate, mortar, again, pause }: TideInput): void {
+  Object.assign(p, { act, rotate, mortar, again, pause });
 }
 
 function endTide(s: TideState): void {
@@ -334,29 +355,42 @@ function nextPhase(s: TideState): void {
       if (s.round >= ROUNDS) return enter(s, Phase.Over);
       s.round++;
       return enter(s, Phase.Build);
-    case Phase.Over: {
-      const fresh = create(rngNext(s.rng), s.players.length);
-      fresh.players.forEach((p, i) => {
-        const { human, x, y, act, rotate, mortar } = s.players[i]!;
-        Object.assign(p, { human, x, y, act, rotate, mortar });
-      });
-      Object.assign(s, fresh);
-      return;
-    }
+    case Phase.Over:
+      return newMatch(s);
     case Phase.Lobby:
       return;
   }
 }
 
+/** Back to the lobby with a fresh board and the same people. */
+function newMatch(s: TideState): void {
+  const fresh = create(rngNext(s.rng), s.players.length);
+  fresh.players.forEach((p, i) => {
+    const old = s.players[i]!;
+    Object.assign(p, { human: old.human, x: old.x, y: old.y });
+    takeCounters(p, old);
+  });
+  Object.assign(s, fresh);
+}
+
 function step(s: TideState, inputs: readonly TideInput[], tick: number): void {
   if (inputs.length !== s.players.length) throw new RangeError(`tidewall: ${inputs.length} inputs for ${s.players.length} seats`);
-  for (const m of s.mortars) if (m.reload > 0) m.reload--;
+  if (!s.paused) for (const m of s.mortars) if (m.reload > 0) m.reload--;
+  let asked = false;
   inputs.forEach((input, slot) => {
-    if (input.human) return stepHuman(s, slot, input);
-    s.players[slot]!.human = false;
-    s.players[slot]!.ready = false;
-    stepBot(s, slot, tick);
+    if (input.human) {
+      if (stepHuman(s, slot, input)) asked = true;
+      return;
+    }
+    Object.assign(s.players[slot]!, { human: false, ready: false, wantsNew: false });
+    if (!s.paused) stepBot(s, slot, tick);
   });
+  // Judged only when somebody asks: a player whose connection drops has not agreed to anything.
+  if (asked && s.players.every((p) => !p.human || p.wantsNew)) {
+    newMatch(s);
+    return enter(s, Phase.Build);
+  }
+  if (s.paused) return;
   stepShells(s);
   if (s.phase === Phase.Lobby) {
     const humans = s.players.filter((p) => p.human);
@@ -369,17 +403,17 @@ function step(s: TideState, inputs: readonly TideInput[], tick: number): void {
 
 const inputCodec: Codec<TideInput> = {
   encode(w: ByteWriter, v: TideInput): void {
-    w.u8(v.x).u8(v.y).u8(v.act | (v.rotate << 4) | (v.human ? 64 : 0)).u8(v.mortar);
+    w.u8(v.x).u8(v.y).u8(v.act | (v.rotate << 4) | (v.human ? 64 : 0)).u8(v.mortar | (v.again << 4) | (v.pause << 6));
   },
   decode(r: ByteReader): TideInput {
     const x = r.u8();
     const y = r.u8();
     const b = r.u8();
-    const mortar = r.u8();
-    if (x >= W || y >= H || b > 127 || mortar > 15) throw new ProtocolError('bad tidewall input');
-    return { human: (b & 64) !== 0, x, y, act: b & 15, rotate: (b >> 4) & 3, mortar };
+    const c = r.u8();
+    if (x >= W || y >= H || b > 127) throw new ProtocolError('bad tidewall input');
+    return { human: (b & 64) !== 0, x, y, act: b & 15, rotate: (b >> 4) & 3, mortar: c & 15, again: (c >> 4) & 3, pause: c >> 6 };
   },
-  equals: (a, b) => a.human === b.human && a.x === b.x && a.y === b.y && a.act === b.act && a.rotate === b.rotate && a.mortar === b.mortar,
+  equals: (a, b) => a.human === b.human && a.x === b.x && a.y === b.y && a.act === b.act && a.rotate === b.rotate && a.mortar === b.mortar && a.again === b.again && a.pause === b.pause,
 };
 
 function readCell(r: ByteReader): { x: number; y: number } {
@@ -423,7 +457,7 @@ function readBoard(r: ByteReader): { cells: Uint8Array; water: Uint8Array } {
 
 export const tideSim: DeterministicSimulation<TideState, TideInput> = {
   input: inputCodec,
-  neutralInput: { human: false, x: 0, y: 0, act: 0, rotate: 0, mortar: 0 },
+  neutralInput: { human: false, x: 0, y: 0, act: 0, rotate: 0, mortar: 0, again: 0, pause: 0 },
   /** Late inputs share a tick: a press must land where it was made, not where the cursor went next. */
   mergeInputs: (older, newer) =>
     older.human && newer.human && older.act === newer.act && older.rotate === newer.rotate && older.mortar === newer.mortar ? { ...newer, x: older.x, y: older.y } : newer,
@@ -432,10 +466,10 @@ export const tideSim: DeterministicSimulation<TideState, TideInput> = {
 
   serialize(s, w) {
     for (const v of s.rng) w.u32(v);
-    w.u8(s.phase).varU(s.left).u8(s.round).u8(s.players.length);
+    w.u8(s.phase).varU(s.left).bool(s.paused).u8(s.round).u8(s.players.length);
     writeBoard(s, w);
     for (const p of s.players) {
-      w.bool(p.human).bool(p.ready).u8(p.x).u8(p.y).u8(p.act).u8(p.rotate).u8(p.mortar);
+      w.bool(p.human).bool(p.ready).u8(p.x).u8(p.y).u8(p.act).u8(p.rotate).u8(p.mortar).u8(p.again).u8(p.pause).bool(p.wantsNew);
       w.u8(p.piece).u8(p.next).u8(p.turn).u8(p.stock).varU(p.score).varU(p.gain).u8(p.lit);
     }
     w.u8(s.mortars.length);
@@ -450,6 +484,7 @@ export const tideSim: DeterministicSimulation<TideState, TideInput> = {
     const rng: RngState = [r.u32(), r.u32(), r.u32(), r.u32()];
     const phase = small(r, Phase.Over) as Phase;
     const left = r.varUMax(600);
+    const paused = r.bool();
     const round = small(r, ROUNDS);
     const seats = r.u8();
     if (!isSeatCount(seats)) throw new ProtocolError(`${seats} seats`);
@@ -461,6 +496,7 @@ export const tideSim: DeterministicSimulation<TideState, TideInput> = {
       const { x, y } = readCell(r);
       players.push({
         human, ready, x, y, act: small(r, 15), rotate: small(r, 3), mortar: small(r, 15),
+        again: small(r, 3), pause: small(r, 3), wantsNew: r.bool(),
         piece: small(r, PIECES.length - 1), next: small(r, PIECES.length - 1), turn: small(r, 3), stock: small(r, MAX_MORTARS),
         score: r.varUMax(ROUNDS * MAX_GAIN), gain: r.varUMax(MAX_GAIN), lit: small(r, 3),
       });
@@ -477,6 +513,6 @@ export const tideSim: DeterministicSimulation<TideState, TideInput> = {
     }
     const blasts: Blast[] = [];
     for (let n = small(r, MAX_BLASTS); n > 0; n--) blasts.push({ ...readCell(r), left: small(r, BLAST_TICKS) });
-    return { rng, phase, left, round, cells, water, players, mortars, shells, blasts };
+    return { rng, phase, left, paused, round, cells, water, players, mortars, shells, blasts };
   },
 };
