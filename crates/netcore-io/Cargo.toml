@@ -15,7 +15,7 @@ netcore-proto.workspace = true
 quinn-udp = { version = "=0.6.3", default-features = false }
 # The IPv6-only option has to be set before bind, which std cannot do (handshake.md §1.1). It is
 # already quinn-udp's own dependency; pinned to the version the spike locked.
-socket2 = { version = "=0.6.5", default-features = false }
+socket2 = { version = "=0.6.7", default-features = false }
 
 [features]
 # Test only: a pair can be told to report chosen send refusals (`PacedPair::inject_send_errors`),
