@@ -16,7 +16,7 @@ netcore-replication.workspace = true
 # without it, so DST never builds tokio or a socket. tokio: T1 (SPEC §4.9), the current-thread
 # runtime and its timer only.
 netcore-io = { path = "../netcore-io", optional = true }
-tokio = { version = "=1.54.1", default-features = false, features = ["rt", "time"], optional = true }
+tokio = { version = "=1.54.2", default-features = false, features = ["rt", "time"], optional = true }
 
 [dev-dependencies]
 # The unit tests read the endpoint's used-token entries (C7v2's canonical state) to check R13 at
