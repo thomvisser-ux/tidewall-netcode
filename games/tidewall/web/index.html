@@ -5,32 +5,217 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tidewall</title>
 <style>
-  :root { color-scheme: dark; --ink: #e9e2cf; --dim: #94a3a0; --bg: #0b1a20; --line: #23414a; }
+  :root { color-scheme: dark; --ink: #efe8d6; --dim: #9fb0ae; --bg: #08141a; --panel: #0f2129; --raised: #17303a; --line: #274853; --gold: #f0b95a; --side: 214px; --gap: 12px; --head: 54px; --serif: "Palatino Linotype", Palatino, Georgia, serif; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.4 "Segoe UI", system-ui, sans-serif; display: grid; justify-items: center; align-content: start; gap: 10px; padding: 14px 16px; }
-  header, footer { width: min(100%, 1100px); display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; justify-content: space-between; }
-  h1 { margin: 0; font: 600 24px "Palatino Linotype", Palatino, serif; }
-  #hint { color: var(--dim); }
-  #clock { font: 600 24px "Palatino Linotype", Palatino, serif; font-variant-numeric: tabular-nums; }
-  #bar { width: min(100%, 1100px); height: 4px; background: var(--line); }
-  #fill { height: 100%; width: 0; background: #f0b95a; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100vh; overflow: hidden; background: radial-gradient(120% 90% at 50% 0, #12303a, var(--bg) 70%); color: var(--ink); font: 14px/1.35 "Segoe UI", system-ui, sans-serif; }
+  button { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #5d8a96; background: #1e3c48; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  button:disabled { cursor: default; }
+  button.on { border-color: var(--gold); }
+  kbd { font: 600 11px/17px "Segoe UI", system-ui, sans-serif; min-width: 19px; height: 19px; padding: 0 4px; text-align: center; border: 1px solid #47707c; border-bottom-width: 2px; border-radius: 4px; color: #cfe0df; background: #0c1b22; flex: none; }
+  h1, h2 { margin: 0; font-family: var(--serif); font-weight: 600; }
+
+  /* The board is as large as the window lets it be, and the two sides have what is left. */
+  #table { height: 100vh; padding: 8px var(--gap); display: grid; gap: var(--gap); justify-content: center; --wide: min(calc((100vh - var(--head) - 37px) * 1.5714), calc(100vw - 2 * var(--side) - 4 * var(--gap))); grid-template-columns: minmax(var(--side), 330px) var(--wide) minmax(var(--side), 330px); }
+  aside { min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; display: flex; flex-direction: column; gap: 9px; }
+  #middle { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  header { height: var(--head); display: flex; align-items: center; gap: 18px; }
+  h1 { font-size: 27px; white-space: nowrap; }
+  #hint { flex: 1; min-width: 0; color: #c5d2cf; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #right { display: flex; gap: 18px; align-items: center; }
+  #clock { font: 600 30px var(--serif); font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; white-space: nowrap; }
   #clock.urgent { color: #ff9b6b; }
-  canvas { border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.45); width: min(100%, 1100px, calc((100vh - 190px) * 1.571)); aspect-ratio: 44 / 28; cursor: none; touch-action: none; }
-  #players { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-  #players div { display: flex; gap: 9px; align-items: baseline; padding-bottom: 2px; border-bottom: 3px solid var(--team); }
-  #players b { font: 600 21px "Palatino Linotype", Palatino, serif; color: var(--team); font-variant-numeric: tabular-nums; }
-  #buttons { display: flex; gap: 8px; }
-  button { font: inherit; color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
-  button:hover, button.on { color: var(--ink); }
-  button:disabled { opacity: .4; cursor: default; }
-  #net { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+  #moons { display: flex; gap: 6px; align-items: flex-end; }
+  #moons span { display: grid; justify-items: center; font-size: 11px; line-height: 12px; color: var(--dim); }
+  #moons svg { width: 19px; height: 19px; }
+  #moons .now { color: #ffe6a3; font-weight: 700; font-size: 13px; }
+  #moons .now svg { width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(255,236,180,.75)); }
+  #moons .past { opacity: .4; }
+  #moons .dark { fill: #1b2f3b; stroke: #58707a; }
+  #moons .lit { fill: #f4e9c4; }
+  #bar { height: 14px; display: flex; gap: 3px; margin-bottom: 6px; }
+  .beat { position: relative; flex: 1 1 0; border-radius: 4px; overflow: hidden; background: #132a33; font: 600 10.5px/14px "Segoe UI", system-ui, sans-serif; letter-spacing: .04em; color: #7f9594; text-align: center; }
+  .beat i { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: var(--beat); opacity: .35; }
+  .beat span { position: relative; }
+  .beat.on { background: #1b3a45; color: #fff6dd; }
+  .beat.on i { opacity: 1; transition: transform 1s linear; }
+  .beat:nth-child(1) { --beat: #8a6a35; } .beat:nth-child(2) { --beat: #a5442e; } .beat:nth-child(3) { --beat: #27708b; }
+  #stage { position: relative; overflow: hidden; border-radius: 8px; box-shadow: 0 12px 44px rgba(0,0,0,.55); width: 100%; aspect-ratio: 44 / 28; flex: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #board { cursor: none; touch-action: none; }
+
+  /* A seat: the face, who it is, what they said and what they have. */
+  #seats, #players { display: flex; flex-direction: column; gap: 9px; flex: none; }
+  .seat { --face: 62px; position: relative; display: grid; grid-template-columns: var(--face) 1fr auto; column-gap: 10px; align-items: start; padding: 9px; background: linear-gradient(180deg, var(--raised), var(--panel)); border: 1px solid var(--line); border-top: 3px solid var(--team); border-radius: 8px; }
+  .face { width: var(--face); height: var(--face); border-radius: 7px; overflow: hidden; border: 2px solid var(--team); grid-row: span 2; }
+  .face svg { display: block; width: 100%; height: 100%; }
+  .face .medal, .face .sour { display: none; }
+  .veteran .face .medal { display: inline; }
+  .sour .face .sour { display: inline; }
+  .sour .face .glad { display: none; }
+  .sour .face .shade { opacity: .34; }
+  .seat h2 { font-size: 17px; line-height: 1.15; }
+  .seat .team { color: var(--team); font-size: 12px; font-weight: 600; }
+  .seat .change { padding: 0 6px; font-size: 12px; color: var(--dim); }
+  .seat b { font: 600 27px/1 var(--serif); color: var(--team); font-variant-numeric: tabular-nums; }
+  .seat .facts { grid-column: 1 / -1; margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 12.5px; color: var(--dim); }
+  .facts > span { background: #0c1b22; border-radius: 4px; padding: 1px 7px; }
+  .facts > span { white-space: nowrap; }
+  .facts .ready { color: #ffd68c; box-shadow: inset 0 0 0 1px #7b6232; }
+  .facts .gone { opacity: .6; }
+  /* A word takes the facts' place, so that nothing below it moves. */
+  .said { position: absolute; left: 7px; right: 7px; bottom: 6px; min-height: 26px; padding: 4px 10px; border-radius: 7px; background: #f1e8d0; color: #241d14; font: italic 600 14px/1.25 var(--serif); opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; pointer-events: none; }
+  .said.up { opacity: 1; transform: none; }
+  .facts:has(+ .said.up) { visibility: hidden; }
+  #seats .seat { --face: clamp(72px, 11vh, 120px); }
+  #seats .seat h2 { font-size: 19px; }
+  #seats .seat b { font-size: 36px; grid-column: 2; }
+  .play #seats .seat { grid-template-columns: var(--face) 1fr; }
+
+  .box { padding: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; flex: none; }
+  .label { font-size: 11.5px; color: var(--dim); display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .icon { display: inline-flex; flex: none; width: 19px; height: 19px; }
+  .icon svg { width: 100%; height: 100%; }
+  .facts .icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+  .row .icon { color: #c9b98f; }
+  .on .icon, .ready .icon { color: var(--gold); }
+  .row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
+  .row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .tag { font-size: 12px; color: var(--dim); white-space: nowrap; }
+  #order { padding: 8px 9px; font-weight: 600; }
+  #order.ready { background: linear-gradient(180deg, #6e4a1d, #4b3214); border-color: var(--gold); }
+  #order.ready .tag { color: #ffe0a4; }
+  #order:disabled { color: var(--dim); background: transparent; }
+  #chief { margin-top: 7px; }
+  .about { margin: 6px 0 0; font-size: 12.5px; color: var(--dim); }
+  #forms { display: flex; gap: 6px; margin-top: 7px; }
+  #forms button { flex: 1; padding: 4px 6px; font-size: 12.5px; }
+  #forms button.on { background: #3a2c17; }
+  #forms button:disabled:not(.on) { opacity: .4; }
+  #next { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #piece { width: 62px; height: 46px; margin: -6px 0; }
+  #arms { display: grid; gap: 5px; }
+  #arms .label { margin-bottom: 1px; }
+  #arms button { padding: 4px 8px; }
+  #arms button.on { background: #3a2c17; }
+  #arms .spent .name { text-decoration: line-through; }
+  #arms .later { border-style: dashed; }
+  #arms .spent, #arms .later { opacity: .5; }
+  #arms button:disabled:not(.on, .spent, .later) { opacity: .65; }
+
+  #tally table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  #tally td, #tally th { padding: 2px 0; text-align: right; font-weight: 400; }
+  #tally th { color: var(--dim); font-size: 11.5px; }
+  #tally td:first-child { width: 14px; }
+  #tally td:first-child::before { content: ''; display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--team); }
+  #tally .top { color: #ffe6a3; font-weight: 600; }
+  #tally .now { color: var(--gold); font-weight: 700; }
+  #buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; flex: none; }
+  #buttons button { font-size: 13px; padding: 5px 6px; color: #c5d2cf; }
+  #buttons .full { grid-column: 1 / -1; }
+  #buttons button:disabled { opacity: .4; }
+  #net { color: var(--dim); font-size: 11.5px; font-variant-numeric: tabular-nums; flex: none; }
+
+  /* Before a match: the five commanders, and all about the one chosen, below the title on the board. */
+  #muster { position: absolute; inset: 47.5% 3% 2.5%; display: grid; grid-template-rows: 1fr auto; gap: 8px; pointer-events: none; }
+  #cast { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; min-height: 0; }
+  #cast button { pointer-events: auto; min-width: 0; min-height: 0; padding: 0 0 7px; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; overflow: hidden; background: rgba(12,27,34,.92); border: 2px solid #41636e; border-radius: 10px; transition: transform .15s; }
+  #cast button:hover { transform: translateY(-3px); }
+  #cast button.on { border-color: var(--gold); background: rgba(74,52,22,.96); box-shadow: 0 0 22px rgba(240,185,90,.35); }
+  #cast .face { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; filter: saturate(.55) brightness(.8); }
+  #cast .face svg { object-fit: cover; }
+  #cast .on .face, #cast button:hover .face { filter: none; }
+  #cast h2 { font-size: clamp(16px, 2.5vh, 23px); line-height: 1.3; }
+  #cast .order { display: flex; align-items: center; gap: 5px; font-size: clamp(11.5px, 1.6vh, 14px); color: #c9d5d1; }
+  #cast .on .order { color: #ffd68c; }
+  #brief { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; padding: 9px 16px; min-height: 17.5vh; align-items: center; background: rgba(10,22,28,.94); border: 1px solid #6d5a33; border-radius: 10px; }
+  #brief p { margin: 0 0 3px; font-size: clamp(12.5px, 1.75vh, 15px); color: #dbe4df; }
+  #brief p em { color: #ffd68c; font-style: normal; font-weight: 600; }
+  #brief .label { color: var(--gold); display: block; }
+  #brief .more { color: var(--dim); }
+  .temper { font: italic 600 clamp(14px, 2.1vh, 18px) var(--serif) !important; color: #efe8d6 !important; }
+
+  /* An order, called over the edge of its owner's ground for a moment. */
+  #calls { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .call { position: absolute; left: 0; top: 1%; height: 9%; min-height: 40px; display: flex; align-items: center; gap: 10px; padding-right: 26px; color: #fff6dd; background: linear-gradient(90deg, var(--team) 0 5px, rgba(9,20,26,.94) 5px 70%, rgba(9,20,26,0)); animation: call 1.9s both; }
+  .call.right { left: auto; right: 0; flex-direction: row-reverse; padding: 0 0 0 26px; background: linear-gradient(270deg, var(--team) 0 5px, rgba(9,20,26,.94) 5px 70%, rgba(9,20,26,0)); --from: 1; }
+  .call.low { top: auto; bottom: 1%; }
+  .call .face { height: 100%; width: auto; aspect-ratio: 1; border: 0; border-radius: 0; margin-left: 5px; }
+  .call.right .face { margin: 0 5px 0 0; }
+  .call .icon { width: 26px; height: 26px; color: var(--team); }
+  .call b { font: 600 clamp(18px, 3.2vh, 30px) var(--serif); white-space: nowrap; }
+  @keyframes call { 0% { transform: translateX(calc(-60% + 120% * var(--from, 0))); opacity: 0; } 12%, 80% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+
+  /* The end of a match. */
+  #podium { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 2.2%; padding: 3%; background: radial-gradient(90% 90% at 50% 40%, rgba(6,14,24,.55), rgba(6,14,24,.88)); pointer-events: none; }
+  .place { --face: clamp(80px, 17vh, 170px); flex: 0 1 270px; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 14px 12px; text-align: center; background: linear-gradient(180deg, rgba(23,48,58,.96), rgba(11,24,31,.96)); border: 1px solid var(--line); border-top: 4px solid var(--team); border-radius: 12px; }
+  .place.won { flex-basis: 320px; --face: clamp(100px, 23vh, 230px); border-color: var(--gold); box-shadow: 0 0 60px rgba(240,185,90,.35); }
+  .place h2 { font-size: 22px; }
+  .place .team { color: var(--team); font-size: 13px; font-weight: 600; }
+  .place > b { font: 600 clamp(34px, 7vh, 62px)/1.05 var(--serif); color: var(--team); font-variant-numeric: tabular-nums; }
+  .place p { margin: 6px 0 0; min-height: 1.3em; }
+  .bars { display: flex; gap: 6px; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .bars div { flex: 1; display: grid; grid-template-rows: clamp(30px, 8vh, 80px) auto auto; align-items: end; }
+  .bars i { background: var(--team); opacity: .8; border-radius: 3px 3px 0 0; }
+  .bars small { color: var(--dim); }
+
+  #watch { width: 100%; display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  #watch label { flex: 1; display: grid; }
+  #watch output { font-variant-numeric: tabular-nums; color: var(--dim); min-width: 6.5em; text-align: right; }
+  #strip { height: 5px; border-radius: 3px; margin: 0 8px; }
+  #seek { width: 100%; margin: 0; accent-color: var(--gold); }
+  .replay { --head: 98px; }
+  .replay header { height: 54px; }
+  .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (min-width: 1700px) { :root { --side: 250px; } body { font-size: 15px; } }
+  @media (max-height: 700px) and (min-width: 1001px) { #muster { inset: 46% 2% 1.5%; gap: 5px; } #brief { padding: 5px 12px; } #brief p { line-height: 1.22; margin-bottom: 1px; } aside { gap: 6px; } .box, .seat { padding: 6px 8px; } #arms { gap: 3px; } #arms button { padding: 2px 8px; } #seats .seat { --face: 60px; } #seats .seat b { font-size: 27px; } #players { gap: 5px; } #players .seat { --face: 46px; } #players .facts { margin-top: 4px; gap: 3px 4px; font-size: 11.5px; } #players .facts > span { padding: 0 5px; } #tally { padding: 2px 8px; } #tally table { font-size: 12px; } #tally td, #tally th { padding: 0; } #buttons { gap: 4px; } #buttons button { font-size: 12px; padding: 2px 5px; } #net { display: none; } }
+  /* Too narrow for sides: the board on top, and the rest in two columns below it. */
+  @media (max-width: 1000px), (max-aspect-ratio: 6 / 5) {
+    body { height: auto; overflow: auto; }
+    #table { height: auto; grid-template-columns: 1fr 1fr; justify-content: stretch; }
+    #middle { grid-column: 1 / -1; grid-row: 1; }
+    header { flex-wrap: wrap; height: auto; min-height: var(--head); gap: 4px 14px; }
+    #hint { order: 1; flex-basis: 100%; }
+    #right { margin-left: auto; }
+    #brief .temper, #brief .more { display: none; }
+    #brief { min-height: 0; padding: 6px 10px; }
+    .call b { font-size: 18px; }
+    .place { padding: 6px; --face: 11vw !important; }
+    .place p { display: none; }
+  }
+  @media (max-width: 560px) { #table { grid-template-columns: 1fr; } #muster { inset: 44% 1% 1%; gap: 3px; } #cast { gap: 3px; } #cast h2 { font-size: 11.5px; } #cast .order, .bars { display: none; } #brief { grid-template-columns: 1fr; padding: 4px 8px; } #brief .veterans { display: none; } #brief p { font-size: 11px; } }
+  @media (prefers-reduced-motion: reduce) { .said, .beat.on i, #cast button { transition: none; transform: none; } .call { animation: none; } #cast button:hover { transform: none; } }
 </style>
 </head>
 <body>
-<header><h1 id="phase">Tidewall</h1><span id="hint" role="status"></span><span id="clock"></span></header>
-<div id="bar"><div id="fill"></div></div>
-<canvas id="board" width="1100" height="700" aria-label="Game board"></canvas>
-<footer><div id="players"></div><div id="buttons"><button id="again" type="button">New match (N)</button><button id="pause" type="button">Pause (P)</button><button id="sound" type="button"></button></div><div id="net"></div></footer>
+<main id="table">
+  <aside id="mine" aria-label="You">
+    <div id="seats"></div>
+    <section id="command" class="box" hidden aria-label="Commander's order">
+      <button id="order" class="row" type="button"><kbd>C</kbd><span class="icon"></span><span class="name"></span><span class="tag"></span></button>
+      <p class="about" id="orderabout"></p>
+      <div id="forms" hidden role="group" aria-label="Which form the order takes"></div>
+      <button id="chief" class="row" type="button" hidden><kbd>K</kbd><span class="name"></span></button>
+    </section>
+    <section id="next" class="box" hidden><span><kbd>F</kbd> <span id="nextname">Next</span></span><svg id="piece" aria-hidden="true"></svg></section>
+    <section id="arms" class="box" hidden role="group" aria-label="Special weapon"></section>
+  </aside>
+  <div id="middle">
+    <header><h1 id="phase">Tidewall</h1><span id="hint" role="status"></span><span id="right"><span id="moons" role="img" hidden></span><span id="clock"></span></span></header>
+    <div id="bar" aria-hidden="true"></div>
+    <div id="stage"><canvas id="water" aria-hidden="true"></canvas><canvas id="things" aria-hidden="true"></canvas><canvas id="board" width="1100" height="700" aria-label="Game board"></canvas><div id="calls" aria-hidden="true"></div><div id="muster" hidden><div id="cast" role="group" aria-label="Choose a commander (K)"></div><div id="brief" aria-live="polite"></div></div><div id="podium" hidden></div></div>
+    <div id="watch" hidden><button id="toggle" type="button"></button><label><span class="unseen">Place in the match</span><span id="strip"></span><input id="seek" type="range" min="0" step="1"></label><output id="place"></output><button id="speed" type="button"></button><button id="leave" type="button">Back to the game (Esc)</button></div>
+  </div>
+  <aside id="theirs" aria-label="The other players and the match">
+    <div id="players"></div>
+    <section id="tally" class="box" hidden><table><caption class="unseen">Points in each round</caption><tbody id="rounds"></tbody></table></section>
+    <div id="buttons"><button id="again" class="full" type="button">New match (N)</button><button id="pause" type="button">Pause (P)</button><button id="level" type="button"></button><button id="mode" class="full" type="button"></button><button id="replay" class="full" type="button">Watch the last match (T)</button><button id="help" type="button"></button><button id="drums" type="button"></button><button id="sound" class="full" type="button"></button></div>
+    <div id="net"></div>
+  </aside>
+</main>
 <script type="module" src="/app.ts"></script>
 </body>
 </html>

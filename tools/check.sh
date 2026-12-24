@@ -23,7 +23,7 @@ step "TypeScript (ts/)"
 step "Tidewall (games/tidewall, netcore's first consumer): types, then its tests"
 node ts/node_modules/typescript/bin/tsc -p games/tidewall/tsconfig.json
 node ts/node_modules/typescript/bin/tsc -p games/tidewall/web/tsconfig.json
-node --test games/tidewall/tidewall.test.ts
+node --test "games/tidewall/*.test.ts"
 
 step "conformance vectors drift (SPEC §4.10.1: regenerate, compare outside provenance)"
 (cd ts && corepack pnpm run --silent vectors:check)
